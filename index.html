@@ -109,8 +109,9 @@ deadline は ISO形式（+09:00）で「2026-11-29T23:59:00+09:00」のように
 category: ポケカ / ワンピース / ガンプラ / ドラゴンボール / ホロライブ / その他
 type: 抽選 / 予約 / 入荷・再販
 ============================================================ */
-const UPDATED = "2026年12月3日 00:05";
+const UPDATED = "2026年12月3日 02:05";
 const ITEMS = [
+{title:"ワンピカード「世界最強の戦士」【OP-17】1BOX（四次抽選ご対応分）", store:"プレミアムバンダイ", region:["全国"], category:"ワンピース", type:"抽選", deadline:"2026-12-16T23:00:00+09:00", price:"5,760円", note:"4次抽選（2026年12月発送分）のシステム設定ミスに対する救済抽選。対象は4次で落選し、本商品を未購入の方のみ。受付12/3 12:00〜12/16 23:00、おひとり様1個まで。ページ内の「抽選販売に申し込む」ボタンから応募。当選発表12月中旬、発送2027年1月予定。", url:"https://p-bandai.jp/item/item-1000262399/"},
 {title:"ワンピカード スタートデッキ ST-37「砂漠の王女と海賊たち」／ST-38「バロックワークス」", store:"ビックカメラ アリオ八尾店（大阪府）", region:["関西"], category:"ワンピース", type:"抽選", deadline:"2026-12-06T21:00:00+09:00", price:"各1,430円", note:"受付12/5 10:00〜12/6閉店まで。3Fビックトイズで店頭申込。ポイントカード会員限定・マイナンバーカード必須・11/29までの購入履歴が必要。お一人様各1点まで・応募は1店舗のみ。当選発表12/18、購入12/19〜12/20店頭。開始時刻はkidnihon・mikeco-roomの10:00開始で一致（cardchusenは00:00表記）。", url:"https://www.biccamera.co.jp/support/access/ario-yao/"},
 {title:"ワンピースカードゲーム「神の支配」1BOX／「世界最強の戦士」1BOX", store:"ふるいちイオンモール今治新都市店（愛媛県）", region:["中国・四国"], category:"ワンピース", type:"抽選", deadline:"2026-12-03T21:00:00+09:00", price:"5,760円", note:"LivePocketで応募。顔写真付き本人確認書（現住所記載）必須、代理購入不可。当選発表12/4、購入12/7〜12/9店頭。", url:"https://livepocket.jp/e/6ql1x"},
 {title:"ポケモンカード 30th CELEBRATION カードセット(9種)／「ハドウシーカー」", store:"ふるいちイオンモール今治新都市店（愛媛県）", region:["中国・四国"], category:"ポケカ", type:"抽選", deadline:"2026-12-03T21:00:00+09:00", price:"", note:"LivePocketで応募。受付11/30 20:42〜12/3 21:00。当選発表12/4、購入12/7 10:00〜12/9 21:00店頭。", url:"https://livepocket.jp/e/x6dsx"},
@@ -185,6 +186,7 @@ const ITEMS = [
 {title:"ドラゴンボールFW「REACH THE GOD」FB12 1BOX", store:"SuperKaBoS+ゲオ二の宮本店（福井県）", region:["中部"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-06T23:59:00+09:00", price:"5,760円", note:"12/12発売分の購入権抽選。shoplotteryで応募（1人1回のみ）。顔写真付き本人確認書類必須。結果発表12/9夕方頃、取り置きは12/14まで。", url:"https://shoplottery.e-starbox.com/lottery/entry?code=IZOfw5VQvA"},
 {title:"ポケカ「ムニキスゼロ」「ニンジャスピナー」「ストームエメラルダ」「ハドウシーカー」", store:"勝木書店大野店（福井）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-06T23:00:00+09:00", price:"5,400円〜6,000円", note:"12/12再販分。4商品から1つ選んで応募。1人1回のみ。大野店で購入可能な方のみ。顔写真付き本人確認書類必須。当選発表12/9夕方頃、購入12/12〜12/14", url:"https://shoplottery.e-starbox.com/lottery/entry?code=UD4PofxIyH"},
 {title:"ポケカ「ムニキスゼロ」「ニンジャスピナー」「ストームエメラルダ」「ハドウシーカー」", store:"KaBoS+GEO三国店（福井）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-06T23:59:00+09:00", price:"5,400円〜6,000円", note:"12/12再販＋キャンセル分。4商品から1つ選んで応募。1人1回のみ。三国店で購入可能な方のみ。顔写真付き本人確認証必須（健康保険証は不可）。当選発表12/9夕方頃、購入12/12〜12/14", url:"https://shoplottery.e-starbox.com/lottery/entry?code=i4rDdO0myN"},
+{title:"ワンピカード5種 クリスマス抽選", store:"DMM通販（オンライン）", region:["全国"], category:"ワンピース", type:"抽選", deadline:"2026-12-08T15:00:00+09:00", price:"1,980円〜5,781円", note:"「クリスマスホビー商品抽選販売」。神の支配5,781円／世界最強の戦士5,781円／Heroines Edition vol.2 5,781円／Heroines Edition 5,280円／スタートデッキEX ルフィ＆エース1,980円。受付12/2 15:00〜12/8 15:00、1商品につき1人1点まで・国内居住者限定・クレカ決済のみ・申込キャンセル不可。当選発表は12/10から4日以内に当選者のみメール、発売は12月末まで予定。", url:"https://www.dmm.com/mono/hobby/-/list/=/article=keyword/id=309293/"},
 ];
 </script>
 <script>

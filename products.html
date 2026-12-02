@@ -41,6 +41,9 @@ padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow);scroll-margin-top:
 .badge.reserve{background:var(--badge-reserve)}
 .badge.stock{background:var(--badge-stock)}
 .cat{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.card.spotlight{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.22),var(--shadow)}
+.spot-tag{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);
+border:1px solid var(--accent);border-radius:6px;padding:2px 8px;margin-bottom:8px}
 .card h2{font-size:17px;margin:0 0 4px;line-height:1.4}
 .store{font-size:14px;color:var(--sub);margin:0 0 8px}
 .price{font-size:18px;font-weight:700;margin:0 0 2px}
@@ -206,5 +209,39 @@ footer a{color:var(--accent)}
 <p>抽選・入荷のまとめはこちら：<a href="index.html">在庫通知ラボ｜予約開始・締切・入荷まとめ</a><br>
 X：<a href="https://x.com/stock_alertv2" target="_blank" rel="noopener">@stock_alertv2</a></p>
 </footer>
+<script>
+(function(){
+  function spotlightFromHash(){
+    var hash = window.location.hash || "";
+    var id = hash.replace(/^#/, "");
+    if(!/^p\d+$/.test(id)) return;
+    var card = document.getElementById(id);
+    if(!card || !card.classList.contains("card")) return;
+    var main = card.parentNode;
+    if(!main) return;
+    document.querySelectorAll(".card.spotlight").forEach(function(c){
+      c.classList.remove("spotlight");
+      var tag = c.querySelector(".spot-tag");
+      if(tag) tag.remove();
+    });
+    var first = main.querySelector(".card");
+    if(first && first !== card){
+      main.insertBefore(card, first);
+    }
+    card.classList.add("spotlight");
+    if(!card.querySelector(".spot-tag")){
+      var tag = document.createElement("span");
+      tag.className = "spot-tag";
+      tag.textContent = "リンクで指定された商品";
+      card.insertBefore(tag, card.firstChild);
+    }
+    requestAnimationFrame(function(){
+      if(card.scrollIntoView) card.scrollIntoView({block:"start"});
+    });
+  }
+  spotlightFromHash();
+  window.addEventListener("hashchange", spotlightFromHash);
+})();
+</script>
 </body>
 </html>

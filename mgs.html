@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MGSセール速報｜200円セール・値引きまとめ</title>
+<meta name="description" content="MGS動画のセール情報をまとめたページです。200円セールの切り替わりと、値引き作品の速報を掲載します。">
+<meta property="og:title" content="MGSセール速報｜200円セール・値引きまとめ">
+<meta property="og:description" content="MGS動画のセール情報をまとめたページです。200円セールの切り替わりと、値引き作品の速報を掲載します。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="MGSセール速報｜200円セール・値引きまとめ">
+<meta name="twitter:description" content="MGS動画のセール情報をまとめたページです。200円セールの切り替わりと、値引き作品の速報を掲載します。">
+<style>
+:root{
+--bg:#f6f7f9; --card:#ffffff; --text:#1c2330; --sub:#5b6577;
+--line:#e2e6ee; --accent:#c81e1e; --accent-text:#ffffff;
+--warn-bg:#d92d20; --warn-text:#ffffff;
+--age-bg:#1c2330; --age-text:#ffd7d4;
+--badge-sale:#c81e1e; --badge-discount:#b45309;
+--price:#c81e1e;
+--shadow:0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#12151c; --card:#1c212d; --text:#eef1f6; --sub:#a5aec2;
+--line:#2c3345; --accent:#f04438; --accent-text:#ffffff;
+--age-bg:#2a1215; --age-text:#ffb4ab;
+--badge-sale:#f04438; --badge-discount:#f59e0b;
+--price:#ff8a80;
+--shadow:0 1px 3px rgba(0,0,0,.4);
+}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+.age-notice{background:var(--age-bg);color:var(--age-text);
+padding:10px 16px;font-size:13px;font-weight:700;text-align:center}
+header{position:sticky;top:0;z-index:10;background:var(--bg);
+padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:20px;margin:0 0 2px}
+header .lead{font-size:13px;color:var(--sub);margin:0 0 4px}
+header .pr{font-size:12px;color:var(--sub);margin:0}
+main{padding:14px 16px 8px;max-width:760px;margin:0 auto}
+section{margin-bottom:26px}
+section h2.sec{font-size:18px;margin:0 0 4px;padding-left:10px;border-left:5px solid var(--accent)}
+.count{font-size:13px;color:var(--sub);margin:2px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.badge{font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:2px 8px}
+.badge.sale{background:var(--badge-sale)}
+.badge.discount{background:var(--badge-discount)}
+.off{font-size:12px;font-weight:700;background:var(--warn-bg);color:var(--warn-text);
+border-radius:6px;padding:2px 8px}
+.card h3{font-size:17px;margin:0 0 6px;line-height:1.4}
+.price-row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 4px}
+.price{font-size:20px;font-weight:800;color:var(--price)}
+.list-price{font-size:14px;color:var(--sub);text-decoration:line-through}
+.period{font-size:14px;margin:0 0 4px}
+.note{font-size:13px;color:var(--sub);margin:0 0 10px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-text);
+text-decoration:none;font-weight:700;font-size:15px;
+padding:10px 18px;border-radius:10px}
+.btn.disabled{background:var(--line);color:var(--sub);pointer-events:none}
+.empty{font-size:14px;color:var(--sub);padding:8px 0}
+footer{max-width:760px;margin:0 auto;padding:8px 16px 28px;
+font-size:12px;color:var(--sub)}
+footer p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="age-notice">このページは成人向けコンテンツのセール情報を扱います。18歳未満の方は閲覧をご遠慮ください。</div>
+<header>
+<h1>MGSセール速報</h1>
+<p class="lead">MGS動画の200円セール・値引き情報を最速でお届けします。<span id="updated"></span></p>
+<p class="pr">※本ページにはアフィリエイト広告（PR）を含みます。</p>
+</header>
+<main>
+<section id="sec-sale200">
+<h2 class="sec">本日の200円セール</h2>
+<p class="count" id="count-sale200"></p>
+<div id="list-sale200"></div>
+</section>
+<section id="sec-discount">
+<h2 class="sec">値引き速報</h2>
+<p class="count" id="count-discount"></p>
+<div id="list-discount"></div>
+</section>
+</main>
+<footer>
+<p>価格・割引率・セール期間は確認時点のものです。購入前にMGS動画の公式ページで最新情報をご確認ください。</p>
+<p>このページは「MGSセール速報」（X: @mgs_sale_sokuho）が運営しています。</p>
+</footer>
+<script>
+"use strict";
+/* ============================================================
+   MGSセール速報 まとめページ（雛形）
+   ------------------------------------------------------------
+   TODO: MGSアフィリエイトリンクの正式な生成形式が未確認。
+   アフィリエイトコード: GPEYE2UC6KPYGYKILPIAACI76N
+   正式なリンク形式（ベースURL・パラメータ名）が確認できたら、
+   下の buildAffUrl() を実装し、各作品データの url（作品ページURL）
+   からアフィリエイトリンクを生成すること。
+   現状はプレースホルダとして、リンクボタンは無効化表示になる。
+   ============================================================ */
+const AFF_CODE = "GPEYE2UC6KPYGYKILPIAACI76N";
+
+function buildAffUrl(productUrl){
+  // TODO: 正式なアフィリエイトリンク形式が分かり次第ここを実装する。
+  // 例（未確認・使用禁止）: return productUrl + "?aff=" + AFF_CODE;
+  return null;
+}
+
+const UPDATED = "2026年12月4日";
+
+/* 作品データ。運用時はこの配列を差し替えるだけでよい。
+   fields:
+     title    作品タイトル
+     price    セール価格（数値・円）
+     listPrice 通常価格（数値・円。なければ null）
+     period   セール期間の表示文字列
+     end      セール終了日時 ISO形式（+09:00付き）。過ぎた作品は自動で非表示
+     url      MGSの作品ページURL（アフィリエイトリンク生成用。未設定なら ""）
+     note     補足（メーカー名・収録時間など）
+*/
+const SALE200 = [
+  {title:"（ダミー）サンプル作品タイトルA", price:200, listPrice:1980,
+   period:"12/4 19:00 〜 12/5 18:59", end:"2026-12-05T18:59:00+09:00",
+   url:"", note:"ダミーデータです。実データに差し替えてください。"},
+  {title:"（ダミー）サンプル作品タイトルB", price:200, listPrice:2480,
+   period:"12/4 19:00 〜 12/5 18:59", end:"2026-12-05T18:59:00+09:00",
+   url:"", note:"ダミーデータです。実データに差し替えてください。"}
+];
+
+const DISCOUNT = [
+  {title:"（ダミー）サンプル作品タイトルC", price:500, listPrice:1980,
+   period:"12/4 0:00 〜 12/7 23:59", end:"2026-12-07T23:59:00+09:00",
+   url:"", note:"ダミーデータです。実データに差し替えてください。"},
+  {title:"（ダミー）サンプル作品タイトルD", price:980, listPrice:2980,
+   period:"12/4 0:00 〜 12/11 23:59", end:"2026-12-11T23:59:00+09:00",
+   url:"", note:"ダミーデータです。実データに差し替えてください。"}
+];
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function yen(n){ return n.toLocaleString("ja-JP") + "円"; }
+
+function render(list, mountId, countId, badgeClass, badgeLabel){
+  const now = new Date();
+  const items = list.filter(function(it){
+    return !it.end || new Date(it.end) > now;
+  });
+  const mount = document.getElementById(mountId);
+  document.getElementById(countId).textContent =
+    items.length ? items.length + "件掲載中" : "";
+  if(!items.length){
+    mount.innerHTML = '<p class="empty">現在掲載中の情報はありません。</p>';
+    return;
+  }
+  mount.innerHTML = items.map(function(it){
+    const off = (it.listPrice && it.listPrice > it.price)
+      ? Math.round((1 - it.price / it.listPrice) * 100) : null;
+    const aff = it.url ? buildAffUrl(it.url) : null;
+    const btn = aff
+      ? '<a class="btn" href="' + esc(aff) + '" target="_blank" rel="nofollow sponsored noopener">MGSで見る</a>'
+      : '<span class="btn disabled">リンク準備中</span>';
+    return '<article class="card">'
+      + '<div class="top"><span class="badge ' + badgeClass + '">' + badgeLabel + '</span>'
+      + (off !== null ? '<span class="off">' + off + '%OFF</span>' : '')
+      + '</div>'
+      + '<h3>' + esc(it.title) + '</h3>'
+      + '<p class="price-row"><span class="price">' + yen(it.price) + '</span>'
+      + (it.listPrice ? '<span class="list-price">通常 ' + yen(it.listPrice) + '</span>' : '')
+      + '</p>'
+      + '<p class="period">セール期間：' + esc(it.period) + '</p>'
+      + (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '')
+      + btn
+      + '</article>';
+  }).join("");
+}
+
+document.getElementById("updated").textContent = "（" + UPDATED + "更新）";
+render(SALE200, "list-sale200", "count-sale200", "sale", "200円セール");
+render(DISCOUNT, "list-discount", "count-discount", "discount", "値引き");
+</script>
+</body>
+</html>

@@ -63,7 +63,6 @@ border-radius:6px;padding:2px 8px}
 .btn{display:inline-block;background:var(--accent);color:var(--accent-text);
 text-decoration:none;font-weight:700;font-size:15px;
 padding:10px 18px;border-radius:10px}
-.btn.disabled{background:var(--line);color:var(--sub);pointer-events:none}
 .empty{font-size:14px;color:var(--sub);padding:8px 0}
 footer{max-width:760px;margin:0 auto;padding:8px 16px 28px;
 font-size:12px;color:var(--sub)}
@@ -96,21 +95,24 @@ footer p{margin:0 0 6px}
 <script>
 "use strict";
 /* ============================================================
-   MGSセール速報 まとめページ（雛形）
+   MGSセール速報 まとめページ
    ------------------------------------------------------------
-   TODO: MGSアフィリエイトリンクの正式な生成形式が未確認。
-   アフィリエイトコード: GPEYE2UC6KPYGYKILPIAACI76N
-   正式なリンク形式（ベースURL・パラメータ名）が確認できたら、
-   下の buildAffUrl() を実装し、各作品データの url（作品ページURL）
-   からアフィリエイトリンクを生成すること。
-   現状はプレースホルダとして、リンクボタンは無効化表示になる。
+   アフィリエイトリンク形式は MGS公式リンク作成ツールの実物で
+   確認済み（2026-12-04）。アフィリエイトコード:
+   GPEYE2UC6KPYGYKILPIAACI76N
+   buildAffUrl(sku) が SKU（品番）からアフィリエイトURLを生成する。
    ============================================================ */
 const AFF_CODE = "GPEYE2UC6KPYGYKILPIAACI76N";
 
-function buildAffUrl(productUrl){
-  // TODO: 正式なアフィリエイトリンク形式が分かり次第ここを実装する。
-  // 例（未確認・使用禁止）: return productUrl + "?aff=" + AFF_CODE;
-  return null;
+function buildAffUrl(sku){
+  return "https://www.mgstage.com/product/product_detail/" + encodeURIComponent(sku)
+    + "?agef=1"
+    + "&utm_medium=mgs_affiliate"
+    + "&utm_source=mgs_affiliate_linktool"
+    + "&aff=" + AFF_CODE
+    + "&utm_campaign=mgs_affiliate_linktool"
+    + "&utm_content=" + AFF_CODE
+    + "&form=mgs_asp_linktool_" + AFF_CODE;
 }
 
 const UPDATED = "2026年12月4日";
@@ -122,25 +124,25 @@ const UPDATED = "2026年12月4日";
      listPrice 通常価格（数値・円。なければ null）
      period   セール期間の表示文字列
      end      セール終了日時 ISO形式（+09:00付き）。過ぎた作品は自動で非表示
-     url      MGSの作品ページURL（アフィリエイトリンク生成用。未設定なら ""）
+     sku      MGSの作品SKU（品番）。アフィリエイトリンク生成用
      note     補足（メーカー名・収録時間など）
 */
 const SALE200 = [
   {title:"（ダミー）サンプル作品タイトルA", price:200, listPrice:1980,
    period:"12/4 19:00 〜 12/5 18:59", end:"2026-12-05T18:59:00+09:00",
-   url:"", note:"ダミーデータです。実データに差し替えてください。"},
+   sku:"DUMMY-SKU-A", note:"ダミーデータです。実データに差し替えてください。"},
   {title:"（ダミー）サンプル作品タイトルB", price:200, listPrice:2480,
    period:"12/4 19:00 〜 12/5 18:59", end:"2026-12-05T18:59:00+09:00",
-   url:"", note:"ダミーデータです。実データに差し替えてください。"}
+   sku:"DUMMY-SKU-B", note:"ダミーデータです。実データに差し替えてください。"}
 ];
 
 const DISCOUNT = [
   {title:"（ダミー）サンプル作品タイトルC", price:500, listPrice:1980,
    period:"12/4 0:00 〜 12/7 23:59", end:"2026-12-07T23:59:00+09:00",
-   url:"", note:"ダミーデータです。実データに差し替えてください。"},
+   sku:"DUMMY-SKU-C", note:"ダミーデータです。実データに差し替えてください。"},
   {title:"（ダミー）サンプル作品タイトルD", price:980, listPrice:2980,
    period:"12/4 0:00 〜 12/11 23:59", end:"2026-12-11T23:59:00+09:00",
-   url:"", note:"ダミーデータです。実データに差し替えてください。"}
+   sku:"DUMMY-SKU-D", note:"ダミーデータです。実データに差し替えてください。"}
 ];
 
 function esc(s){
@@ -165,10 +167,10 @@ function render(list, mountId, countId, badgeClass, badgeLabel){
   mount.innerHTML = items.map(function(it){
     const off = (it.listPrice && it.listPrice > it.price)
       ? Math.round((1 - it.price / it.listPrice) * 100) : null;
-    const aff = it.url ? buildAffUrl(it.url) : null;
+    const aff = it.sku ? buildAffUrl(it.sku) : null;
     const btn = aff
       ? '<a class="btn" href="' + esc(aff) + '" target="_blank" rel="nofollow sponsored noopener">MGSで見る</a>'
-      : '<span class="btn disabled">リンク準備中</span>';
+      : '';
     return '<article class="card">'
       + '<div class="top"><span class="badge ' + badgeClass + '">' + badgeLabel + '</span>'
       + (off !== null ? '<span class="off">' + off + '%OFF</span>' : '')

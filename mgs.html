@@ -103,6 +103,11 @@ footer p{margin:0 0 6px}
    確認済み（2026-12-04）。アフィリエイトコード:
    GPEYE2UC6KPYGYKILPIAACI76N
    buildAffUrl(sku) が SKU（品番）からアフィリエイトURLを生成する。
+   【経路タグ分離（2026-12-06 オーナー決定）】
+   このまとめページ経由のリンクは utm_campaign=mgs_summary とする
+   （主投稿・固定ポストからの導線のクリックを経路別に数えるため）。
+   ピック投稿の直リンクは従来どおり utm_campaign=mgs_affiliate_linktool。
+   aff= のアフィリエイトコード自体は両経路で同一（帰属先は同じ）。
    ============================================================ */
 const AFF_CODE = "GPEYE2UC6KPYGYKILPIAACI76N";
 
@@ -112,7 +117,7 @@ function buildAffUrl(sku){
     + "&utm_medium=mgs_affiliate"
     + "&utm_source=mgs_affiliate_linktool"
     + "&aff=" + AFF_CODE
-    + "&utm_campaign=mgs_affiliate_linktool"
+    + "&utm_campaign=mgs_summary"
     + "&utm_content=" + AFF_CODE
     + "&form=mgs_asp_linktool_" + AFF_CODE;
 }

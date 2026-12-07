@@ -113,7 +113,7 @@ deadline は ISO形式（+09:00）で「2026-11-29T23:59:00+09:00」のように
 category: ポケカ / ワンピース / ガンプラ / ドラゴンボール / ホロライブ / その他
 type: 抽選 / 予約 / 入荷・再販
 ============================================================ */
-const UPDATED = "2026年12月7日 17:01";
+const UPDATED = "2026年12月7日 17:53";
 const ITEMS = [
 {title:"ワンピカード「スタートデッキ」ST-37／ST-38", store:"マックスゲーム浜松町店（東京都）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-14T20:00:00+09:00", price:"値段要確認", note:"店頭抽選。店頭で税込500円の買い物で抽選券1枚配布、1日最大1枚。受付〜12/14 20:00、発表12/15 15:30〜、購入12/15〜17。Web応募なし。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"遊戯王「THE DARK SIDE OF DIMENSIONS 10th ANNIVERSARY MOVIE BOX」", store:"マックスゲーム浜松町店（東京都）", region:["関東"], category:"その他", type:"抽選", deadline:"2026-12-14T20:00:00+09:00", price:"4,950円", note:"店頭抽選。店頭で税込500円の買い物で抽選券1枚配布、1日最大1枚。受付〜12/14 20:00。Web応募なし。", url:"https://ta2ta2yo-sudo.github.io/"},
@@ -128,8 +128,10 @@ const ITEMS = [
 {title:"ポケカ「ハドウシーカー」1BOX", store:"ふるいち富士見店（埼玉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-08T20:00:00+09:00", price:"6,000円", note:"LivePocketで応募。受付12/5 10:00〜12/8 20:00。LivePocketコードは未特定。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ワンピースカード「神の支配」1BOX", store:"福田屋百貨店（栃木県）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-08T15:00:00+09:00", price:"5,760円", note:"LINE応募。友だち追加→LINEトークのバナー→イベント情報。当選発表12/25 LINE、購入12/26〜2027/1/3。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ドラゴンボールFW「REACH THE GOD」1BOX", store:"ブックオフ鴻巣吹上店（埼玉県）", region:["関東"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-08T23:59:00+09:00", price:"5,760円", note:"Xフォロー＆RPで応募。受付12/2〜12/8（締切時刻は未確認のため23:59は仮置き）。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"バトロコsatellite渋谷駅前店（東京都）", region:["関東"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-08T21:00:00+09:00", price:"5,760円", note:"Googleフォームで応募。受付〜12/8 21:00、1人1回・重複無効。当選発表12/9以降（X @batoloco_428でポイントカード番号発表）、購入12/12発売日当日のみ10:00〜21:00。ポイントカード＋身分証必須、PayPay不可。", url:"https://docs.google.com/forms/d/e/1FAIpQLSdELk0ITFsXocL4qnMhmkyyHl0xLh3rqgdT5mJhOoUwQksGQQ/viewform"},
+{title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"TSUTAYAイオンタウン郡山店（福島県）", region:["北海道・東北"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-08T23:59:00+09:00", price:"5,760円", note:"Xフォロー＆RPで応募。受付12/2〜12/8（締切時刻は未確認のため23:59は仮置き）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ドラゴンボールFW「REACH THE GOD」／スタートデッキ／", store:"ティアワン渋谷店・浜松店（東京都・静岡県）", region:["関東","中部"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"5,760円／1,650円", note:"Store／app／web formで応募。", url:"https://ta2ta2yo-sudo.github.io/"},
-{title:"遊戯王「THE DARK SIDE OF DIMENSIONS 10th ANNIVERSARY MOVIE BOX」", store:"ゼスト相模原店トレカ館（神奈川県）", region:["関東"], category:"その他", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"4,950円", note:"Xフォロー＆RPで応募。価格はKONAMI公式情報・inside-gamesで4,950円（店舗掲載の5,760円はワンピBOX価格との混同とみられる）。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"遊戯王「THE DARK SIDE OF DIMENSIONS 10th ANNIVERSARY MOVIE BOX」", store:"ゼスト相模原店トレカ館（神奈川県）", region:["関東"], category:"その他", type:"抽選", deadline:"2026-12-16T23:59:00+09:00", price:"4,950円", note:"Xフォロー＆RPで応募。価格はKONAMI公式情報・inside-gamesで4,950円（店舗掲載の5,760円はワンピBOX価格との混同とみられる）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「30th CELEBRATION」", store:"ブックオフなんば戎橋店（大阪府）", region:["関西"], category:"ポケカ", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"値段要確認", note:"ブックオフ公式アプリ＋店舗公式Xフォロー＋抽選投稿リポストで応募。購入は店頭のみ1BOX、当選はXのDMで連絡。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「30th CELEBRATION」パック", store:"DMMマイカ", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"値段要確認", note:"DMMマイカ会員登録が必要。受付12/3〜12/9 23:59。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ワンピースカード お楽しみ袋（購入権の抽選・1口10,000円・限定50口）", store:"カードボックス福山店（広島県）", region:["中国・四国"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"10,000円", note:"購入権の抽選。1口10,000円・限定50口。", url:"https://ta2ta2yo-sudo.github.io/"},
@@ -196,7 +198,6 @@ const ITEMS = [
 {title:"ポケカ再販抽選6商品（30th CELEBRATION BOXほか）", store:"あみあみ（オンライン）", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-08T13:59:00+09:00", price:"5,400円〜10,800円", note:"あみあみ申込フォームで応募。受付12/4〜12/8 13:59。6商品（30th CELEBRATION 20パック入りBOX 7,200円／ストームエメラルダ 6,000円／ニンジャスピナー・メガシンフォニア・メガブレイブ 各5,400円／30th CELEBRATION カードセット9種セット 10,800円）へ複数同時応募可、同一住所1商品1個まで。当選発表12/10（当選者のみメール）。amiami.jpアカウント＋メルマガ購読が条件。2025/12/4〜2026/12/3に5,000円以上受け取りで優先。送料別途、決済はクレカ・PayPal・代引きのみ。", url:"https://form.amiami.jp/draw20261204"},
 {title:"ポケカ「30th CELEBRATION」1BOX", store:"ときわ書房本八幡スクエア店（千葉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-08T23:59:00+09:00", price:"7,200円", note:"shoplotteryで応募。受付12/5 10:00〜12/8 23:59、お1人様1商品のみ。当選発表12/9 20時ごろ、引き渡し12/9〜12/13。会員カード必須、現金のみ、シュリンクを全て外してお渡し。当選後購入しなかった場合、今後の抽選応募が無効になる旨の注意あり。", url:"https://shoplottery.e-starbox.com/lottery/entry?code=OwgZU1abqI"},
 
-{title:"ポケカ MEGA拡張パック 4種 1BOX（ムニキスゼロ／ニンジャスピナー／ストームエメラルダ／ハドウシーカー）", store:"SuperKaBoS+GEO鯖江店（福井県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"ムニキスゼロ・ニンジャスピナー 各5,400円／ストームエメラルダ・ハドウシーカー 各6,000円", note:"12/12再販分の購入権抽選。抽選ロトボックスで応募。受付12/3 16:00〜12/9 23:59、4商品から1つ選んで応募・お一人様1回のみ。結果発表12/11 16時頃（応募結果確認ページ）、購入12/12〜12/14・取り置き〜12/14 23時。", url:"https://shoplottery.e-starbox.com/lottery/entry?code=z5dyqUfA9K"},
 
 
 {title:"ポケカ「デッキビルドBOX ステラミラクル」", store:"ガンギ HOBBYSHOP（通販）", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"4,200円", note:"会員限定の抽選販売。エントリーフォームで応募。受付12/3〜12/9 23:59、お1人様1BOXまで。ガンギHOBBYSHOP会員＋公式X（@MS_GANGI）フォロー＆対象ポストのリポストが条件。当選者のみにメールで連絡。送料別途。", url:"https://www.gangi.co.jp/blog/drawsale-726"},

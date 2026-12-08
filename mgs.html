@@ -122,7 +122,7 @@ function buildAffUrl(sku){
     + "&form=mgs_asp_linktool_" + AFF_CODE;
 }
 
-const UPDATED = "2026年12月7日";
+const UPDATED = "2026\u5e7412\u67088\u65e5";
 
 /* 作品データ。運用時はこの配列を差し替えるだけでよい。
    fields:
@@ -138,12 +138,6 @@ const SALE200 = [
 ];
 
 const DISCOUNT = [
-  {title:"ドキドキッ20才！女子学生！お人形みたいな顔立ちで、男を薙ぎ倒してきた。透けるような白肌と無防備な姿に、もう目が離せない――いおり、解禁。 マジ軟派、初撮。 2382", price:1141, listPrice:1630,
-   period:"12/7 10:00 〜 12/8 10:00", end:"2026-12-08T10:00:00+09:00",
-   sku:"200GANA-3499", note:"いおり・ナンパTV 日替わりセール 30%OFF・売れ筋1位・HD版ダウンロード＋ストリーミング"},
-  {title:"新・素人娘、お貸しします。 39", price:917, listPrice:1310,
-   period:"12/7 10:00 〜 12/8 10:00", end:"2026-12-08T10:00:00+09:00",
-   sku:"CHN-085", note:"プレステージ 日替わりセール 30%OFF・HD版ダウンロード＋ストリーミング"},
   {title:"甘とろ密着エステ 最後の一滴まで搾り取られる極上デトックス 発射無制限 鈴村あいり【限定特典映像45分付き】", price:414, listPrice:1380,
    period:"12/4 12:00 〜 12/11 12:00", end:"2026-12-11T12:00:00+09:00",
    sku:"ABF-262", note:"プレステージセール 70%OFF・HD版ダウンロード＋ストリーミング"},
@@ -164,7 +158,19 @@ const DISCOUNT = [
    sku:"SIRO-2720", note:"シロウトTVセール 70%OFF・HD版ダウンロード＋ストリーミング・56min"},
   {title:"涼森れむの「顔」で、ヌく。", price:573, listPrice:1910,
    period:"12/4 12:00 〜 12/11 12:00", end:"2026-12-11T12:00:00+09:00",
-   sku:"ABF-367", note:"プレステージセール 70%OFF・HD版ダウンロード＋ストリーミング・135min"}
+   sku:"ABF-367", note:"\u30d7\u30ec\u30b9\u30c6\u30fc\u30b8\u30bb\u30fc\u30eb 70%OFF\u30fb\u58f2\u308c\u7b4b2\u4f4d\u30fb\u30ec\u30d3\u30e5\u30fc4.6\u30fbHD\u7248\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\uff0b\u30b9\u30c8\u30ea\u30fc\u30df\u30f3\u30b0\u30fb135min"},
+  {title:"\u3010\u5973\u306b\u5acc\u308f\u308c\u308b\u5973\u3011\u840c\u97f3", price:1386, listPrice:1980,
+   period:"12/8 10:00 \u301c 12/9 10:00", end:"2026-12-09T10:00:00+09:00",
+   sku:"300MIUM-1417", note:"\u840c\u97f3\u30fb\u30d7\u30ec\u30b9\u30c6\u30fc\u30b8\u30d7\u30ec\u30df\u30a2\u30e0 \u65e5\u66ff\u308f\u308a\u30bb\u30fc\u30eb 30%OFF\u30fb\u30ec\u30d3\u30e5\u30fc4.7\u30fbHD\u7248\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\uff0b\u30b9\u30c8\u30ea\u30fc\u30df\u30f3\u30b0"},
+  {title:"\u98a8\u4fd7\u30bf\u30ef\u30fc \u6027\u611f\u30d5\u30eb\u30b3\u30fc\u30b93\u6642\u9593SPECIAL ACT.23 \u4e59\u90fd\u3055\u304d\u306e", price:917, listPrice:1310,
+   period:"12/8 10:00 \u301c 12/9 10:00", end:"2026-12-09T10:00:00+09:00",
+   sku:"ABP-730", note:"\u4e59\u90fd\u3055\u304d\u306e\u30fb\u30d7\u30ec\u30b9\u30c6\u30fc\u30b8 \u65e5\u66ff\u308f\u308a\u30bb\u30fc\u30eb 30%OFF\u30fb\u30ec\u30d3\u30e5\u30fc4.0\u30fbHD\u7248\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\uff0b\u30b9\u30c8\u30ea\u30fc\u30df\u30f3\u30b0"},
+  {title:"\u5929\u7136\u6210\u5206\u7531\u6765 \u91c8\u30a2\u30ea\u30b9\u6c41 120% 85", price:414, listPrice:1380,
+   period:"12/4 12:00 \u301c 12/11 12:00", end:"2026-12-11T12:00:00+09:00",
+   sku:"ABF-187", note:"\u30d7\u30ec\u30b9\u30c6\u30fc\u30b8\u30bb\u30fc\u30eb 70%OFF\u30fb\u30ec\u30d3\u30e5\u30fc4.8\u30fbHD\u7248\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\uff0b\u30b9\u30c8\u30ea\u30fc\u30df\u30f3\u30b0"},
+  {title:"\u5b88\u308a\u305f\u3044\u3053\u306e\u7b11\u9854\u3002\u306a\u304e\u3055", price:815, listPrice:1630,
+   period:"12/4 12:00 \u301c 12/11 12:00", end:"2026-12-11T12:00:00+09:00",
+   sku:"SIRO-5702", note:"\u306a\u304e\u3055\u30fb\u30b7\u30ed\u30a6\u30c8TV\u30bb\u30fc\u30eb 50%OFF\u30fb\u58f2\u308c\u7b4b3\u4f4d\u30fb\u30ec\u30d3\u30e5\u30fc4.4\u30fbHD\u7248\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\uff0b\u30b9\u30c8\u30ea\u30fc\u30df\u30f3\u30b0"},
 ];
 
 function esc(s){

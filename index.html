@@ -129,8 +129,19 @@ deadline は ISO形式（+09:00）で「2026-11-29T23:59:00+09:00」のように
 category: ポケカ / ワンピース / ガンプラ / ドラゴンボール / ホロライブ / その他
 type: 抽選 / 予約 / 入荷・再販
 ============================================================ */
-const UPDATED = "2026年12月9日 17:05";
+const UPDATED = "2026年12月9日 17:39";
 const ITEMS = [
+{title:"ポケカ「30th CELEBRATION」／「ハドウシーカー」／「ストームエメラルダ」／「ニンジャスピナー」／「ムニキスゼロ」1BOX", store:"バースデイ（しまむら）", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:00:00+09:00", price:"", note:"しまむらアプリ会員限定。5商品の1BOX抽選。価格は店舗側の表記未確認。結果発表12/14。下書き#2373。", url:"https://www.shop-shimamura.com"},
+{title:"ポケカ「30th CELEBRATION」／「ストームエメラルダ」1BOX", store:"イトーヨーカドー店舗", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"", note:"受付12/11(金)00:00〜12/13(日)23:59。店頭QRコードから応募。購入1/2〜1/4。価格は未確認。下書き#2374。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「30th CELEBRATION」1BOX", store:"TSUTAYA伊那店（長野県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"", note:"店頭から応募。締切は12/11(金)まで（時刻の記載なし・23:59と仮定）。価格は未確認。下書き#2375・#2376。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「ハドウシーカー」1BOX", store:"TSUTAYA伊那店（長野県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"", note:"店頭から応募。締切は12/11(金)まで（時刻の記載なし・23:59と仮定）。価格は未確認。下書き#2376。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「30th CELEBRATION」1BOX＋「スタートデッキ100」", store:"文教堂書店 南大沢店（東京都）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T21:00:00+09:00", price:"", note:"店頭QR→LivePocketで応募（個別URL未特定）。価格は未確認。下書き#2375。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「ハドウシーカー」1BOX", store:"BOOKOFFイオンモール成田店（千葉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-10T23:59:00+09:00", price:"", note:"X応募（店舗Xフォロー＋対象ポストRP。個別ポストURLは未特定）。価格は未確認。下書き#2376。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「ハドウシーカー」1BOX", store:"トレカショップバズーカ名古屋店（愛知県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"", note:"X応募（個別ポストURLは未特定）。価格は未確認。下書き#2376。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「ハドウシーカー」1BOX", store:"トレカショップバズーカ豊田店（愛知県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"", note:"X応募（個別ポストURLは未特定）。価格は未確認。下書き#2376。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「MEGAドリームex」1BOX", store:"TSUTAYA西五反田店（東京都）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-10T23:59:00+09:00", price:"", note:"X応募（店舗Xフォロー＋対象ポストRP。個別ポストURLは未特定）。価格は未確認。下書き#2377。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「MEGAドリームex」1BOX", store:"NカードLOOPなんば店（大阪府）", region:["関西"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"5,500円", note:"店頭抽選。価格はpokeso表示。下書き#2377。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ビックカメラ.com 2027年福箱", store:"ビックカメラ.com", region:["全国"], category:"その他", type:"抽選", deadline:"2026-12-13T20:59:00+09:00", price:"", note:"繰り上げ抽選1回目の結果発表は12/10(木)17:00ごろ。抽選申し込み履歴で各自確認（メール通知なし）。当選者の購入期間12/11 9:00〜12/13 20:59。2回目は12/17 17:00ごろ。下書き#2379（リマインド）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「30th CELEBRATION」", store:"TSUTAYA 17号北浦和店（埼玉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T22:00:00+09:00", price:"7,200円", note:"受付12/9(水)10:00〜12/11(金)22:00、店頭シリアルコード→LivePocketで応募。結果発表12/12予定、購入12/15〜17店頭。下書き#2338。", url:"https://livepocket.jp/e/ckra2"},
 {title:"ワンピースカード「世界最強の戦士」【OP-17】1BOX", store:"TSUTAYA400号西那須野店（栃木県）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-11T22:00:00+09:00", price:"5,760円（定価）", note:"LivePocketで抽選受付中。店頭配布のシリアルコード必須（トレカカウンター・お一人様1枚）。当選発表12/12〜21、店頭購入12/24〜27。下書き#2240。", url:"https://livepocket.jp/e/8975-"},
 {title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"ブックオフ東千葉祐光店（千葉県）", region:["関東"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-10T15:00:00+09:00", price:"5,760円", note:"X応募（1アカウント1BOXまで）。FB12に加えスタートデッキFS13・FS14（各1,650円）も抽選対象。12/12発売。下書き#2156（5店舗まとめ）。", url:"https://x.com/bookoff_yuukou/status/2128784742850134216"},

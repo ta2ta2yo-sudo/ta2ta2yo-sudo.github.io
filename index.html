@@ -35,7 +35,7 @@
 body{margin:0;background:var(--bg);color:var(--text);
 font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
 font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
-header{position:sticky;top:0;z-index:10;background:var(--bg);
+header{background:var(--bg);
 padding:14px 16px 10px;border-bottom:1px solid var(--line)}
 header h1{font-size:20px;margin:0 0 2px}
 header.lead{font-size:13px;color:var(--sub);margin:0 0 10px}
@@ -75,6 +75,21 @@ padding:28px 16px;text-align:center;color:var(--sub);font-size:14px}
 footer{max-width:760px;margin:0 auto;padding:10px 16px 32px;color:var(--sub);font-size:13px}
 footer.brand{font-weight:700;color:var(--text)}
 footer a{color:var(--accent)}
+.today-box{border:2px solid var(--warn-bg);border-radius:14px;padding:12px 12px 2px;margin-bottom:14px;background:var(--card)}
+.today-head{font-size:16px;font-weight:800;color:var(--warn-bg);margin:0 2px 10px}
+.srows{margin-top:6px}
+.srow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.srow:first-child{border-top:none}
+.smain{flex:1 1 auto;min-width:0}
+.sname{font-size:14px;font-weight:700;margin:0 0 1px}
+.sline{font-size:13px;color:var(--sub);margin:0}
+.sline .remain{font-size:16px;font-weight:800;color:var(--sub)}
+.sline .remain.hot{color:var(--warn-bg)}
+.sline .remain.warm{color:var(--soon-text)}
+.snote{font-size:12px;color:var(--sub);margin:2px 0 0}
+.sbtn{flex:0 0 auto;background:var(--accent);color:var(--accent-text);text-decoration:none;font-weight:700;border-radius:8px;padding:8px 12px;font-size:13px;margin-top:2px}
+.sbtn:active{opacity:.85}
+.more-btn{display:block;width:100%;margin:4px 0 2px;padding:9px;font-size:13px;font-weight:700;background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:8px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -113,9 +128,10 @@ deadline は ISO形式（+09:00）で「2026-11-29T23:59:00+09:00」のように
 category: ポケカ / ワンピース / ガンプラ / ドラゴンボール / ホロライブ / その他
 type: 抽選 / 予約 / 入荷・再販
 ============================================================ */
-const UPDATED = "2026年12月9日 00:25";
+const UPDATED = "2026年12月9日 12:26";
 const ITEMS = [
 {title:"ポケカ「30th CELEBRATION」", store:"TSUTAYA 17号北浦和店（埼玉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"", note:"受付12/9(水)10:00〜12/11(金)閉店まで、店頭のQRコードから申込。下書き#2173。締切時刻は閉店までのため23:59と仮定。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ワンピースカード「世界最強の戦士」【OP-17】1BOX", store:"TSUTAYA400号西那須野店（栃木県）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-11T22:00:00+09:00", price:"5,760円（定価）", note:"LivePocketで抽選受付中。店頭配布のシリアルコード必須（トレカカウンター・お一人様1枚）。当選発表12/12〜21、店頭購入12/24〜27。下書き#2240。", url:"https://livepocket.jp/e/8975-"},
 {title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"ブックオフ東千葉祐光店（千葉県）", region:["関東"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-10T15:00:00+09:00", price:"5,760円", note:"X応募（1アカウント1BOXまで）。FB12に加えスタートデッキFS13・FS14（各1,650円）も抽選対象。12/12発売。下書き#2156（5店舗まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"ブックオフ横浜港南丸山台店（神奈川県）", region:["関東"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-10T22:00:00+09:00", price:"5,760円", note:"店頭で抽選券配布・X応募。お一人様1BOX。12/12発売。下書き#2156（5店舗まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"ブックオフ川崎モアーズ店（神奈川県）", region:["関東"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-10T23:59:00+09:00", price:"5,760円", note:"X抽選（フォロー＆リポストで応募・店頭購入）。12/12発売。下書き#2156（5店舗まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
@@ -123,9 +139,9 @@ const ITEMS = [
 {title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"ミント仙台店（宮城県）", region:["北海道・東北"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-11T12:00:00+09:00", price:"5,760円", note:"X応募（一世帯につき1応募・店舗Xのフォロー必須）。12/12発売。下書き#2156（5店舗まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ワンピースカード「神の支配」【OP-18】1BOX＋「世界最強の戦士」【OP-17】1BOX 2BOXセット", store:"7LiNK（北海道・江別市）", region:["北海道"], category:"ワンピース", type:"抽選", deadline:"2026-12-10T23:59:00+09:00", price:"5,760円（各1BOX・定価）", note:"SNS抽選。OP-18とOP-17の2BOXセット（セット価格は未確認）。下書き#2157（2店舗まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ワンピースカード「神の支配」【OP-18】1BOX", store:"駿河屋 秋葉原本館1F（東京都）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-10T23:59:00+09:00", price:"5,760円", note:"X応募。再入荷分の抽選販売。下書き#2157（2店舗まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
-{title:"ポケカ「ムニキスゼロ」1BOX", store:"カードボックス船橋駅前店（千葉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"5,400円", note:"3商品（ムニキスゼロ／ニンジャスピナー／ストームエメラルダ）のうち1つだけ応募できる1BOX購入権抽選。会員番号220で始まる会員カード必須・現金のみ・シュリンク外し。結果は応募結果確認ページで自分で確認。下書き#2152。", url:"https://ta2ta2yo-sudo.github.io/"},
-{title:"ポケカ「ニンジャスピナー」1BOX", store:"カードボックス船橋駅前店（千葉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"5,400円", note:"3商品（ムニキスゼロ／ニンジャスピナー／ストームエメラルダ）のうち1つだけ応募できる1BOX購入権抽選。会員番号220で始まる会員カード必須・現金のみ・シュリンク外し。結果は応募結果確認ページで自分で確認。下書き#2152。", url:"https://ta2ta2yo-sudo.github.io/"},
-{title:"ポケカ「ストームエメラルダ」1BOX", store:"カードボックス船橋駅前店（千葉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"6,000円", note:"3商品（ムニキスゼロ／ニンジャスピナー／ストームエメラルダ）のうち1つだけ応募できる1BOX購入権抽選。会員番号220で始まる会員カード必須・現金のみ・シュリンク外し。結果は応募結果確認ページで自分で確認。下書き#2152。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「ムニキスゼロ」1BOX", store:"カードボックス船橋駅前店（千葉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"5,400円", note:"3商品（ムニキスゼロ／ニンジャスピナー／ストームエメラルダ）のうち1つだけ応募できる1BOX購入権抽選。会員番号220で始まる会員カード必須・現金のみ・シュリンク外し。結果は応募結果確認ページで自分で確認。下書き#2152。", url:"https://shoplottery.e-starbox.com/lottery/entry?code=lkbKN1mOeu"},
+{title:"ポケカ「ニンジャスピナー」1BOX", store:"カードボックス船橋駅前店（千葉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"5,400円", note:"3商品（ムニキスゼロ／ニンジャスピナー／ストームエメラルダ）のうち1つだけ応募できる1BOX購入権抽選。会員番号220で始まる会員カード必須・現金のみ・シュリンク外し。結果は応募結果確認ページで自分で確認。下書き#2152。", url:"https://shoplottery.e-starbox.com/lottery/entry?code=lkbKN1mOeu"},
+{title:"ポケカ「ストームエメラルダ」1BOX", store:"カードボックス船橋駅前店（千葉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"6,000円", note:"3商品（ムニキスゼロ／ニンジャスピナー／ストームエメラルダ）のうち1つだけ応募できる1BOX購入権抽選。会員番号220で始まる会員カード必須・現金のみ・シュリンク外し。結果は応募結果確認ページで自分で確認。下書き#2152。", url:"https://shoplottery.e-starbox.com/lottery/entry?code=lkbKN1mOeu"},
 {title:"ポケカ「ハドウシーカー」1BOX", store:"楽天ブックス", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-14T09:59:00+09:00", price:"", note:"楽天ブックス抽選（予告・受付開始前）。受付12/11(金)10:00〜12/14(月)09:59、各商品ページから応募（郵送受取）。当選者販売期間12/25〜12/29、12月下旬発送。複数商品に応募しても当選は1商品のみ。下書き#2139（11商品まとめ）。", url:"https://hb.afl.rakuten.co.jp/hgc/54fcc229.9b819b24.54fcc22a.a5d45c2c/?pc=https%3A%2F%2Fbooks.rakuten.co.jp%2Frb%2F18664603%2F"},
 {title:"ポケカ「スペシャルデッキセットMEGA メガオーダイル・メガカイリュー・メガゲンガー」", store:"楽天ブックス", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-14T09:59:00+09:00", price:"5,500円", note:"楽天ブックス抽選（予告・受付開始前）。受付12/11(金)10:00〜12/14(月)09:59、各商品ページから応募（郵送受取）。当選者販売期間12/25〜12/29、12月下旬発送。複数商品に応募しても当選は1商品のみ。下書き#2139（11商品まとめ）。", url:"https://hb.afl.rakuten.co.jp/hgc/54fcc229.9b819b24.54fcc22a.a5d45c2c/?pc=https%3A%2F%2Fbooks.rakuten.co.jp%2Frb%2F18664602%2F"},
 {title:"ポケカ「30th CELEBRATION カードセット 9種」", store:"楽天ブックス", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-14T09:59:00+09:00", price:"", note:"楽天ブックス抽選（予告・受付開始前）。受付12/11(金)10:00〜12/14(月)09:59、各商品ページから応募（郵送受取）。当選者販売期間12/25〜12/29、12月下旬発送。複数商品に応募しても当選は1商品のみ。下書き#2139（11商品まとめ）。", url:"https://hb.afl.rakuten.co.jp/hgc/54fcc229.9b819b24.54fcc22a.a5d45c2c/?pc=https%3A%2F%2Fbooks.rakuten.co.jp%2Frb%2F18595457%2F"},
@@ -137,7 +153,7 @@ const ITEMS = [
 {title:"ワンピースカード「Heroines Edition vol.2」【EB-05】1BOX", store:"楽天ブックス", region:["全国"], category:"ワンピース", type:"抽選", deadline:"2026-12-14T09:59:00+09:00", price:"5,781円", note:"楽天ブックス抽選（予告・受付開始前）。受付12/11(金)10:00〜12/14(月)09:59、各商品ページから応募（郵送受取）。当選者販売期間12/25〜12/29、12月下旬発送。複数商品に応募しても当選は1商品のみ。下書き#2139（11商品まとめ）。", url:"https://hb.afl.rakuten.co.jp/hgc/54fcc229.9b819b24.54fcc22a.a5d45c2c/?pc=https%3A%2F%2Fbooks.rakuten.co.jp%2Frb%2F18771764%2F"},
 {title:"ワンピースカード「世界最強の戦士」【OP-17】1BOX", store:"楽天ブックス", region:["全国"], category:"ワンピース", type:"抽選", deadline:"2026-12-14T09:59:00+09:00", price:"", note:"楽天ブックス抽選（予告・受付開始前）。受付12/11(金)10:00〜12/14(月)09:59、各商品ページから応募（郵送受取）。当選者販売期間12/25〜12/29、12月下旬発送。複数商品に応募しても当選は1商品のみ。下書き#2139（11商品まとめ）。", url:"https://hb.afl.rakuten.co.jp/hgc/54fcc229.9b819b24.54fcc22a.a5d45c2c/?pc=https%3A%2F%2Fbooks.rakuten.co.jp%2Frb%2F18669675%2F"},
 {title:"ワンピースカード「決戦の刻」【OP-16】1BOX", store:"楽天ブックス", region:["全国"], category:"ワンピース", type:"抽選", deadline:"2026-12-14T09:59:00+09:00", price:"5,280円", note:"楽天ブックス抽選（予告・受付開始前）。受付12/11(金)10:00〜12/14(月)09:59、各商品ページから応募（郵送受取）。当選者販売期間12/25〜12/29、12月下旬発送。複数商品に応募しても当選は1商品のみ。下書き#2139（11商品まとめ）。", url:"https://hb.afl.rakuten.co.jp/hgc/54fcc229.9b819b24.54fcc22a.a5d45c2c/?pc=https%3A%2F%2Fbooks.rakuten.co.jp%2Frb%2F18578900%2F"},
-{title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"楽天ブックス", region:["全国"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-14T09:59:00+09:00", price:"5,760円", note:"楽天ブックス抽選（予告・受付開始前）。受付12/11(金)10:00〜12/14(月)09:59、各商品ページから応募（郵送受取）。当選者販売期間12/25〜12/29、12月下旬発送。複数商品に応募しても当選は1商品のみ。12/12発売の新弾。下書き#2169。", url:"https://hb.afl.rakuten.co.jp/hgc/54fcc229.9b819b24.54fcc22a.a5d45c2c/?pc=https%3A%2F%2Fbooks.rakuten.co.jp%2Frb%2F18578900%2F"},
+{title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"楽天ブックス", region:["全国"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-14T09:59:00+09:00", price:"5,781円", note:"楽天ブックス抽選（予告・受付開始前）。受付12/11(金)10:00〜12/14(月)09:59、各商品ページから応募（郵送受取）。当選者販売期間12/25〜12/29、12月下旬発送。複数商品に応募しても当選は1商品のみ。12/12発売の新弾。下書き#2169。", url:"https://hb.afl.rakuten.co.jp/hgc/54fcc229.9b819b24.54fcc22a.a5d45c2c/?pc=https%3A%2F%2Fbooks.rakuten.co.jp%2Frb%2F18711863%2F"},
 {title:"ドラゴンボールFW 3種セット（REACH THE GOD＋スタートデッキ2種）", store:"楽天ブックス", region:["全国"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-14T09:59:00+09:00", price:"9,081円", note:"楽天ブックス抽選（予告・受付開始前）。受付12/11(金)10:00〜12/14(月)09:59、各商品ページから応募（郵送受取）。当選者販売期間12/25〜12/29、12月下旬発送。複数商品に応募しても当選は1商品のみ。FB12＋スタートデッキ「地球育ちのサイヤ人」＋「サイヤ人の王子」のセット。下書き#2169。", url:"https://hb.afl.rakuten.co.jp/hgc/54fcc229.9b819b24.54fcc22a.a5d45c2c/?pc=https%3A%2F%2Fbooks.rakuten.co.jp%2Frb%2F18717451%2F"},
 {title:"ポケカ「ブラックボルト」1BOX", store:"福福トレカ 通販店", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"8,700円（定価）", note:"通販抽選。会員ログイン＋購入履歴1回以上が条件（初めての人は最初の注文の発送後から参加可）。当選後12/17 23:59まで購入、同時購入不可、送料別。下書き#2131。", url:"https://pokemon.fukufukutoreka.com/lottery/34"},
 {title:"ポケカ「30th CELEBRATION BOX」1BOX", store:"しまむらパーク（アプリ）", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:00:00+09:00", price:"7,150円", note:"しまむらパークアプリで抽選受付中。1BOX 6,500円＋税＝7,150円（定価7,200円以下）。当選者はオンラインストアで注文・自宅配送のみ。発送12月下旬〜1月中旬。下書き#2127（5商品まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
@@ -155,14 +171,18 @@ const ITEMS = [
 {title:"ドラゴンボールスーパーカードゲーム フュージョンワールド STORY BOOSTER 02／01(再販) 20パック入りBOX", store:"あみあみ通販本店", region:["全国"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-10T13:59:00+09:00", price:"6,600円", note:"抽選予約販売。ST02とST01(再販)の2種、どちらも20パック入りBOX・複数応募可。amiami.jpのアカウント保有＋メールマガジン購読が条件。当選発表は12/11に当選者へのみメール。下書き#2104。", url:"https://form.amiami.jp/draw20261208"},
 {title:"ドラゴンボールフュージョンワールド FB12＋スタートデッキ2種", store:"MINT沖縄店（沖縄県）", region:["九州・沖縄"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-10T14:00:00+09:00", price:"5,760円（定価・FB12 1BOX）", note:"Googleフォームで応募。12/12発売のFB12「REACH THE GOD」＋スタートデッキFS13・FS14の抽選販売、締切12/10 14:00。フォームは直読不可のため受付開始時刻・購入条件の詳細は未確認。FS13／FS14の価格は未確認。下書き#2099。", url:"https://docs.google.com/forms/d/e/1FAIpQLSeCkA79ozmIgIqmzdEIzt4hGD6P49yXo6LvvoOVVkunJ61IUw/viewform"},
 {title:"ユニオンアリーナ「ウマ娘 プリティーダービー」【UA59BT】1BOX", store:"トーナメントセンターバトロコ川崎駅前店（神奈川県）", region:["関東"], category:"ユニアリ", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"メーカー希望小売価格", note:"Googleフォームで応募。受付12/7〜12/9 23:59、1人1回限り。当選発表12/10に公式Xで当選者ポイントカード番号発表、購入12/11〜12/14店頭のみ。ポイントカード提示必須、本人来店のみ。下書き#2126。", url:"https://forms.gle/Cby68xj8KJ6QpnCR6"},
+{title:"ユニオンアリーナ「ウマ娘 プリティーダービー」【UA59BT】1BOX", store:"MINT仙台店（宮城県）", region:["北海道・東北"], category:"ユニアリ", type:"抽選", deadline:"2026-12-10T12:00:00+09:00", price:"定価6,160円", note:"kaitorixでオンライン応募。受付12/3〜12/10 12:00、1世帯1回限り。当選発表12/10午後、店頭受取・取置12/20まで。@mintsendaiフォロー＋MINT Membersアプリ登録・顔写真付き身分証必須、中学生以下は保護者同伴。下書き#2287。", url:"https://kaitorix.app/en/chusen/e/11914"},
 {title:"ワンピースカード「スタートデッキ」ST-37「砂漠の王女と海賊たち」", store:"トレカ丸渋川中央店（群馬県）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"1,430円", note:"LivePocketで応募。受付11/30 10:45〜12/9 22:59、店頭配布シリアルコード必須、1人1回のみ。結果発表12/15、店頭購入12/19〜12/20。下書き#1998。", url:"https://livepocket.jp/e/eu66l"},
 {title:"ワンピースカード「スタートデッキ」ST-38「バロックワークス」", store:"トレカ丸渋川中央店（群馬県）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"1,430円", note:"LivePocketで応募。受付11/30 10:56〜12/9 22:59、店頭配布シリアルコード必須、1人1回のみ。結果発表12/15、店頭購入12/19〜12/20。下書き#1998。", url:"https://livepocket.jp/e/husfn"},
 {title:"ワンピースカード「スタートデッキ」ST-37「砂漠の王女と海賊たち」", store:"スーパーブックス新白河店（福島県）", region:["北海道・東北"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"1,430円", note:"LivePocketで応募。受付12/3 14:46〜12/9 22:59、店頭配布シリアルコード必須、1人1回のみ。結果発表12/15、店頭購入12/19〜12/20。下書き#1998。", url:"https://livepocket.jp/e/02n4j"},
 {title:"ワンピースカード「スタートデッキ」ST-37「砂漠の王女と海賊たち」", store:"文真堂書店上原店（群馬県）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"1,430円", note:"LivePocketで応募。受付11/30 11:02〜12/9 22:59、店頭配布シリアルコード必須、1人1回のみ。結果発表12/15、店頭購入12/19〜12/20。下書き#1998。", url:"https://livepocket.jp/e/qlkm7"},
+{title:"ワンピースカード「スタートデッキ」ST-37「砂漠の王女と海賊たち」", store:"トレカ丸倉賀野店（群馬県）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"1,430円", note:"LivePocketで応募。受付12/1 21:04〜12/9 22:59、店頭配布シリアルコード必須、1人1回のみ。結果発表12/15、店頭購入12/19〜12/20。下書き#2235。", url:"https://livepocket.jp/e/6yckr"},
+{title:"ワンピースカード「スタートデッキ」ST-38「バロックワークス」", store:"トレカ丸倉賀野店（群馬県）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"1,430円", note:"LivePocketで応募。受付12/1 21:09〜12/9 22:59、店頭配布シリアルコード必須、1人1回のみ。結果発表12/15、店頭購入12/19〜12/20。下書き#2235。", url:"https://livepocket.jp/e/k7cva"},
 {title:"ワンピカード「スタートデッキ」ST-37／ST-38", store:"マックスゲーム浜松町店（東京都）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-14T20:00:00+09:00", price:"1,430円", note:"店頭抽選。店頭で税込500円の買い物で抽選券1枚配布、1日最大1枚。受付〜12/14 20:00、発表12/15 15:30〜、購入12/15〜17。Web応募なし。下書き#2054。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"遊戯王「THE DARK SIDE OF DIMENSIONS 10th ANNIVERSARY MOVIE BOX」", store:"マックスゲーム浜松町店（東京都）", region:["関東"], category:"その他", type:"抽選", deadline:"2026-12-14T20:00:00+09:00", price:"4,950円", note:"店頭抽選。店頭で税込500円の買い物で抽選券1枚配布、1日最大1枚。受付〜12/14 20:00。Web応募なし。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ワンピカード「EAST BLUE」", store:"マックスゲーム浜松町店（東京都）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-19T20:00:00+09:00", price:"5,760円", note:"店頭抽選。店頭で税込500円の買い物で抽選券1枚配布、1日最大1枚。受付〜12/19 20:00、発表12/21、購入12/21〜25。Web応募なし。下書き#2054。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"にじさんじTCG「COLORS IGNITION」ブースターパック", store:"TSUTAYA別府上人ヶ浜店（大分県）", region:["九州・沖縄"], category:"その他", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"5,280円", note:"LivePocketで応募。受付12/2 16:00〜12/9 22:59。LivePocketコードは未特定。購入12/26〜12/28店頭。下書き#1981。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"にじさんじカードゲーム「COLORS IGNITION 虹の幕開け」", store:"TSUTAYA光吉店（大分県）", region:["九州・沖縄"], category:"その他", type:"抽選", deadline:"2026-12-10T23:59:00+09:00", price:"5,280円", note:"店頭QR→LivePocketで応募。受付〜12/10（時刻の記載なし）。12/26発売のブースターパック1BOX。下書き#2309。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"CARD CREW通販", region:["全国"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-10T23:59:00+09:00", price:"5,280円", note:"通販抽選。お一人様1個。当選発表12/11（当選者へメール）・支払期限12/13・発送予定12/14。アカウント作成（メール＋6桁ワンタイムコード）→商品ページから応募。", url:"https://card-crew.com/products/lottery-39a61e76-8daa-44d2-a386-c6697760f9ce"},
 {title:"ドラゴンボールFW「REACH THE GOD」FB12 1BOX", store:"TCバトロコ秋田駅前店（秋田県）", region:["北海道・東北"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-09T23:00:00+09:00", price:"5,760円", note:"Googleフォームで応募。受付12/4〜12/9 23:00、1人1回。当選発表12/10 17:00頃（Xで会員番号）、購入12/12〜12/14店頭。ポイントカード＋身分証必須、シュリンクを剥がしてのお渡し。", url:"https://docs.google.com/forms/d/e/1FAIpQLSfnnVBpUPSyqoqHGqlS4_bJuHD2SlI4kfSnG2_gexk2pITAMA/viewform"},
 {title:"ドラゴンボールFW「REACH THE GOD」／スタートデッキ／", store:"ティアワン渋谷店・浜松店（東京都・静岡県）", region:["関東","中部"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"5,760円／1,650円", note:"Googleフォームで応募。受付12/4〜12/9 23:59、3商品のうち1つだけ選んで応募（FB12 1BOX 5,760円／FS13・FS14 各1,650円）。当選発表12/11までにXのDMで、購入12/12〜12/13店頭のみ。マイナンバーカード＋当選画面必須、外装テープカット販売。", url:"https://docs.google.com/forms/d/e/1FAIpQLSepeHd_ziIgkGxqqFtRmCeZMNNKs2xs_kPz1qD3H6H9cTZqXA/viewform"},
@@ -178,13 +198,15 @@ const ITEMS = [
 {title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"ゼスト相模原店トレカ館（神奈川県）", region:["関東"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"5,760円", note:"Xフォロー＋RPで応募。店頭受取。下書き#2062。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ワンピースカード 福袋", store:"カードボックス藤田店（岡山県）", region:["中国・四国"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"値段要確認", note:"店頭抽選券配布。会員限定、当選発表12/11、購入期限12/14〜31 または 1/1〜11（締切「12/9まで」）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「ハドウシーカー」1BOX", store:"TSUTAYA福井高柳店（福井県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-09T16:00:00+09:00", price:"6,000円", note:"", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ピカピカボックス2027", store:"ポケモンセンターオンライン", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-17T16:59:00+09:00", price:"5,500円", note:"再抽選分の結果発表は本日12/9 15:00以降（メール＋マイページ「抽選履歴一覧」、再送なし）。当選者のみ注文12/9 15:00〜12/17 16:59、クレカ決済のみ。ピチュー／ピカチュウ／ライチュウのぬいぐるみいずれか1点＋ポケモングッズ数点、2027年1月下旬発送。応募は11/30 16:59で終了済み。下書き#2229（リマインド）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ドラゴンボールFW「REACH THE GOD」【FB12】1BOX", store:"TSUTAYA福井高柳店（福井県）", region:["中部"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-09T16:00:00+09:00", price:"5,760円", note:"店頭掲示のQRコードからGoogleフォームで応募。第2希望まで希望順にエントリー。Xで当選発表。直リンクなし（フォームURLは店頭掲示のみ）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「ムニキスゼロ」／「ストームエメラルダ」1BOX", store:"イーフォーラム河内長野店（大阪府）", region:["関西"], category:"ポケカ", type:"抽選", deadline:"2026-12-10T22:00:00+09:00", price:"5,400円／6,000円", note:"店舗X経由で応募。下書き#2063。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「ハドウシーカー」1BOX", store:"MINTGAMES広島店（広島県）", region:["中国・四国"], category:"ポケカ", type:"抽選", deadline:"2026-12-10T13:00:00+09:00", price:"6,000円", note:"Googleフォームで抽選受付中。1人1回限り、@MintHiroshimaフォロー、MINTメンバーズアプリ必須。当選連絡はメールのみ、引取期限は12/11 12:00〜12/13閉店時間まで。締切12/10 13:00はpokeso＋tenbaiquestの2系統による（フォーム文面に時刻の記載なし）。下書き#2214。", url:"https://docs.google.com/forms/d/e/1FAIpQLSeYvhWWyH3Jd3-feDvxExLfv7iL75vol3JLZv_Y5Kxke_Kg1g/viewform?usp=send_form"},
 {title:"ポケカ「ハドウシーカー」1BOX", store:"BOOKOFFイオンモール成田店（千葉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-10T23:59:00+09:00", price:"6,000円", note:"店舗Xの抽選投稿から応募。店頭販売、当選はXのDMで連絡。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「ポケモンカード151」1BOX", store:"DMMマイカ", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"1円（送料別）", note:"外箱潰れ・シュリンク破れ等のダメージ品の1円抽選。DMMマイカ会員登録が必要。受付12/4 17:00〜12/11 23:59。当選発表12/14以降順次メール。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「ハドウシーカー」1BOX", store:"トレカショップバズーカ名古屋店（愛知県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"6,000円", note:"Xフォロー＆RPで応募。名古屋店と豊田店の両方をフォロー＆対象ポストをリポスト。", url:"https://x.com/bazuka_nagoya/status/2113583740110909888"},
 {title:"ポケカ「ハドウシーカー」1BOX", store:"トレカショップバズーカ豊田店（愛知県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"6,000円", note:"Xフォロー＆RPで応募。名古屋店と豊田店の両方をフォロー＆対象ポストをリポスト。", url:"https://x.com/bazuka_nagoya/status/2113583740110909888"},
-{title:"ワンピースカード「スタートデッキ」ST-37／ST-38", store:"TSUTAYA積文館書店鹿島店（佐賀県）", region:["九州"], category:"ワンピース", type:"抽選", deadline:"2026-12-12T17:06:00+09:00", price:"1,430円", note:"店頭QR（LivePocket）。12/19発売のスタートデッキST-37／ST-38各税込1,430円。締切17:06はcardchusen＋jungleaで一致（mikeco-roomの21:45説は不採用）。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ワンピースカード「スタートデッキ」ST-37／ST-38", store:"TSUTAYA積文館書店鹿島店（佐賀県）", region:["九州"], category:"ワンピース", type:"抽選", deadline:"2026-12-12T17:06:00+09:00", price:"1,430円", note:"店頭QR（LivePocket）。12/19発売のスタートデッキST-37／ST-38各税込1,430円。締切17:06はcardchusen＋jungleaで一致（mikeco-roomの21:45説は不採用）。LivePocket直リンクを12/9に特定：受付12/5 17:06〜12/12 17:06、結果発表12/13予定、購入12/19〜12/21、シリアルコード必須。", url:"https://livepocket.jp/e/qplor"},
 {title:"ポケカ「30th CELEBRATION」パック", store:"TSUTAYA真岡店（栃木県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T22:00:00+09:00", price:"360円", note:"LivePocketで応募。受付12/5 8:00〜12/13 22:00。店頭カウンターで配布のシリアルコード必須（1人1枚・1人1回）。結果発表12/15頃・購入12/19〜12/21。", url:"https://livepocket.jp/e/7ei0d"},
 {title:"ワンピースカード「スタートデッキ」ST-37／ST-38", store:"TSUTAYA大安寺店（岡山県）", region:["中国・四国"], category:"ワンピース", type:"抽選", deadline:"2026-12-13T21:59:00+09:00", price:"1,430円", note:"LivePocketで応募。受付〜12/13 21:59、結果発表12/16予定、購入12/19〜12/20店頭。ST-37「砂漠の王女と海賊たち」／ST-38「バロックワークス」。", url:"https://livepocket.jp/e/l9x_4"},
 {title:"遊戯王「THE DARK SIDE OF DIMENSIONS 10th ANNIVERSARY MOVIE BOX」", store:"お宝あっとマーケットmini千葉ニュータウン店（千葉県）", region:["関東"], category:"その他", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"4,950円", note:"店内掲示のQRコードから応募。", url:"https://ta2ta2yo-sudo.github.io/"},
@@ -194,7 +216,7 @@ const ITEMS = [
 {title:"ワンピースカード「スタートデッキ」ST-37／ST-38", store:"ブックオフプラス新宿駅西口店（東京都）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-17T23:59:00+09:00", price:"1,430円", note:"X応募（1セット）。同店のDBFW FB12 X応募（締切12/10）も実施中との情報あり（要確認）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「30th CELEBRATION」BOX／プレミアムデッキセット エーフィ・ブラッキー", store:"秋葉原チェルモ（東京都）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-18T23:59:00+09:00", price:"7,200円／6,200円", note:"", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"遊戯王 Yu-Gi-Oh! Welcome Series 2026", store:"カードショップすぱいらる秋葉原店（東京都）", region:["関東"], category:"その他", type:"抽選", deadline:"2026-12-20T05:00:00+09:00", price:"値段要確認", note:"LivePocketで応募。受付11/21 10:45〜12/20 5:00。Yu-Gi-Oh! Welcome Series 2026 AKIHABARA December。", url:"https://ta2ta2yo-sudo.github.io/"},
-{title:"ポケカ福袋 スペシャルセット①②", store:"エディオンネットショップ", region:["全国"], category:"その他", type:"抽選", deadline:"2026-12-20T23:59:00+09:00", price:"35,800円", note:"エディオン会員＋2026/1/1〜12/20に税込5,000円以上購入が対象。SMS受付コードで応募。当選発表12/25、購入12/25〜12/27事前決済。①内容：30th・ストームエメラルダ・アビスアイ・ニンジャスピナー・メガブレイブ・ブラックボルト 各1BOX。②内容：30th・ストームエメラルダ・アビスアイ・インフェルノX・メガシンフォニア・ホワイトフレア 各1BOX。買取額で見ると元が取れる計算（おたちゅう12/5時点のシュリンクなし買取合計①39,000円／②41,000円）。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ福袋 スペシャルセット①②", store:"エディオンネットショップ", region:["全国"], category:"その他", type:"抽選", deadline:"2026-12-20T23:59:00+09:00", price:"35,800円", note:"エディオン会員＋2026/1/1〜12/20に税込5,000円以上購入が対象。SMS受付コードで応募。当選発表12/25、購入12/25〜12/27事前決済。①内容：30th・ストームエメラルダ・アビスアイ・ニンジャスピナー・メガブレイブ・ブラックボルト 各1BOX。②内容：30th・ストームエメラルダ・アビスアイ・インフェルノX・メガシンフォニア・ホワイトフレア 各1BOX。買取額で見ると元が取れる計算、という旧表示は取り下げ済み。アド率0%確定（中身6BOXの定価合計35,800円＝販売価格ちょうど。買取額ベースでは元が取れないため紹介不可）。訂正投稿#2147 QUEUED済み。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「30th CELEBRATION」", store:"ゴッドトレカ", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-31T23:59:00+09:00", price:"値段要確認", note:"X応募。受付12/6〜12/31。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ワンピースカード「スタートデッキ」ST-37／ST-38", store:"竜のしっぽ（モバイル会員サイト）", region:["全国"], category:"ワンピース", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"1,430円", note:"モバイル会員サイトで応募。受付〜12/11 23:59、当選発表12/16 17〜18時、購入12/19〜12/21店頭。12/19発売のスタートデッキST-37／ST-38各税込1,430円。会員サイトの取得コピーは旧版のため掲載の直接確認は未取得（mikeco-roomによる）。", url:"https://ryuunoshippo.membercard.jp/lottery"},
 {title:"ポケカ「ストームエメラルダ」1BOX", store:"イエローサブマリン各店（全国）", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-09T20:00:00+09:00", price:"6,000円", note:"LivePocketで応募。受付12/6〜12/9 20:00。12月再販分の購入権抽選、当選者は2BOXまで。結果発表12/12 14:00予定、購入12/13開店〜12/15閉店。LivePocketアカウント＋マイナンバーカード＋12/6〜12/9発行の300円以上レシート（レシートNo.）＋アンケートが条件。購入はレシート発行店舗のみ。申込急増で当選率は非常に低いと公式ページに記載あり。", url:"https://livepocket.jp/e/2gsmi"},
@@ -203,7 +225,7 @@ const ITEMS = [
 {title:"ワンピースカード「受け継がれる意志」OP-13／「世界最強の戦士」OP-17 1BOX", store:"ミント沖縄店（沖縄県）", region:["九州・沖縄"], category:"ワンピース", type:"抽選", deadline:"2026-12-14T22:00:00+09:00", price:"値段要確認", note:"Googleフォームで応募。OP-13とOP-17の2商品・締切12/14 22:00、当店イベント参加者限定。店頭購入はイオンモール沖縄ライカム4F。フォームは直読不可のため価格・詳細条件は未確認（OP-13／OP-17の定価はいずれも5,760円が他店で確認済み）。", url:"https://docs.google.com/forms/d/e/1FAIpQLSfVRFqriY0qY-9dcSBqdvGu4AcFTfHVzlHSGtxuXAbiQfyKuw/viewform"},
 {title:"遊戯王「THE DARK SIDE OF DIMENSIONS 10th ANNIVERSARY MOVIE BOX」", store:"文教堂行徳店（千葉県）", region:["関東"], category:"その他", type:"抽選", deadline:"2026-12-15T20:30:00+09:00", price:"4,950円", note:"LivePocketで応募。受付12/1 17:22〜12/15 20:30、お1人様1回のみ。店頭配布のシリアルコード必須。結果発表12/18、店頭購入12/19〜12/21。価格はLivePocket文面に記載なし（同商品の定価）。", url:"https://livepocket.jp/e/2cyxf"},
 {title:"ポケカ「ハドウシーカー」1BOX", store:"北国書林辰口店（石川県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-10T00:00:00+09:00", price:"6,000円", note:"shoplotteryで応募。受付12/6 00:00〜12/10 00:00、1人1BOXのみ。顔写真付き身分証必須。当選発表12/11 18時ごろ、取り置き12/14営業時間終了まで。店頭購入。", url:"https://shoplottery.e-starbox.com/lottery/entry?code=ERQsOczV45"},
-{title:"ワンピースカード ST-38「バロックワークス」1デッキ", store:"スーパーブックス新白河店（福島県）", region:["北海道・東北"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"1,430円", note:"LivePocketで応募。受付12/3 14:48〜12/9 22:59、店頭配布シリアルコード必須、1人1回のみ。結果発表12/15、店頭購入12/19〜12/20。販売元キントレ・トレカ丸。ST-37は同店に掲載なし。", url:"https://livepocket.jp/e/xo9ke"},
+{title:"ワンピースカード ST-38「バロックワークス」1デッキ", store:"スーパーブックス新白河店（福島県）", region:["北海道・東北"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"1,430円", note:"LivePocketで応募。受付12/3 14:48〜12/9 22:59、店頭配布シリアルコード必須、1人1回のみ。結果発表12/15、店頭購入12/19〜12/20。販売元キントレ・トレカ丸。ST-37も同店で受付中（別掲・LivePocket 02n4j）。", url:"https://livepocket.jp/e/xo9ke"},
 {title:"ドラゴンボールFW「REACH THE GOD」FB12 1BOX", store:"トレーディングカードピット長野駅前店（長野県）", region:["中部"], category:"ドラゴンボール", type:"抽選", deadline:"2026-12-10T22:00:00+09:00", price:"5,760円", note:"抽選ロトボックスで応募。受付12/5 10:00〜12/10 22:00、1BOX 5,760円。テープカット渡し、1人1口まで。結果発表12/11 15時頃、購入12/12開店時〜12/14閉店時。会員カード＋顔写真付き本人確認書必須。", url:"https://shoplottery.e-starbox.com/lottery/entry?code=0TVCO4r3qS"},
 {title:"遊戯王「Yu-Gi-Oh! THE DARK SIDE OF DIMENSIONS 10th ANNIVERSARY MOVIE BOX」購入券", store:"キデイランド二子玉川店（東京都）", region:["関東"], category:"その他", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"値段要確認", note:"LivePocketで応募。受付12/7 10:00〜12/9 23:59、お1人様1回のみ。1BOXまで。顔写真付き身分証必須。結果発表12/16 18:00頃まで、店頭購入12/19〜12/20。価格はLivePocket文面に記載なし。", url:"https://livepocket.jp/e/v4xv2"},
 {title:"デュエル・マスターズ「DM26-RP4 逆札編 第4弾 邪神vs邪神Ⅲ ～ピース・オブ・アビス～」購入券", store:"キデイランド吉祥寺店（東京都）", region:["関東"], category:"その他", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"値段要確認", note:"LivePocketで応募。受付12/7 10:00〜12/9 23:59、お1人様1回のみ。最大30パック（1BOX）まで。BOXはシュリンクを剥がしてのお渡し。身分証必須。結果発表12/16 18:00頃まで、店頭購入12/19〜12/20。価格はLivePocket文面に記載なし。", url:"https://livepocket.jp/e/8584u"},
@@ -238,7 +260,7 @@ const ITEMS = [
 {title:"BEYBLADE X福袋（ランダムブースター山盛りセット）", store:"エディオンネットショップ（通販）", region:["全国"], category:"ベイブレード", type:"抽選", deadline:"2026-12-20T23:59:00+09:00", price:"値段要確認", note:"ベイブレードX ランダムブースター山盛りセット。当選発表12/25 SMS（当選者のみ）、購入期限12/25〜12/27事前決済。会員限定＋ネットショップ購入5,000円以上が条件。申込は携帯番号入力→SMSのURLから。", url:"https://edion-cp.com/edionnet010313"},
 {title:"ポケカ「ハドウシーカー」1BOX", store:"トレカショップバズーカ名古屋店／豊田店（愛知）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"6,000円", note:"少数・定価抽選販売。両店舗アカウントのフォロー＆対象ポストのリポストで応募。当選者へ12/11にDM連絡。", url:"https://x.com/bazuka_nagoya/status/2113583740110909888"},
 {title:"ポケカ「30th CELEBRATION カードセット」9種セット", store:"TSUTAYA Trading Card 北千住店（東京）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"10,800円", note:"9種セットを抽選で5名に定価販売。フォロー＆対象ポストのリポストで応募。店頭購入のみ、当選はDM。購入12/16〜12/22店頭。締切時刻はアグリゲータの記載による。", url:"https://x.com/TSUTAYA_Card_ks/status/2125128930457973244"},
-{title:"ポケカ MEGA 拡張パック ハドウシーカー／ストームエメラルダ／メガシンフォニア／ムニキスゼロ", store:"トレカエース新取手店（茨城県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T22:00:00+09:00", price:"5,400円〜6,000円", note:"LivePocketで応募。受付12/7 10:00〜12/13 22:00。ハドウシーカー／ストームエメラルダ 各6,000円、メガシンフォニア／ムニキスゼロ 各5,400円（各商品の定価）。個別LivePocketコードは未特定（jungleaによる）。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ MEGA 拡張パック ハドウシーカー／ストームエメラルダ／メガシンフォニア／ムニキスゼロ", store:"トレカエース新取手店（茨城県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T22:00:00+09:00", price:"5,400円〜6,000円", note:"LivePocketで応募。受付12/7 10:00〜12/13 22:00。ハドウシーカー／ストームエメラルダ 各6,000円、メガシンフォニア／ムニキスゼロ 各5,400円（各商品の定価）。結果発表12/16夜〜、購入12/18〜12/20。下書き#2295。", url:"https://livepocket.jp/e/uy4h8"},
 {title:"ポケカ「MEGAドリームex」「テラスタルフェスex」「白熱のアルカナ」1BOX", store:"TSUTAYA Trading Card 平塚（神奈川）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-14T23:59:00+09:00", price:"", note:"クリスマス フォロー＆リポストキャンペーン。3商品から1BOXを定価販売、抽選で計3名。BOXは選べない。締切時刻はアグリゲータの記載による。", url:"https://x.com/TTChiratsuka/status/2124693361592525094"},
 {title:"ポケカ「30th CELEBRATION」1パック", store:"文教堂書店南大沢店（東京都）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T21:00:00+09:00", price:"360円", note:"LivePocketで応募。店頭で配布のシリアルコードが必要（1人1枚）。受付12/7 14:00〜12/13 21:00。結果発表12/14〜16、購入12/19〜12/20店頭。1人1回のみ。", url:"https://livepocket.jp/e/ghwur"},
 {title:"ポケカ「スタートデッキ100 バトルコレクション」", store:"文教堂書店南大沢店（東京都）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T21:00:00+09:00", price:"891円", note:"LivePocketで応募。店頭で配布のシリアルコードが必要（1人1枚）。受付12/7 14:00〜12/13 21:00。結果発表12/14〜16、購入12/19〜12/20店頭。1人1回のみ。", url:"https://livepocket.jp/e/my4kc"},
@@ -256,7 +278,7 @@ const ITEMS = [
 
 {title:"ONE PIECEカードゲーム エクストラブースター EAST BLUE【EB-06】1BOX", store:"ファミマオンライン", region:["全国"], category:"ワンピース", type:"抽選", deadline:"2026-12-10T23:59:00+09:00", price:"5,760円", note:"ファミマオンラインで応募。メルマガ会員様限定（申込期間中の登録でも対象）。応募時に5,760円の与信確保（暫定決済）あり、当選者はそのまま確定・落選者はキャンセル扱い。数量1で固定。当選発表12/14、店舗受取2027/2/6〜2/19。下書き#2159。", url:"https://famima-online.family.co.jp/item?itemCode=100164041879616010"},
 {title:"ガンプラ再販会議 秋 再販抽選会", store:"ビルダーズノート（アプリ）", region:["全国"], category:"ガンプラ", type:"抽選", deadline:"2026-12-14T23:59:00+09:00", price:"2,200円〜6,490円", note:"受付中（12/7 12:00開始）〜12/14 23:59。対象5キット：HGガンダムG-アルケイン2,200円／MGガンダムアメイジングレッドウォーリア5,830円／MGダブルオークアンタフルセイバー6,490円／MGダブルオーガンダム セブンソード/G 6,490円／HG 1.5（アイズ）ガンダム2,200円（各1人1個まで）。ビルダーズノート利用者なら商品ごとに1回応募可。選抜選挙に投票していた人は2口、対象キットに投票していた人は投票数に応じて3〜5口。応募が準備数を上回った場合のみ抽選。当選連絡は12/17頃にメール予定。", url:"https://www.gn-app.com/ja/store/sections/355cf5a9-c79f-4cdd-a245-a623219b78c3"},
-{title:"ポケカ「インフェルノX」1BOX", store:"フタバ図書TSUTAYA Alti福山店（広島県）", region:["中国・四国"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T21:00:00+09:00", price:"値段要確認", note:"受付12/11 10:00〜12/13 21:00・LivePocketで応募。再販分。インフェルノX定価5,400円は既知だが店舗価格未確認。下書き#2056。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「インフェルノX」1BOX", store:"フタバ図書TSUTAYA Alti福山店（広島県）", region:["中国・四国"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T21:00:00+09:00", price:"値段要確認", note:"受付12/11 10:00〜12/13 21:00・LivePocketで応募。発表12/15予定、購入12/18 10:00〜12/20 21:00、1人1回1個まで、本人確認書類必須。再販分。インフェルノX定価5,400円は既知だが店舗価格未確認。下書き#2056。", url:"https://livepocket.jp/e/axj0v"},
 {title:"ワンピースカード「ONE PIECE HEROINES PRECIOUS BOX」", store:"カードショップ＠ほ～む。鹿児島店（鹿児島県）", region:["九州・沖縄"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"8,470円", note:"受付〜12/9 23:59。公認店限定セット（EB-05 1BOX＋特製ストレージボックス・スリーブ70枚・ドン!!カード10枚）。応募方法は店舗の案内で確認。下書き#2057。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"にじさんじカードゲーム「COLORS IGNITION 虹の幕開け」", store:"TSUTAYA鳥栖店（佐賀県）", region:["九州・沖縄"], category:"その他", type:"抽選", deadline:"2026-12-13T22:00:00+09:00", price:"", note:"受付12/7 12:00〜12/13 22:00・LivePocketで応募。12/26発売のブースターパック。下書き#2049。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ジャンプフェスタ2027 JUMP SHOPブース先行商品コーナー（事前入店申込・抽選）", store:"JUMP SHOP 6店舗（東京スカイツリータウン・ソラマチ店／大阪梅田店／東京駅店／大阪天王寺店／東京ドームシティ店／大阪ルクアサウス店）", region:["全国"], category:"その他", type:"抽選", deadline:"2026-12-12T23:59:00+09:00", price:"", note:"受付12/7 17:00〜12/12 23:59・LivePocketで応募。12/21(月)分の事前入店申込。", url:"https://ta2ta2yo-sudo.github.io/"},
@@ -271,11 +293,20 @@ const ITEMS = [
 {title:"ワンピースカードゲーム「神の支配」【OP-18】1BOX", store:"トレカオーシャン（千葉県）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"5,760円", note:"LivePocketで応募。受付12/6 16:06〜12/9 23:59、お1人様1回のみ。結果発表12/10、店頭購入12/13 12:00〜19:00。価格はLivePocket文面に記載なし（同商品の定価5,760円）。", url:"https://livepocket.jp/e/xcnv2"},
 {title:"ポケカ「ハドウシーカー」1BOX", store:"トレカオーシャン（千葉県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-09T23:59:00+09:00", price:"6,000円", note:"LivePocketで応募。受付12/6 15:34〜12/9 23:59、お1人様1回のみ。結果発表12/10、店頭購入12/13 12:00〜19:00。価格はLivePocket文面に記載なし（同商品の定価6,000円）。", url:"https://livepocket.jp/e/w942r"},
 {title:"ポケカ「30th CELEBRATION カードセット」9種セット", store:"古本市場高島店（岡山県）", region:["中国・四国"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T22:00:00+09:00", price:"10,800円", note:"LivePocketで応募。受付12/7 09:30〜12/13 22:00、1人1回のみ。結果発表12/14〜12/17、店頭購入12/18〜12/20。顔写真付き本人確認書（現住所記載・6種のみ有効）必須。価格はLivePocket文面に記載なし（同商品の定価10,800円）。", url:"https://livepocket.jp/e/3xp-q"},
-{title:"ワンピースカード「スタートデッキ」ST-37／ST-38", store:"文真堂トレカ丸 6店舗＋キントレ竹の塚店（群馬県・埼玉県・東京都）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"1,430円", note:"店頭抽選。倉賀野・新井・葉鹿・渋川中央・幸手・上原店・キントレ竹の塚の7店舗。12/19発売のスタートデッキST-37／ST-38各税込1,430円。応募方法の詳細は未確認（cardchusen掲載）。スーパーブックス新白河店はST-38のみ別掲。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ワンピースカード「スタートデッキ」ST-37／ST-38", store:"文真堂トレカ丸 6店舗＋キントレ竹の塚店（群馬県・埼玉県・東京都）", region:["関東"], category:"ワンピース", type:"抽選", deadline:"2026-12-09T22:59:00+09:00", price:"1,430円", note:"店頭抽選。倉賀野・新井・葉鹿・渋川中央・幸手・上原店・キントレ竹の塚の7店舗。12/19発売のスタートデッキST-37／ST-38各税込1,430円。応募方法の詳細は未確認（cardchusen掲載）。スーパーブックス新白河店はST-37・ST-38両方あり（別掲）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「30th CELEBRATION」1BOX", store:"トレカショップDANDAN BASE店（通販）", region:["全国"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"7,200円", note:"BASE商品ページで応募。12/7〜12/13に同ECサイトで3,300円以上（送料除く）購入履歴のある方のみ対象。申込時にクレカ決済（落選時は取り消し）。当選発表2027/1/4 20:00以降順次、発送2027年1月下旬頃。応募期間の表記に食い違いあり（システム表示12/14 00:00まで vs 本文12/13 23:59）・締切は本文を採用。下書き#2071。", url:"https://gamesearch.base.ec/items/168081446"},
 {title:"ポケカ「30th CELEBRATION カードセット」9種セット", store:"ホビーオフ愛川店（神奈川県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-11T23:59:00+09:00", price:"10,800円", note:"店頭で応募して抽選券を受け取る。愛川町・厚木市・相模原市在住の方が対象、同一住所1回まで。受け渡しは12/18のみ。価格は9種セットの定価（当該店舗の掲載に価格記載なし、他店確認済み）。", url:"https://ta2ta2yo-sudo.github.io/"},
 {title:"ポケカ「30th CELEBRATION」1BOX", store:"トレカエース植田店（福島県）", region:["北海道・東北"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T21:00:00+09:00", price:"7,200円", note:"LivePocketで応募。受付12/8 09:00〜12/13 21:00、1人1回のみ。結果発表12/14予定、店頭購入12/18〜12/20。価格はLivePocket文面に記載なし（同商品の定価7,200円）。下書き#2206。", url:"https://livepocket.jp/e/6vqsw"},
+{title:"ポケカ「ハドウシーカー」1BOX", store:"ふるいちイオンモール広島府中店（広島県）", region:["中国・四国"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T21:00:00+09:00", price:"6,000円", note:"LivePocketで応募。受付12/9 10:00〜12/13 21:00、1人1回のみ・本人確認証必須。結果発表12/14、店頭購入12/17〜12/20。価格はLivePocket文面に記載なし（同商品の定価6,000円）。下書き#2305。", url:"https://livepocket.jp/e/fujv2"},
 {title:"ポケカ「ハドウシーカー」1BOX", store:"ブックエース坂東店（茨城県）", region:["関東"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T21:00:00+09:00", price:"6,000円", note:"LivePocketで応募。受付12/7 10:00〜12/13 21:00、1人1回のみ。LivePocket会員登録が必要。結果発表12/16、店頭購入12/18〜12/20（店頭渡しのみ・代理購入不可）。価格はLivePocket文面に記載なし（同商品の定価6,000円）。下書き#2207。", url:"https://livepocket.jp/e/yd6es"},
+{title:"にじさんじTCG「COLORS IGNITION」ブースターパック／スタートデッキ各種", store:"ドラゴンスター通販", region:["全国"], category:"その他", type:"抽選", deadline:"2026-12-10T23:59:00+09:00", price:"5,280円／各1,650円", note:"WEB抽選。受付〜12/10 23:59、ドラゴンスター メンバーサービス抽選申込みページから応募。当選発表12/11予定、購入期間12/11〜12/17。ブースターパック COLORS IGNITION 虹の幕開け 5,280円、スタートデッキ4種 各1,650円。下書き#2193（投稿済み）。", url:"https://dorasuta.membercard.jp/lottery"},
+{title:"ポケカ「30th CELEBRATION」1BOX", store:"トレカチャンピオン大須店（愛知県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"7,200円", note:"店頭で申込、ポイントカード持参必須。1種類につき1回まで。pokeso表示¥7,216（定価7,200円）。下書き#2218（5商品まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「ストームエメラルダ」1BOX", store:"トレカチャンピオン大須店（愛知県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"6,000円", note:"店頭で申込、ポイントカード持参必須。1種類につき1回まで。下書き#2218（5商品まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「ハドウシーカー」1BOX", store:"トレカチャンピオン大須店（愛知県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"6,000円", note:"店頭で申込、ポイントカード持参必須。1種類につき1回まで。下書き#2218（5商品まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「メガシンフォニア」1BOX", store:"トレカチャンピオン大須店（愛知県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"5,400円", note:"店頭で申込、ポイントカード持参必須。1種類につき1回まで。pokeso表示¥5,412（定価5,400円）。下書き#2218（5商品まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ポケカ「メガブレイブ」1BOX", store:"トレカチャンピオン大須店（愛知県）", region:["中部"], category:"ポケカ", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"5,400円", note:"店頭で申込、ポイントカード持参必須。1種類につき1回まで。下書き#2218（5商品まとめ）。", url:"https://ta2ta2yo-sudo.github.io/"},
+{title:"ワンピースカード「Heroines Edition vol.2」【EB-05】1BOX", store:"ONE PIECEカードゲーム 公式ショップ／BANDAI CARD GAMES 公式ショップ デクスター", region:["全国"], category:"ワンピース", type:"抽選", deadline:"2026-12-13T23:59:00+09:00", price:"5,760円", note:"公式ショップ事前抽選。受付12/9 10:00〜12/13 23:59。抽選販売日12/19〜12/20。当選者のみST-37／ST-38も販売（在庫限り）。1人1回・1店舗まで、本人確認・顔認証あり。下書き#2294。", url:"https://parks2.bandainamco-am.co.jp/category/ECCL00000061/"},
+{title:"にじさんじTCG「スタートデッキ」各種", store:"彩々アミュプラザ鹿児島店（鹿児島県）", region:["九州・沖縄"], category:"その他", type:"抽選", deadline:"2026-12-09T21:00:00+09:00", price:"", note:"店頭QRで応募。受付〜12/9 21:00。スタートデッキ 月ノ美兎／葛葉／笹木咲／加賀美ハヤト のいずれか1つ。店頭受取。下書き#2296。", url:"https://ta2ta2yo-sudo.github.io/"},
 ];
 </script>
 <script>
@@ -285,6 +316,8 @@ const TYPES = ["すべて","抽選","予約","入荷・再販"];
 const REGIONS = ["すべて","全国","北海道・東北","関東","中部","関西","中国・四国","九州・沖縄"];
 const TYPE_CLASS = {"抽選":"lottery","予約":"reserve","入荷・再販":"stock"};
 const state = {q:"", cat:"すべて", type:"すべて", region:"すべて"};
+const expanded = new Set();
+const FIRST_ROWS = 3;
 
 function buildChips(el, values, key){
   values.forEach(v=>{
@@ -316,6 +349,115 @@ function remainText(ms){
   if(h < 24) return "あと" + h + "時間" + (min%60) + "分";
   return "あと" + Math.floor(h/24) + "日" + (h%24) + "時間";
 }
+function jstDateStr(d){
+  return d.toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo"});
+}
+function groupKey(it){
+  return it.title + "\u0001" + it.category;
+}
+function groupItems(items){
+  const map = new Map();
+  items.forEach(it=>{
+    const k = groupKey(it);
+    if(!map.has(k)) map.set(k, []);
+    map.get(k).push(it);
+  });
+  const groups = [];
+  map.forEach((rows, key)=>{
+    rows.sort((a,b)=> a.d - b.d);
+    const regions = [];
+    rows.forEach(r=> (r.region||["全国"]).forEach(rg=>{ if(!regions.includes(rg)) regions.push(rg); }));
+    groups.push({key:key, title:rows[0].title, category:rows[0].category,
+      type:rows[0].type, regions:regions, rows:rows});
+  });
+  groups.sort((a,b)=> a.rows[0].d - b.rows[0].d);
+  return groups;
+}
+function commonNote(rows){
+  if(!rows.length) return "";
+  if(rows.length===1) return rows[0].note || "";
+  const counts = new Map();
+  rows.forEach(r=>{
+    const n = r.note || "";
+    if(n) counts.set(n, (counts.get(n)||0) + 1);
+  });
+  let best = "", bestN = 0;
+  counts.forEach((c, n)=>{ if(c > bestN){ best = n; bestN = c; } });
+  return bestN >= 2 ? best : "";
+}
+function buildRow(it, common, now){
+  const ms = it.d - now;
+  const row = document.createElement("div"); row.className = "srow";
+  const main = document.createElement("div"); main.className = "smain";
+  const nm = document.createElement("p"); nm.className = "sname";
+  nm.textContent = it.store; main.appendChild(nm);
+  const ln = document.createElement("p"); ln.className = "sline";
+  ln.appendChild(document.createTextNode("締切：" + fmtDeadline(it.d) + "　"));
+  const rm = document.createElement("span");
+  rm.className = "remain" + (ms <= 24*60*60*1000 ? " hot" : (ms <= 48*60*60*1000 ? " warm" : ""));
+  rm.textContent = remainText(ms);
+  ln.appendChild(rm);
+  if(it.price) ln.appendChild(document.createTextNode("　" + it.price));
+  main.appendChild(ln);
+  if(it.note && it.note !== common){
+    const sn = document.createElement("p"); sn.className = "snote";
+    sn.textContent = it.note; main.appendChild(sn);
+  }
+  row.appendChild(main);
+  const a = document.createElement("a");
+  a.className = "sbtn"; a.href = it.url; a.target = "_blank"; a.rel = "noopener";
+  a.setAttribute("data-goatcounter-click", "out/" + it.title + "@" + it.store);
+  a.textContent = "応募する";
+  row.appendChild(a);
+  return row;
+}
+function buildCard(g, now){
+  const card = document.createElement("article"); card.className = "card";
+  const top = document.createElement("div"); top.className = "top";
+  const badge = document.createElement("span");
+  badge.className = "badge " + (TYPE_CLASS[g.type]||"lottery"); badge.textContent = g.type;
+  top.appendChild(badge);
+  const cat = document.createElement("span"); cat.className = "cat";
+  cat.textContent = g.category + "・" + g.regions.join("／");
+  top.appendChild(cat);
+  if(g.rows.length > 1){
+    const n = document.createElement("span"); n.className = "cat";
+    n.textContent = "全" + g.rows.length + "店舗";
+    top.appendChild(n);
+  }
+  const firstMs = g.rows[0].d - now;
+  const hasToday = g.rows.some(r=> jstDateStr(r.d) === jstDateStr(now));
+  if(firstMs <= 24*60*60*1000){
+    const u = document.createElement("span"); u.className = "urgent";
+    u.textContent = hasToday ? "本日締切" : "締切間近";
+    top.appendChild(u);
+  }
+  card.appendChild(top);
+  const h = document.createElement("h2"); h.textContent = g.title; card.appendChild(h);
+  const common = commonNote(g.rows);
+  if(common){
+    const nt = document.createElement("p"); nt.className = "note";
+    nt.textContent = common; card.appendChild(nt);
+  }
+  const wrap = document.createElement("div"); wrap.className = "srows";
+  const isOpen = expanded.has(g.key);
+  g.rows.forEach((it, idx)=>{
+    if(idx >= FIRST_ROWS && !isOpen) return;
+    wrap.appendChild(buildRow(it, common, now));
+  });
+  card.appendChild(wrap);
+  if(g.rows.length > FIRST_ROWS){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "more-btn";
+    b.textContent = isOpen ? "店舗リストを閉じる" : "他" + (g.rows.length - FIRST_ROWS) + "店舗を表示";
+    b.addEventListener("click", ()=>{
+      if(expanded.has(g.key)) expanded.delete(g.key); else expanded.add(g.key);
+      render();
+    });
+    card.appendChild(b);
+  }
+  return card;
+}
 function render(){
   const now = new Date();
   const feed = document.getElementById("feed");
@@ -335,46 +477,23 @@ function render(){
     }
     return true;
   });
+  const groups = groupItems(shown);
+  const today = jstDateStr(now);
+  const todayGroups = groups.filter(g=> g.rows.some(r=> jstDateStr(r.d) === today));
+  const todayKeys = new Set(todayGroups.map(g=> g.key));
+  const restGroups = groups.filter(g=> !todayKeys.has(g.key));
   document.getElementById("count").textContent =
-    "現在受付中 " + open.length + "件" + (shown.length!==open.length ? "（表示 " + shown.length + "件）" : "") + "・締切が近い順";
+    "現在受付中 " + open.length + "件" + (shown.length!==open.length ? "（表示 " + shown.length + "件）" : "") + "・" + groups.length + "グループ・締切が近い順";
   document.getElementById("empty").hidden = shown.length>0;
-  shown.forEach(it=>{
-    const ms = it.d - now;
-    const urgent = ms <= 24*60*60*1000;
-    const isToday = new Date(it.d).toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo"}) === new Date(now).toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo"});
-    const card = document.createElement("article"); card.className="card";
-    const top = document.createElement("div"); top.className="top";
-    const badge = document.createElement("span");
-    badge.className="badge " + (TYPE_CLASS[it.type]||"lottery"); badge.textContent=it.type;
-    const cat = document.createElement("span"); cat.className="cat"; cat.textContent=it.category + "・" + (it.region||["全国"]).join("／");
-    top.appendChild(badge); top.appendChild(cat);
-    if(urgent){
-      const u=document.createElement("span"); u.className="urgent"; u.textContent= isToday ? "本日締切" : "締切間近";
-      top.appendChild(u);
-    }
-    card.appendChild(top);
-    const h=document.createElement("h2"); h.textContent=it.title; card.appendChild(h);
-    const st=document.createElement("p"); st.className="store"; st.textContent=it.store; card.appendChild(st);
-    const dl=document.createElement("p"); dl.className="deadline";
-    dl.appendChild(document.createTextNode("締切：" + fmtDeadline(it.d) + "　"));
-    const rm=document.createElement("span");
-    rm.className = "remain" + (urgent ? "" : " soon");
-    rm.textContent = remainText(ms);
-    dl.appendChild(rm);
-    card.appendChild(dl);
-    if(it.price){
-      const pr=document.createElement("p"); pr.className="meta"; pr.textContent=it.price; card.appendChild(pr);
-    }
-    if(it.note){
-      const nt=document.createElement("p"); nt.className="note"; nt.textContent=it.note; card.appendChild(nt);
-    }
-    const a=document.createElement("a");
-    a.className="btn"; a.href=it.url; a.target="_blank"; a.rel="noopener";
-    a.setAttribute("data-goatcounter-click", "out/" + it.title + "@" + it.store);
-    a.textContent="公式ページで応募・確認する";
-    card.appendChild(a);
-    feed.appendChild(card);
-  });
+  if(todayGroups.length){
+    const sec = document.createElement("section"); sec.className = "today-box";
+    const head = document.createElement("p"); head.className = "today-head";
+    head.textContent = "本日締切（" + todayGroups.reduce((s,g)=> s + g.rows.length, 0) + "店舗）";
+    sec.appendChild(head);
+    todayGroups.forEach(g=> sec.appendChild(buildCard(g, now)));
+    feed.appendChild(sec);
+  }
+  restGroups.forEach(g=> feed.appendChild(buildCard(g, now)));
 }
 document.getElementById("updated").textContent = UPDATED;
 buildChips(document.getElementById("catChips"), CATEGORIES, "cat");

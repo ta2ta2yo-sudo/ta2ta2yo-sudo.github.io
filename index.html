@@ -89,6 +89,7 @@ footer a{color:var(--accent)}
 .snote{font-size:12px;color:var(--sub);margin:2px 0 0}
 .sbtn{flex:0 0 auto;background:var(--accent);color:var(--accent-text);text-decoration:none;font-weight:700;border-radius:8px;padding:8px 12px;font-size:13px;margin-top:2px}
 .sbtn:active{opacity:.85}
+.slabel{flex:0 0 auto;font-size:12px;color:var(--sub);margin-top:5px;white-space:nowrap}
 .more-btn{display:block;width:100%;margin:4px 0 2px;padding:9px;font-size:13px;font-weight:700;background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:8px;cursor:pointer}
 </style>
 </head>
@@ -404,11 +405,23 @@ function buildRow(it, common, now){
     sn.textContent = it.note; main.appendChild(sn);
   }
   row.appendChild(main);
-  const a = document.createElement("a");
-  a.className = "sbtn"; a.href = it.url; a.target = "_blank"; a.rel = "noopener";
-  a.setAttribute("data-goatcounter-click", "out/" + it.title + "@" + it.store);
-  a.textContent = "応募する";
-  row.appendChild(a);
+  const isSelf = !it.url || it.url.replace(/\/+$/, "") === "https://ta2ta2yo-sudo.github.io";
+  if(isSelf){
+    const lb = document.createElement("span");
+    lb.className = "slabel";
+    const n = it.note || "";
+    if(n.includes("店頭") || n.includes("QR")) lb.textContent = "店頭で応募";
+    else if(n.includes("アプリ")) lb.textContent = "アプリで応募";
+    else if(["X応募","Xフォロー","リポスト","店舗X","Xで応募"].some(k => n.includes(k))) lb.textContent = "Xで応募";
+    else lb.textContent = "詳細は店舗で確認";
+    row.appendChild(lb);
+  } else {
+    const a = document.createElement("a");
+    a.className = "sbtn"; a.href = it.url; a.target = "_blank"; a.rel = "noopener";
+    a.setAttribute("data-goatcounter-click", "out/" + it.title + "@" + it.store);
+    a.textContent = "応募する";
+    row.appendChild(a);
+  }
   return row;
 }
 function buildCard(g, now){

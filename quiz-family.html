@@ -115,6 +115,15 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 #hw-fs-canvas{flex:1 1 auto;width:100%;min-height:0;display:block;background:#fff;border:2px solid var(--line);border-radius:14px;touch-action:none;cursor:crosshair}
 .selfcheck{margin-top:12px;border:2px dashed var(--amber);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--amber) 10%,var(--card))}
 .selfcheck .answer{font-size:24px;font-weight:900;text-align:center;margin:6px 0;letter-spacing:.05em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-wd{text-align:center;font-weight:800;font-size:12px;color:var(--muted);padding:2px 0}
+.cal-day{width:100%;min-height:52px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-family:inherit}
+.cal-day .cal-dnum{font-weight:800;font-size:14px;line-height:1.1}
+.cal-day .cal-pt{font-size:11px;font-weight:800;color:#b8860b}
+.cal-day .cal-mk{font-size:11px;line-height:1}
+.cal-played{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,var(--card))}
+.cal-today{outline:2px solid var(--blue);outline-offset:-2px}
+.cal-sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--card))}
 </style>
 </head>
 <body>
@@ -225,6 +234,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div class="card"><h3 style="margin-top:0">💴 今月の交換と教科別お得枠（残高は繰り越し・上限1,200円分）</h3><div id="pd-month"></div></div>
 <div class="card"><h3 style="margin-top:0">💰 交換申請リスト</h3><ul id="pd-exchanges"></ul></div>
 <div class="card"><h3 style="margin-top:0">❌ まちがい問題（教科別）</h3><div id="pd-wrong"></div></div>
+<div class="card"><h3 style="margin-top:0">📅 カレンダー（プレイ履歴）</h3><div id="pd-cal"></div><div id="pd-cal-detail"></div></div>
 </div>
 <div style="height:10px"></div>
 <button class="btn btn-ghost" id="pd-back">← ホームへもどる</button>
@@ -407,6 +417,22 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <h3 style="margin-top:0">🧾 交換の履歴</h3>
 <ul class="list" id="ex-history"></ul>
 <p class="note">「申請中」は、親から実際にお小遣いをもらったら「完了にする」を押してね。まちがえた申請は「キャンセル」でポイントが残高に戻ります。</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">📅 カレンダーと履歴</h3>
+<div id="cal-today" style="font-size:20px;font-weight:900;margin-bottom:8px"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+<button class="btn btn-ghost btn-sm" id="cal-prev">◀ 前月</button>
+<span id="cal-ym" style="font-weight:900"></span>
+<button class="btn btn-ghost btn-sm" id="cal-next">翌月 ▶</button>
+</div>
+<div id="cal-grid"></div>
+<p class="note" id="cal-note"></p>
+<div id="cal-day-detail"></div>
+<h4 style="margin:14px 0 4px">🕘 最近のプレイ履歴</h4>
+<ul class="list" id="sess-recent"></ul>
+<button class="btn btn-ghost btn-sm hidden" id="sess-more">もっと見る</button>
 </div>
 </section>
 </div>
@@ -1095,7 +1121,7 @@ q.yomi = YOMI[q.t] || (conv !== q.t ? conv : null);
 
 /* ============ 保存（localStorage：この端末のみ） ============ */
 var KEY = "chu1quiz_kaizo_v1";
-function defaultStore(){ return { totalPoints:0, totalCorrect:0, totalAttempts:0, bestEndless:null, history:[], wrong:{}, exchanges:[], fav:null };}
+function defaultStore(){ return { totalPoints:0, totalCorrect:0, totalAttempts:0, bestEndless:null, history:[], sessions:[], wrong:{}, exchanges:[], fav:null };}
 function usedPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="cancelled" ? 0 : ex.points); }, 0); }
 function balancePoints(){ return Math.max(0, store.totalPoints - usedPoints()); }
 function pendingPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="pending" ? ex.points : 0); }, 0); }
@@ -1139,6 +1165,12 @@ function addFavCredits(answers){ var credit = computeCredits(answers); var st = 
 function calcExchange(p){ var q = favTotalRemaining(); var normal = Math.min(p, q); var over = p - normal; var overYen = Math.floor(over / 5); return { normalYen:normal, overPoints:over, overYen:overYen, yen:normal + overYen }; }
 function consumeFav(amount){ var st = favState(); var used = {}; var rest = amount; FAV_SUBJECTS.forEach(function(s){ if(rest <= 0) return; var take = Math.min(st.bal[s], rest); if(take > 0){ st.bal[s] -= take; used[s] = take; rest -= take; } }); return used; }
 function restoreFav(ex){ if(!ex || !ex.quotaUsed) return; var st = favState(); Object.keys(ex.quotaUsed).forEach(function(s){ if(st.bal[s] !== undefined) st.bal[s] = Math.min(FAV_BALANCE_CAP, st.bal[s] + ex.quotaUsed[s]); }); }
+/* セッション履歴（表示専用）：直近180日分・最新500件まで保持し、古いものは間引く。累計ポイント等には影響しない */
+function pruneSessions(){
+if(!store.sessions) store.sessions = [];
+var cutoff = Date.now() - 180*24*60*60*1000;
+store.sessions = store.sessions.filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).slice(0, 500);
+}
 function loadStore(){ try{ var raw = localStorage.getItem(KEY); if(!raw) return defaultStore(); var d = JSON.parse(raw); var base = defaultStore(); for(var k in base){ if(d[k]===undefined) d[k]=base[k];} return d;}catch(e){ return defaultStore();}}
 function saveStore(){ try{ localStorage.setItem(KEY, JSON.stringify(store));}catch(e){}}
 var store = loadStore();
@@ -2342,7 +2374,12 @@ isNewBest = true;
 }
 }
 var rec = { date:new Date().toISOString(), mode:modeLabel(), subject: sel.subject==="all"?"全教科":SUBJECTS[sel.subject], term: sel.term, termLabel: termLabel(sel.term), atype: sel.atype==="choice"?"選択式":(sel.atype==="input"?"記述式":"ミックス"), points:settledPoints, correct:quiz.correct, wrong:wrongCount, total:total, excluded:excludedCount};
-if(total>0){ store.history.unshift(rec); store.history = store.history.slice(0,30); saveStore();}
+if(total>0){
+/* セッション履歴を保存する（カレンダー・履歴表示専用。見比べ練習のみの回は total=0 なので対象外） */
+if(!store.sessions) store.sessions = [];
+store.sessions.unshift({ date:new Date().toISOString(), mode:rec.mode, subject:rec.subject, total:total, correct:quiz.correct, wrong:wrongCount, points:settledPoints, credit:computeCredits(quiz.answers) });
+pruneSessions();
+store.history.unshift(rec); store.history = store.history.slice(0,30); saveStore();}
 else if(settledPoints>0){ saveStore(); }
 lastResult = { rec:rec, isNewBest:isNewBest, timeUp:timeUp, answers:quiz.answers.slice()};
 quiz = null;
@@ -2384,7 +2421,8 @@ wrong:wrongList().map(function(w){ var wt = termOfWrong(w); return { q:w.q, subj
 exchanges:(store.exchanges||[]).map(function(ex){ return { id:ex.id, date:ex.date, points:ex.points, yen:exYenOf(ex), status:ex.status }; }),
 favQuota:(function(){ var b = favState().bal; var o = {}; FAV_SUBJECTS.forEach(function(s){ o[SUBJECTS[s]] = b[s]; }); return o; })(),
 favMonth:favMonthKey(),
-monthExchangedYen:monthlyExchangedYen()
+monthExchangedYen:monthlyExchangedYen(),
+sessions:(function(){ var cutoff = Date.now() - 90*24*60*60*1000; return (store.sessions||[]).filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).map(function(s){ var cr = {}; if(s.credit){ Object.keys(s.credit).forEach(function(k){ if(s.credit[k]) cr[k] = s.credit[k]; }); } return { date:s.date, mode:s.mode, subject:s.subject, total:s.total, correct:s.correct, wrong:s.wrong, points:s.points, credit:cr }; }); })()
 };
 }
 function buildRecordCode(){
@@ -2512,6 +2550,7 @@ $("w-detail").textContent = "総獲得 "+store.totalPoints+"ポイント ／ 使
 var favHtml = FAV_SUBJECTS.map(function(s){ var r = favRemaining(s); return "<div style=\"display:flex;align-items:center;gap:8px;margin:3px 0\"><span style=\"width:3em;font-weight:700\">"+SUBJECTS[s]+"</span><div style=\"flex:1;background:#eee;border-radius:6px;height:12px;overflow:hidden\"><div style=\"width:"+Math.round(r / FAV_BALANCE_CAP * 100)+"%;background:#f5c542;height:12px\"></div></div><span style=\"font-weight:700;white-space:nowrap\">残高"+r+"円分</span></div>"; }).join("");
 favHtml += "<div style=\"font-weight:700;margin-top:4px\">⭐ お得枠 合計：残高"+favTotalRemaining()+"円分（お得レート 1ポイント＝1円）／ 今月の交換済み："+monthlyExchangedYen()+"円 ／ お得枠は翌月に繰り越せるよ（残高の上限は教科ごとに1,200円分）／ 枠を超えた分は1円＝5ポイント</div>";
 $("w-fav").innerHTML = favHtml;
+renderCalendar();
 updateExPreview();
 var ul = $("ex-history"); ul.innerHTML = "";
 var list = (store.exchanges||[]).slice();
@@ -2537,6 +2576,84 @@ li.appendChild(row);
 ul.appendChild(li);
 });
 }
+/* ============ カレンダーと履歴（ポイント画面） ============ */
+var WD = ["日","月","火","水","木","金","土"];
+var calView = null; /* {y, m} 表示中の月 */
+var calSel = null; /* 選択中の日キー YYYY-MM-DD */
+var sessShown = 10;
+function dayKeyOf(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function hmOf(d){ return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
+function aggregateDays(sessions, exchanges){
+var map = {};
+(sessions||[]).forEach(function(s){ if(!s || !s.date) return; var k = dayKeyOf(new Date(s.date)); if(!map[k]) map[k] = { points:0, plays:0, exchange:false }; map[k].points += (s.points||0); map[k].plays++; });
+(exchanges||[]).forEach(function(ex){ if(!ex || !ex.date || ex.status==="cancelled") return; var k = dayKeyOf(new Date(ex.date)); if(!map[k]) map[k] = { points:0, plays:0, exchange:false }; map[k].exchange = true; });
+return map;
+}
+function calendarHtml(y, m, agg, selectedKey){
+var startDow = new Date(y, m, 1).getDay();
+var days = new Date(y, m+1, 0).getDate();
+var todayKey = dayKeyOf(new Date());
+var h = "<div class=\"cal-grid\">";
+for(var w=0; w<7; w++){ h += "<div class=\"cal-wd\""+(w===0 ? " style=\"color:var(--red)\"" : (w===6 ? " style=\"color:var(--blue)\"" : ""))+">"+WD[w]+"</div>"; }
+for(var i=0; i<startDow; i++){ h += "<div></div>"; }
+for(var d=1; d<=days; d++){
+var key = y+"-"+("0"+(m+1)).slice(-2)+"-"+("0"+d).slice(-2);
+var a = agg[key];
+var cls = "cal-day"+(a && a.plays ? " cal-played" : "")+(key===todayKey ? " cal-today" : "")+(key===selectedKey ? " cal-sel" : "");
+h += "<button type=\"button\" class=\""+cls+"\" data-cal-day=\""+key+"\"><span class=\"cal-dnum\">"+d+"</span>";
+if(a && a.points>0) h += "<span class=\"cal-pt\">+"+a.points+"P</span>";
+if(a && a.exchange) h += "<span class=\"cal-mk\">💸</span>";
+h += "</button>";
+}
+h += "</div>";
+return h;
+}
+function dayDetailHtml(key, sessions, exchanges){
+if(!key) return "";
+var parts = key.split("-"); var y = +parts[0], m = +parts[1]-1, d = +parts[2];
+var dd = new Date(y, m, d);
+var head = (m+1)+"月"+d+"日（"+WD[dd.getDay()]+"）の記録";
+var items = [];
+(sessions||[]).forEach(function(s){ if(s && s.date && dayKeyOf(new Date(s.date))===key) items.push({ t:new Date(s.date), kind:"play", s:s }); });
+(exchanges||[]).forEach(function(ex){ if(ex && ex.date && dayKeyOf(new Date(ex.date))===key) items.push({ t:new Date(ex.date), kind:"ex", ex:ex }); });
+items.sort(function(a,b){ return a.t - b.t; });
+if(!items.length) return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p><p class=\"note\">この日の記録はありません。</p>";
+var lis = items.map(function(it){
+if(it.kind==="play"){ var s = it.s; return "<li>🎮 "+hmOf(it.t)+"｜"+s.mode+"・"+s.subject+"｜"+s.total+"問中 "+s.correct+"問正解・不正解 "+s.wrong+"問 → ＋"+s.points+"P</li>"; }
+var ex = it.ex; return "<li>💸 "+hmOf(it.t)+"｜お小遣い交換："+ex.points+"ポイント → "+exYenOf(ex)+"円（"+statusLabel(ex.status)+"）</li>";
+}).join("");
+return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p><ul class=\"list\">"+lis+"</ul>";
+}
+function renderCalendar(){
+var tEl = $("cal-today"); if(!tEl) return;
+var now = new Date();
+tEl.textContent = "📅 今日は"+(now.getMonth()+1)+"月"+now.getDate()+"日（"+WD[now.getDay()]+"）";
+if(!calView) calView = { y:now.getFullYear(), m:now.getMonth() };
+if(!calSel) calSel = dayKeyOf(now);
+$("cal-ym").textContent = calView.y+"年"+(calView.m+1)+"月";
+$("cal-grid").innerHTML = calendarHtml(calView.y, calView.m, aggregateDays(store.sessions, store.exchanges), calSel);
+var note = $("cal-note");
+if(store.sessions && store.sessions.length){
+var fd = new Date(store.sessions[store.sessions.length-1].date);
+note.textContent = "📌 履歴は"+(fd.getMonth()+1)+"月"+fd.getDate()+"日から記録されています（それ以前のプレイは日別の履歴がありません。累計ポイントには含まれています）。";
+} else {
+note.textContent = "📌 まだプレイ履歴がありません。クイズを遊ぶと、ここに記録されていきます。";
+}
+$("cal-day-detail").innerHTML = dayDetailHtml(calSel, store.sessions, store.exchanges);
+renderRecentSessions();
+}
+function renderRecentSessions(){
+var ul = $("sess-recent"); if(!ul) return;
+var list = store.sessions || [];
+if(!list.length){ ul.innerHTML = "<li>まだプレイ履歴がありません。</li>"; $("sess-more").classList.add("hidden"); return; }
+ul.innerHTML = list.slice(0, sessShown).map(function(s){ var d = new Date(s.date); return "<li>🎮 "+(d.getMonth()+1)+"/"+d.getDate()+" "+hmOf(d)+"｜"+s.mode+"・"+s.subject+"｜"+s.total+"問中 "+s.correct+"問正解 → ＋"+s.points+"P</li>"; }).join("");
+$("sess-more").classList.toggle("hidden", list.length <= sessShown);
+}
+$("cal-prev").addEventListener("click", function(){ if(!calView) calView = { y:new Date().getFullYear(), m:new Date().getMonth() }; calView.m--; if(calView.m<0){ calView.m = 11; calView.y--; } renderCalendar(); });
+$("cal-next").addEventListener("click", function(){ if(!calView) calView = { y:new Date().getFullYear(), m:new Date().getMonth() }; calView.m++; if(calView.m>11){ calView.m = 0; calView.y++; } renderCalendar(); });
+$("cal-grid").addEventListener("click", function(ev){ var b = ev.target.closest ? ev.target.closest("[data-cal-day]") : null; if(!b) return; calSel = b.getAttribute("data-cal-day"); renderCalendar(); });
+$("sess-more").addEventListener("click", function(){ sessShown += 10; renderRecentSessions(); });
+
 function exchangeLineText(ex){
 return "💴【お小遣い交換のお願い】中1 5教科クイズ 改造版\n" +
 ex.points + "ポイントを使って、" + exYenOf(ex) + "円をお小遣いに交換してください。\n" +
@@ -2742,6 +2859,8 @@ if(!snap){
 upd.textContent = "";
 led.innerHTML = "<p class=\"note\">まだ記録が届いていません。子供の端末でクイズを遊ぶと、ここに自動で表示されます。</p>";
 mon.innerHTML = ""; exUl.innerHTML = ""; wr.innerHTML = "";
+var pc0 = document.getElementById("pd-cal"); if(pc0) pc0.innerHTML = "";
+var pcd0 = document.getElementById("pd-cal-detail"); if(pcd0) pcd0.innerHTML = "";
 return;
 }
 var d = snap.date ? new Date(snap.date) : null;
@@ -2799,6 +2918,35 @@ return "<li>[" + famEsc(s) + (w.term ? "・" + famEsc(w.term) : "") + "] " + fam
 return "<p style=\"font-weight:800;margin:8px 0 4px\">" + famEsc(s) + "（" + bySub[s].length + "件）</p><ul>" + items + "</ul>";
 }).join("");
 }
+famRenderParentCal(snap);
+}
+/* 親ダッシュボードのカレンダー（読み取り専用）：子の端末から届いた sessions / exchanges で描く */
+var pdCalView = null, pdCalSel = null;
+function famRenderParentCal(snap){
+var box = document.getElementById("pd-cal");
+var det = document.getElementById("pd-cal-detail");
+if(!box || !det) return;
+var now = new Date();
+if(!pdCalView) pdCalView = { y:now.getFullYear(), m:now.getMonth() };
+if(!pdCalSel) pdCalSel = dayKeyOf(now);
+var sessions = (snap && snap.sessions) || [];
+var exchanges = (snap && snap.exchanges) || [];
+var agg = aggregateDays(sessions, exchanges);
+var noteHtml = "";
+if(sessions.length){
+var fd = new Date(sessions[sessions.length-1].date);
+noteHtml = "<p class=\"note\">📌 履歴は"+(fd.getMonth()+1)+"月"+fd.getDate()+"日から記録されています（それ以前のプレイは日別の履歴がありません）。</p>";
+} else {
+noteHtml = "<p class=\"note\">📌 まだプレイ履歴が届いていません。</p>";
+}
+box.innerHTML = "<div style=\"display:flex;align-items:center;justify-content:space-between;margin-bottom:6px\"><button class=\"btn btn-ghost btn-sm\" id=\"pd-cal-prev\">◀ 前月</button><span style=\"font-weight:900\">"+pdCalView.y+"年"+(pdCalView.m+1)+"月</span><button class=\"btn btn-ghost btn-sm\" id=\"pd-cal-next\">翌月 ▶</button></div>" + calendarHtml(pdCalView.y, pdCalView.m, agg, pdCalSel) + noteHtml;
+det.innerHTML = dayDetailHtml(pdCalSel, sessions, exchanges);
+var pb = document.getElementById("pd-cal-prev");
+if(pb) pb.addEventListener("click", function(){ pdCalView.m--; if(pdCalView.m<0){ pdCalView.m = 11; pdCalView.y--; } famRenderParent(); });
+var nb = document.getElementById("pd-cal-next");
+if(nb) nb.addEventListener("click", function(){ pdCalView.m++; if(pdCalView.m>11){ pdCalView.m = 0; pdCalView.y++; } famRenderParent(); });
+var grid = box.querySelector(".cal-grid");
+if(grid) grid.addEventListener("click", function(ev){ var b = ev.target.closest ? ev.target.closest("[data-cal-day]") : null; if(!b) return; pdCalSel = b.getAttribute("data-cal-day"); famRenderParent(); });
 }
 /* 合言葉チェック（SHA-256照合） */
 function famSha256Hex(str){

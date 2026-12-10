@@ -68,6 +68,9 @@ p{margin:6px 0}
 .inputrow input{flex:1 1 0%;min-width:0;width:100%;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-family:inherit;min-height:56px;box-sizing:border-box}
 .inputrow .btn{flex:0 0 auto}
 @media(max-width:420px){.inputrow{flex-wrap:wrap}.inputrow input{flex:1 1 100%}.inputrow .btn{width:100%}}
+.inputrow-col{flex-direction:column}
+.inputrow-col input{flex:none;width:100%}
+.inputrow-col .btn{flex:none;width:100%}
 .feedback{border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
 .feedback.ok{background:color-mix(in srgb,var(--green) 13%,var(--card));border:1.5px solid var(--green)}
 .feedback.ng{background:color-mix(in srgb,var(--red) 10%,var(--card));border:1.5px solid var(--red)}
@@ -225,7 +228,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <p class="sub">子供の端末から自動で届く学習記録を、リアルタイムで確認できます。</p>
 <div id="pd-gate" class="card">
 <p class="note" style="font-weight:700">保護者用のページです。合言葉を入力してください。</p>
-<div class="inputrow"><input type="password" id="pd-pass" placeholder="合言葉" autocomplete="off"><button class="btn btn-primary" id="pd-unlock">開く</button></div>
+<div class="inputrow inputrow-col"><input type="password" id="pd-pass" placeholder="合言葉" autocomplete="off"><button class="btn btn-primary" id="pd-unlock">開く</button></div>
 <p class="note" id="pd-gate-msg" style="color:#c0392b;font-weight:700"></p>
 </div>
 <div id="pd-main" class="hidden">

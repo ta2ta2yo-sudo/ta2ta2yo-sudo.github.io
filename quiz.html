@@ -63,8 +63,10 @@ p{margin:6px 0}
 .choice.correct{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
 .choice.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
 .choice:disabled{opacity:.95;cursor:default}
-.inputrow{display:flex;gap:8px}
-.inputrow input{flex:1;font-size:18px;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-family:inherit;min-height:56px}
+.inputrow{display:flex;gap:8px;width:100%}
+.inputrow input{flex:1 1 0%;min-width:0;width:100%;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-family:inherit;min-height:56px;box-sizing:border-box}
+.inputrow .btn{flex:0 0 auto}
+@media(max-width:420px){.inputrow{flex-wrap:wrap}.inputrow input{flex:1 1 100%}.inputrow .btn{width:100%}}
 .feedback{border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
 .feedback.ok{background:color-mix(in srgb,var(--green) 13%,var(--card));border:1.5px solid var(--green)}
 .feedback.ng{background:color-mix(in srgb,var(--red) 10%,var(--card));border:1.5px solid var(--red)}

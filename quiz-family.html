@@ -2608,9 +2608,10 @@ if(total>0){
 /* セッション履歴を保存する（カレンダー・履歴表示専用。見比べ練習のみの回は total=0 なので対象外） */
 if(!store.sessions) store.sessions = [];
 var sessRec = { date:new Date().toISOString(), mode:rec.mode, subject:rec.subject, total:total, correct:quiz.correct, wrong:wrongCount, points:settledPoints, credit:computeCredits(quiz.answers), bySub:countBySubjectAnswered(quiz.answers), bySubCorrect:countBySubjectCorrect(quiz.answers) };
-/* Bルートの放置対策：エンドレスは「タイマーが最後まで進んで自然終了」かつ「20問以上回答」のときだけ endlessOk=true。
-   条件を満たさない回もポイント精算は通常通り（Bルートの回数に数えないだけ） */
-if(quiz.endless) sessRec.endlessOk = !!timeUp && total >= STREAK_ENDLESS_MIN_ANSWERS;
+/* Bルートの放置対策：エンドレスは「タイマーが最後まで進んで自然終了」かつ「15問以上回答」のときだけ endlessOk=true。
+   条件を満たさない回もポイント精算は通常通り（Bルートの回数に数えないだけ）。
+   自然終了かどうか（endlessTimeUp）と回答数（total）は別々に残し、集計時に現在の下限で再計算できるようにする */
+if(quiz.endless){ sessRec.endlessTimeUp = !!timeUp; sessRec.endlessOk = !!timeUp && total >= STREAK_ENDLESS_MIN_ANSWERS; }
 store.sessions.unshift(sessRec);
 pruneSessions();
 store.history.unshift(rec); store.history = store.history.slice(0,30); saveStore();}
@@ -2666,7 +2667,7 @@ exchanges:(store.exchanges||[]).map(function(ex){ return { id:ex.id, date:ex.dat
 favQuota:(function(){ var b = favState().bal; var o = {}; FAV_SUBJECTS.forEach(function(s){ o[SUBJECTS[s]] = b[s]; }); return o; })(),
 favMonth:favMonthKey(),
 monthExchangedYen:monthlyExchangedYen(),
-sessions:(function(){ var cutoff = Date.now() - 90*24*60*60*1000; return (store.sessions||[]).filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).map(function(s){ var cr = {}; if(s.credit){ Object.keys(s.credit).forEach(function(k){ if(s.credit[k]) cr[k] = s.credit[k]; }); } var bs = {}; if(s.bySub){ Object.keys(s.bySub).forEach(function(k){ if(s.bySub[k]) bs[k] = s.bySub[k]; }); } var bc = {}; if(s.bySubCorrect){ Object.keys(s.bySubCorrect).forEach(function(k){ if(s.bySubCorrect[k]) bc[k] = s.bySubCorrect[k]; }); } var out = { date:s.date, mode:s.mode, subject:s.subject, total:s.total, correct:s.correct, wrong:s.wrong, points:s.points, credit:cr, bySub:bs, bySubCorrect:bc }; if(s.endlessOk !== undefined) out.endlessOk = !!s.endlessOk; return out; }); })(),
+sessions:(function(){ var cutoff = Date.now() - 90*24*60*60*1000; return (store.sessions||[]).filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).map(function(s){ var cr = {}; if(s.credit){ Object.keys(s.credit).forEach(function(k){ if(s.credit[k]) cr[k] = s.credit[k]; }); } var bs = {}; if(s.bySub){ Object.keys(s.bySub).forEach(function(k){ if(s.bySub[k]) bs[k] = s.bySub[k]; }); } var bc = {}; if(s.bySubCorrect){ Object.keys(s.bySubCorrect).forEach(function(k){ if(s.bySubCorrect[k]) bc[k] = s.bySubCorrect[k]; }); } var out = { date:s.date, mode:s.mode, subject:s.subject, total:s.total, correct:s.correct, wrong:s.wrong, points:s.points, credit:cr, bySub:bs, bySubCorrect:bc }; if(s.endlessOk !== undefined) out.endlessOk = !!s.endlessOk; if(s.endlessTimeUp !== undefined) out.endlessTimeUp = !!s.endlessTimeUp; return out; }); })(),
 streak:(function(){ var st = streakState(); return { cycleStartKey:st.cycleStartKey, rescuedDays:st.rescuedDays.slice(), coupons:st.coupons.map(function(c){ return { id:c.id, date:c.date, earnedKey:c.earnedKey, status:c.status, appliedDate:c.appliedDate||null, usedDate:c.usedDate||null }; }) }; })()
 };
 }
@@ -2845,8 +2846,15 @@ function blankDay(){ return { points:0, plays:0, exchange:false, bySub:{}, bySub
 (sessions||[]).forEach(function(s){ if(!s || !s.date) return; var k = dayKeyOf(new Date(s.date)); if(!map[k]) map[k] = blankDay(); map[k].points += (s.points||0); map[k].plays++;
 if(s.bySub){ map[k].hasBySub = true; Object.keys(s.bySub).forEach(function(sub){ map[k].bySub[sub] = (map[k].bySub[sub]||0) + (s.bySub[sub]||0); }); }
 if(s.bySubCorrect){ map[k].hasBySubCorrect = true; Object.keys(s.bySubCorrect).forEach(function(sub){ map[k].bySubCorrect[sub] = (map[k].bySubCorrect[sub]||0) + (s.bySubCorrect[sub]||0); }); }
-/* Bルートに数えるエンドレス：新記録は endlessOk のものだけ。endlessOk がない旧記録は従来ルールで数える */
-if(s.mode==="5分エンドレス" && s.endlessOk !== false) map[k].endless++; });
+/* Bルートに数えるエンドレス：自然終了フラグ（endlessTimeUp）がある記録は「自然終了かつ現在の下限（STREAK_ENDLESS_MIN_ANSWERS）問以上」で再計算する。
+   フラグしかない旧記録は endlessOk のまま数え、どちらもない旧記録は従来ルールで数える */
+if(s.mode==="5分エンドレス"){
+var bCount;
+if(s.endlessTimeUp !== undefined) bCount = !!s.endlessTimeUp && (s.total||0) >= STREAK_ENDLESS_MIN_ANSWERS;
+else if(s.endlessOk !== undefined) bCount = !!s.endlessOk;
+else bCount = true;
+if(bCount) map[k].endless++;
+} });
 (exchanges||[]).forEach(function(ex){ if(!ex || !ex.date || ex.status==="cancelled") return; var k = dayKeyOf(new Date(ex.date)); if(!map[k]) map[k] = blankDay(); map[k].exchange = true; });
 var rescuedSet = {};
 (rescuedDays || []).forEach(function(k){ rescuedSet[k] = true; if(!map[k]) map[k] = blankDay(); });
@@ -2932,13 +2940,13 @@ $("sess-more").addEventListener("click", function(){ sessShown += 10; renderRece
    Aルート＝5教科すべてでその日に30問以上「正解」する（精算対象セッションのみ。見比べ練習は含めない。
      回答数ではなく正解数で数えるのは、適当に押すだけではクリアできないようにするため）
    Bルート＝5分間エンドレスをその日に5回プレイする（数えるのは「タイマーが最後まで進んで自然終了」かつ
-     「20問以上回答」したセッションだけ。放置や途中終了の回はポイントは入るが回数に数えない。endlessOk がない旧記録は従来通り数える）
+     「15問以上回答」したセッションだけ。放置や途中終了の回はポイントは入るが回数に数えない。endlessTimeUp がある記録は集計時に現在の下限で再計算し、フラグしかない旧記録は endlessOk のまま、どちらもない旧記録は従来通り数える）
    500円券はポイント残高・お得枠・今月の交換済み金額のいずれにも影響しない、完全に別枠のボーナス。 */
 var STREAK_GOAL_DAYS = 30;
 var STREAK_SUBJECT_GOAL = 10; /* 回答数ベースの旧目標（表示の名残り用。新規の判定には使わない） */
 var STREAK_SUBJECT_CORRECT_GOAL = 30;
 var STREAK_ENDLESS_GOAL = 5;
-var STREAK_ENDLESS_MIN_ANSWERS = 20; /* Bルートに数えるエンドレス1回の最低回答数（放置対策） */
+var STREAK_ENDLESS_MIN_ANSWERS = 15; /* Bルートに数えるエンドレス1回の最低回答数（放置対策。当初20問だったが、手書き比率が高いと真面目にやっても届きにくいため15問に緩和） */
 var SUBJECT_DOT_COLORS = { kokugo:"#ff5da2", math:"#2f6bff", english:"#7c5cff", science:"#00a8a8", social:"#ff9f1a" };
 /* セッションの回答を教科別に数える（精算対象のみ。見比べ練習＝excluded は含めない）。0の教科は省いて返す */
 function countBySubjectAnswered(answers){
@@ -3266,7 +3274,7 @@ streak: { title: "🔥 連続プレイ特典（5教科チャレンジ）", html:
 "<h4>「今日クリア」の条件</h4>" +
 "<p>次の<b>どちらか一方</b>を満たした日が「クリア」です。</p>" +
 "<ul><li><b>Aルート</b>：5教科（国語・数学・英語・理科・社会）すべてで、その日に<b>30問以上正解</b>する（回答しただけではダメで、正解の数で数えます）</li>" +
-"<li><b>Bルート</b>：<b>5分間エンドレスをその日に5回</b>プレイする（数えるのは、タイマーが最後まで進んで自然に終わった回で、<b>20問以上</b>回答した回だけです。「やめる」で終わらせた回や19問以下の回は数えません。ポイントは通常通り入ります）</li></ul>" +
+"<li><b>Bルート</b>：<b>5分間エンドレスをその日に5回</b>プレイする（数えるのは、タイマーが最後まで進んで自然に終わった回で、<b>15問以上</b>回答した回だけです。「やめる」で終わらせた回や14問以下の回は数えません。ポイントは通常通り入ります）</li></ul>" +
 "<p>数えるのは、ポイント精算の対象になるセッションだけです（手書きの見比べ練習は数えません）。教科ごとの正解数は、このルールになってから記録が始まっているので、それより前の日はAルートの判定ができず、Aルートでは未クリア扱いになります（Bルートでクリアできていればクリアです）。</p>" +
 "<h4>30日連続で500円券</h4>" +
 "<p>クリアした日が<b>30日連続</b>続くと、<b>🎫 500円券</b>が1枚もらえます。1日でもクリアできない日があると、連続は0から数え直しです。券をもらったら、次の券に向けたカウントも0から始まります（連続日数の記録自体は残ります）。</p>" +

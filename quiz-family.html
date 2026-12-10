@@ -147,6 +147,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <section id="view-home">
 <h1>中1 5教科クイズ<br>改造版 🎓</h1>
 <p class="sub">選択式と記述式がえらべる！ ポイントは終了時にまとめて精算するよ。ためた記録はこの端末に残るよ。</p>
+<p class="note" id="st-profile" style="font-weight:800;font-size:14px;color:var(--ink)"></p>
 <p class="note" style="font-weight:700">🛡️ ポイントは終了時に <b>正解数 − 不正解数</b> で精算するよ。くわしいルールは、下の残高カードの「？」を見てね。</p>
 
 <div class="card has-help" style="background:linear-gradient(135deg,#fff7e0,#ffe9a8);border-color:#f5c542;color:#1a2340">
@@ -241,6 +242,20 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 </div>
 </section>
 
+<!-- ===== PROFILE（初回登録） ===== -->
+<section id="view-profile" class="hidden">
+<h1>中1 5教科クイズ<br>改造版 🎓</h1>
+<div class="card">
+<h3 style="margin-top:0">👦 はじめまして！ なまえを入れてね</h3>
+<p class="note" id="profile-note">この端末ではじめて遊ぶ人の なまえを入れてね。</p>
+<div class="inputrow inputrow-col"><input type="text" id="profile-name" placeholder="なまえ（例：たろう）" autocomplete="off" maxlength="20"><button class="btn btn-primary" id="btn-profile-register">この名前ではじめる</button></div>
+<p class="note" id="profile-msg" style="color:#c0392b;font-weight:700"></p>
+<p class="note">なまえは、親用ダッシュボードで「誰の記録か」を見分けるために使います。テストで遊ぶときは「テスト」などの別の名前で登録すると、本人の記録と混ざりません。</p>
+<div style="height:8px"></div>
+<button class="btn btn-ghost" id="btn-profile-to-parent">🔒 保護者はこちら（ダッシュボードを開く）</button>
+</div>
+</section>
+
 <!-- ===== PARENT（統合版） ===== -->
 <section id="view-parent" class="hidden">
 <h1>🔒 親用ダッシュボード</h1>
@@ -251,6 +266,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <p class="note" id="pd-gate-msg" style="color:#c0392b;font-weight:700"></p>
 </div>
 <div id="pd-main" class="hidden">
+<div class="card"><h3 style="margin-top:0">👦 子供をえらぶ</h3><div id="pd-children"></div><div id="pd-child-actions"></div></div>
 <p class="note" id="pd-updated"></p>
 <div class="card has-help"><h3 style="margin-top:0">👛 ポイント台帳</h3><div id="pd-ledger"></div><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
 <div class="card has-help"><h3 style="margin-top:0">💴 今月の交換と教科別お得枠（残高は繰り越し・上限1,200円分）</h3><div id="pd-month"></div><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
@@ -394,6 +410,13 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <ul class="list" id="rc-wronglist"></ul>
 </div>
 
+<div class="card">
+<h3 style="margin-top:0">👦 プロフィール</h3>
+<p class="note" id="profile-current">現在のプロフィール：</p>
+<p class="note">この端末は、登録した人の専用です。別の人の端末として作り直すと、<b>この端末の記録はすべて消えます</b>（クラウドに残っている前の人のデータは、親用ダッシュボードから削除できます）。</p>
+<button class="btn btn-danger" id="btn-profile-reset">プロフィールを作り直す（記録もすべて消去）</button>
+</div>
+
 <div class="card has-help">
 <h3 style="margin-top:0;color:var(--red)">データのリセット</h3>
 <p class="note">ポイント残高・総獲得・交換履歴・学習履歴・まちがいリストをすべて消します。自動では消えません。このボタンを押して確認した場合だけ消去されます。</p>
@@ -477,6 +500,25 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div class="row">
 <button class="btn btn-ghost" id="dlg-cancel">キャンセル</button>
 <button class="btn" id="dlg-ok" style="background:var(--red);color:#fff">消去する</button>
+</div>
+</dialog>
+
+<dialog id="dlg-profile-reset">
+<h3 style="margin-top:0">プロフィールを作り直しますか？</h3>
+<p>この端末の記録（ポイント残高・総獲得・お小遣い交換履歴・学習履歴・まちがいリスト）が<b>すべて消えて、元に戻せません</b>。次に開いたとき、新しい名前の登録画面になります。クラウドに残っている前の人のデータは消えません（親用ダッシュボードから削除できます）。</p>
+<div class="row">
+<button class="btn btn-ghost" id="dlg-profile-cancel">キャンセル</button>
+<button class="btn" id="dlg-profile-ok" style="background:var(--red);color:#fff">作り直す</button>
+</div>
+</dialog>
+
+<dialog id="dlg-pd-delete">
+<h3 style="margin-top:0">クラウドデータを削除しますか？</h3>
+<p id="pd-delete-text"></p>
+<p>※ 消えるのは<b>クラウド側のコピーだけ</b>です。その子の端末内の記録は消えません（その端末が次に同期すると、またクラウドに登録されます）。</p>
+<div class="row">
+<button class="btn btn-ghost" id="pd-delete-cancel">キャンセル</button>
+<button class="btn" id="pd-delete-ok" style="background:var(--red);color:#fff">削除する</button>
 </div>
 </dialog>
 
@@ -1162,7 +1204,7 @@ q.yomi = YOMI[q.t] || (conv !== q.t ? conv : null);
 
 /* ============ 保存（localStorage：この端末のみ） ============ */
 var KEY = "chu1quiz_kaizo_v1";
-function defaultStore(){ return { totalPoints:0, totalCorrect:0, totalAttempts:0, bestEndless:null, history:[], sessions:[], wrong:{}, exchanges:[], fav:null, streak:null };}
+function defaultStore(){ return { totalPoints:0, totalCorrect:0, totalAttempts:0, bestEndless:null, history:[], sessions:[], wrong:{}, exchanges:[], fav:null, streak:null, profile:null };}
 function usedPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="cancelled" ? 0 : ex.points); }, 0); }
 function balancePoints(){ return Math.max(0, store.totalPoints - usedPoints()); }
 function pendingPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="pending" ? ex.points : 0); }, 0); }
@@ -1215,6 +1257,36 @@ store.sessions = store.sessions.filter(function(s){ return s && s.date && new Da
 function loadStore(){ try{ var raw = localStorage.getItem(KEY); if(!raw) return defaultStore(); var d = JSON.parse(raw); var base = defaultStore(); for(var k in base){ if(d[k]===undefined) d[k]=base[k];} return d;}catch(e){ return defaultStore();}}
 function saveStore(){ try{ localStorage.setItem(KEY, JSON.stringify(store));}catch(e){}}
 var store = loadStore();
+
+/* ============ 子供プロフィール（この端末が「誰の端末か」） ============ */
+/* 名前は表示と親側の選択に使い、データの分離は profileId で行う（同名・打ち間違いで混ざらないように） */
+function getProfile(){ return (store && store.profile && store.profile.id) ? store.profile : null; }
+function newProfileId(){ return "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10); }
+function hasExistingRecords(){ return (store.totalAttempts||0) > 0 || (store.totalPoints||0) > 0 || (store.exchanges||[]).length > 0 || (store.sessions||[]).length > 0 || (store.history||[]).length > 0; }
+function showProfileGate(){
+["home","quiz","result","records","wallet","parent"].forEach(function(v){ var el = $("view-"+v); if(el) el.classList.add("hidden"); });
+$("view-profile").classList.remove("hidden");
+if(hasExistingRecords()){
+$("profile-note").innerHTML = "この端末には <b>いままでの記録</b> があります。なまえを登録すると、その記録は <b>そのまま あなたの記録</b> として引き継がれます（記録は消えません）。";
+} else {
+$("profile-note").textContent = "この端末ではじめて遊ぶ人の なまえを入れてね。この端末は、その人の専用になります。";
+}
+window.scrollTo(0,0);
+}
+function registerProfile(){
+var name = ($("profile-name").value || "").trim();
+var msg = $("profile-msg");
+if(!name){ msg.textContent = "なまえを入れてね。"; return; }
+if(name.length > 20){ msg.textContent = "なまえは20文字までにしてね。"; return; }
+store.profile = { id:newProfileId(), name:name };
+saveStore();
+if(window.famSetupChild) famSetupChild();
+if(window.famSync) famSync();
+$("view-profile").classList.add("hidden");
+show("home"); renderHome();
+}
+$("btn-profile-register").addEventListener("click", registerProfile);
+$("profile-name").addEventListener("keydown", function(ev){ if(ev.key === "Enter") registerProfile(); });
 
 /* ============ 状態 ============ */
 var sel = { mode:"normal", subject:"all", term:"all", atype:"choice", count:10};
@@ -1346,6 +1418,8 @@ setTimeout(doScroll, 60);
 
 /* ============ ホーム描画 ============ */
 function renderHome(){
+var prof = getProfile();
+$("st-profile").textContent = prof ? ("👦 " + prof.name + " さんの記録") : "";
 $("st-balance").textContent = balancePoints();
 $("st-balance-yen").textContent = balancePoints();
 $("st-wallet-detail").textContent = "総獲得 "+store.totalPoints+"ポイント ／ 使用済み "+usedPoints()+"ポイント"+(pendingPoints() ? "（うち申請中 "+pendingPoints()+"ポイント）" : "")+" ― ポイントは終了時に精算（正解数−不正解数、マイナスは0）で残高にたまるよ（1ポイント＝1円）";
@@ -2457,6 +2531,7 @@ return {
 v:1,
 id:"snap-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8),
 type:"snapshot",
+profile: store.profile ? { id:store.profile.id, name:store.profile.name } : null,
 date:new Date().toISOString(),
 totalEarned:store.totalPoints,
 totalSpent:usedPoints(),
@@ -2546,6 +2621,8 @@ navigator.clipboard.writeText(code).then(done, fallback);
 
 /* ============ 記録画面 ============ */
 function renderRecords(){
+var prof2 = getProfile();
+$("profile-current").textContent = "現在のプロフィール：" + (prof2 ? prof2.name : "（未登録）");
 $("rc-balance").textContent = balancePoints() + " pt";
 $("rc-points").textContent = store.totalPoints;
 $("rc-wallet-detail").textContent = "ポイント残高 "+balancePoints()+"ポイント（＝"+balancePoints()+"円分）／ 総獲得 "+store.totalPoints+"ポイント ／ 使用済み "+usedPoints()+"ポイント（申請中 "+pendingPoints()+"ポイントを含む）／ まちがい "+wrongList().length+"件";
@@ -2920,7 +2997,15 @@ var dlg = $("dlg-reset");
 $("btn-reset").addEventListener("click", function(){ if(dlg.showModal) dlg.showModal();});
 $("dlg-cancel").addEventListener("click", function(){ dlg.close();});
 $("dlg-ok").addEventListener("click", function(){
-store = defaultStore(); saveStore(); dlg.close(); renderRecords(); renderWallet(); renderHome();
+var keepProf = store.profile || null; /* 記録のリセットではプロフィールは保持する（作り直しは専用ボタンから） */
+store = defaultStore(); store.profile = keepProf; saveStore(); dlg.close(); renderRecords(); renderWallet(); renderHome();
+});
+/* プロフィールの作り直し（記録もすべて消去し、次回起動時に登録画面になる） */
+var pdlg = $("dlg-profile-reset");
+$("btn-profile-reset").addEventListener("click", function(){ if(pdlg.showModal) pdlg.showModal();});
+$("dlg-profile-cancel").addEventListener("click", function(){ pdlg.close();});
+$("dlg-profile-ok").addEventListener("click", function(){
+store = defaultStore(); saveStore(); pdlg.close(); location.reload();
 });
 
 /* ============ ヘルプ（各カード右下の「？」→その項目の説明をモーダル表示） ============ */
@@ -2953,7 +3038,10 @@ sync: { title: "🌐 記録と同期", html:
 "<h4>自動同期と親用ダッシュボード</h4>" +
 "<p>統合版では、学習記録（ポイント・まちがい・交換履歴など）が自動でクラウド（Firebase）に送られます。保護者はホームの「🔒 親用（保護者ダッシュボード）」から、合言葉を入力してリアルタイムに確認できます。親が交換を「支払い済み」にすると、子供側の交換ステータスも「完了」に合います。</p>" +
 "<h4>LINEと記録コード（予備の方法）</h4>" +
-"<p>記録をLINEで送る方法も今まで通り使えます。記録コードは、保護者用アプリ「中1クイズ 親用記録アプリ」に取り込むためのデータで、同期が使えないときの予備手段です。</p>" },
+"<p>記録をLINEで送る方法も今まで通り使えます。記録コードは、保護者用アプリ「中1クイズ 親用記録アプリ」に取り込むためのデータで、同期が使えないときの予備手段です。記録コードには、誰の記録か（プロフィールの名前）も含まれます。</p>" +
+"<h4>子供プロフィール（複数人対応）</h4>" +
+"<p>端末ごとに、はじめて開いたときに<b>名前を登録</b>します。その端末はその子の専用になり、記録はクラウドでも<b>子供ごとに別の場所</b>に分かれて保存されます（名前は見分けるための表示で、データの分離は端末ごとに発行される固有IDで行います）。</p>" +
+"<p>親用ダッシュボードでは、見たい子供の名前を選んで切り替えられます。親がテストで遊ぶときは、別の端末で「テスト」などの別の名前で登録すれば、本人の記録（残高・履歴・連続日数・500円券）と混ざることはありません。テスト用のデータは、親用ダッシュボードからクラウド分だけ削除できます（その端末内の記録は、その端末の「プロフィールを作り直す」か記録リセットで消してください）。</p>" },
 history: { title: "📅 カレンダーと履歴", html:
 "<h4>カレンダーの見方</h4>" +
 "<p>カレンダーには、プレイした日に精算で貯めたポイント（+○P）と、交換した日（💸）が表示されます。日をタップすると、その日のプレイ履歴（時刻・モード・教科・正解/不正解・獲得ポイント）と交換履歴が見られます。</p>" +
@@ -3002,6 +3090,7 @@ setTimeout(function(){ updatePoolNote();}, 4000);
 
 updateStreak();
 renderHome();
+if(!getProfile()) showProfileGate();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -3010,7 +3099,9 @@ renderHome();
 var FAM_FID = "WtQdf0VBOaMSDul1H30eW6Z2";
 var FAM_PASS_HASH = "25b0fbd93caa398c6880da3b2f419d2203a1774a28cdc3b2bf85e09eee216d7c";
 var FAM_CFG = { apiKey: "AIzaSyBKvRzomgOPvUWkVpyr325uM-nB7gdDOo4", authDomain: "chu1-quiz-family.firebaseapp.com", databaseURL: "https://chu1-quiz-family-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "chu1-quiz-family", storageBucket: "chu1-quiz-family.firebasestorage.app", messagingSenderId: "31059518900", appId: "1:31059518900:web:e1658bc2a9971d624b3ee1" };
-var famDb = null, famSnapRef = null, famPaidRef = null, famPaidMap = {}, famCouponRef = null, famCouponUsedMap = {}, famSyncTimer = null, famSnapCache = null, famParentStarted = false;
+var famDb = null, famSyncTimer = null, famParentStarted = false;
+var famSnapRef = null, famMetaRef = null, famPaidRef = null, famCouponRef = null, famPaidMap = {}, famCouponUsedMap = {}, famChildPid = null;
+var famChildrenData = null, famLegacySnap = undefined, famLegacyPaid = {}, famLegacyCoupons = {}, famSelKey = null;
 var famOrigSave = null, famOrigRenderWallet = null;
 function famEsc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function famInit(){
@@ -3019,19 +3110,39 @@ try{
 if(!window.firebase || !firebase.initializeApp) return false;
 firebase.initializeApp(FAM_CFG);
 famDb = firebase.database();
-famSnapRef = famDb.ref("families/" + FAM_FID + "/snapshot");
-famPaidRef = famDb.ref("families/" + FAM_FID + "/paid");
-famPaidRef.on("value", function(snap){ famPaidMap = snap.val() || {}; famApplyPaid(); if(famParentStarted) famRenderParent(); });
-famCouponRef = famDb.ref("families/" + FAM_FID + "/couponsUsed");
-famCouponRef.on("value", function(snap){ famCouponUsedMap = snap.val() || {}; famApplyCoupons(); if(famParentStarted) famRenderParent(); });
 return true;
 }catch(e){ return false; }
 }
+function famProfile(){ return (window.store && store.profile && store.profile.id) ? store.profile : null; }
+function famChildBase(pid){ return "families/" + FAM_FID + "/children/" + pid; }
+/* 子供側の同期先（自分のプロフィールの置き場所）を用意し、親の確定フラグの購読を始める */
+function famSetupChild(){
+if(!famInit()) return;
+var prof = famProfile();
+if(!prof || famChildPid === prof.id) return;
+famChildPid = prof.id;
+var base = famChildBase(prof.id);
+famSnapRef = famDb.ref(base + "/snapshot");
+famMetaRef = famDb.ref(base + "/meta");
+famPaidRef = famDb.ref(base + "/paid");
+famCouponRef = famDb.ref(base + "/couponsUsed");
+famPaidRef.on("value", function(snap){ famPaidMap = snap.val() || {}; famApplyPaid(); });
+famCouponRef.on("value", function(snap){ famCouponUsedMap = snap.val() || {}; famApplyCoupons(); });
+/* 移行前の旧パスに残っている親の確定（支払い済み・使用済み）も一度だけ取り込み、確定が消えないようにする */
+famDb.ref("families/" + FAM_FID + "/paid").once("value").then(function(snap){ famApplyPaid(snap.val() || {}); }, function(){});
+famDb.ref("families/" + FAM_FID + "/couponsUsed").once("value").then(function(snap){ famApplyCoupons(snap.val() || {}); }, function(){});
+}
+window.famSetupChild = famSetupChild;
 function famSync(){
 try{
 if(!famInit()) return;
+var prof = famProfile();
+if(!prof) return; /* プロフィール未登録の端末からは送らない（親の閲覧専用端末など） */
+famSetupChild();
+if(!famSnapRef) return;
 var snap = buildSnapshot();
 famSnapRef.set(snap).then(function(){}, function(){});
+if(famMetaRef) famMetaRef.set({ name: prof.name, updatedAt: Date.now() }).then(function(){}, function(){});
 }catch(e){}
 }
 function famScheduleSync(){
@@ -3039,12 +3150,13 @@ if(famSyncTimer) clearTimeout(famSyncTimer);
 famSyncTimer = setTimeout(famSync, 1200);
 }
 window.famSync = famSync;
-function famApplyPaid(){
+function famApplyPaid(map){
+var m = map || famPaidMap;
 try{
 if(!window.store || !store.exchanges) return;
 var changed = false;
 store.exchanges.forEach(function(ex){
-if(famPaidMap[ex.id] && ex.status !== "cancelled" && (ex.status !== "done" || !ex.paid)){
+if(m[ex.id] && ex.status !== "cancelled" && (ex.status !== "done" || !ex.paid)){
 ex.status = "done"; ex.paid = true; if(!ex.doneDate) ex.doneDate = new Date().toISOString(); changed = true;
 }
 });
@@ -3056,12 +3168,13 @@ if(window.renderHome) renderHome();
 }catch(e){}
 }
 /* 親が500円券を「使用済み」にしたら、子供端末の券ステータスへ反映する（交換の支払い済みと同じ仕組み） */
-function famApplyCoupons(){
+function famApplyCoupons(map){
+var m = map || famCouponUsedMap;
 try{
 if(!window.store || !store.streak || !store.streak.coupons) return;
 var changed = false;
 store.streak.coupons.forEach(function(c){
-if(famCouponUsedMap[c.id] && c.status !== "used"){
+if(m[c.id] && c.status !== "used"){
 c.status = "used"; if(!c.usedDate) c.usedDate = new Date().toISOString(); changed = true;
 }
 });
@@ -3098,7 +3211,7 @@ ul.children[i].appendChild(d);
 }catch(e){}
 /* 親モードの表示切り替え */
 function famShowParent(){
-["home","quiz","result","records","wallet"].forEach(function(v){ var el = document.getElementById("view-"+v); if(el) el.classList.add("hidden"); });
+["home","quiz","result","records","wallet","profile"].forEach(function(v){ var el = document.getElementById("view-"+v); if(el) el.classList.add("hidden"); });
 document.getElementById("view-parent").classList.remove("hidden");
 window.scrollTo(0,0);
 var until = 0;
@@ -3112,12 +3225,105 @@ document.getElementById("pd-main").classList.add("hidden");
 function famOpenDashboard(){
 document.getElementById("pd-gate").classList.add("hidden");
 document.getElementById("pd-main").classList.remove("hidden");
-if(!famParentStarted){
+famStartParentData();
+famRenderParent();
+}
+/* 親側のデータ購読：子供一覧（children配下を丸ごと）と、移行前の旧パス（子供がまだいない場合の予備表示用） */
+function famStartParentData(){
+if(famParentStarted) return;
+if(!famInit()) return;
 famParentStarted = true;
-if(famInit()){
-famSnapRef.on("value", function(snap){ famSnapCache = snap.val(); famRenderParent(); });
+try{ famSelKey = sessionStorage.getItem("famSelChild") || null; }catch(e){}
+famDb.ref("families/" + FAM_FID + "/children").on("value", function(snap){ famChildrenData = snap.val() || {}; famRenderParent(); });
+famDb.ref("families/" + FAM_FID + "/snapshot").on("value", function(snap){ famLegacySnap = snap.val(); famRenderParent(); });
+famDb.ref("families/" + FAM_FID + "/paid").on("value", function(snap){ famLegacyPaid = snap.val() || {}; famRenderParent(); });
+famDb.ref("families/" + FAM_FID + "/couponsUsed").on("value", function(snap){ famLegacyCoupons = snap.val() || {}; famRenderParent(); });
+}
+/* 親が選べる子供の一覧を作る。子供が1人もいなければ、移行前の旧データを予備として1件だけ出す */
+function famChildEntries(){
+var list = [];
+if(famChildrenData){
+Object.keys(famChildrenData).forEach(function(pid){
+var c = famChildrenData[pid] || {};
+var name = (c.meta && c.meta.name) || (c.snapshot && c.snapshot.profile && c.snapshot.profile.name) || "（名前なし）";
+var upd = (c.meta && c.meta.updatedAt) || (c.snapshot && c.snapshot.date ? new Date(c.snapshot.date).getTime() : 0);
+list.push({ key:"child:" + pid, pid:pid, name:name, updatedAt:upd, snapshot:c.snapshot || null, paid:c.paid || {}, couponsUsed:c.couponsUsed || {}, legacy:false });
+});
+list.sort(function(a,b){ return b.updatedAt - a.updatedAt; });
+}
+if(!list.length && famLegacySnap){
+list.push({ key:"legacy", pid:null, name:"（移行前のデータ）", updatedAt: famLegacySnap.date ? new Date(famLegacySnap.date).getTime() : 0, snapshot:famLegacySnap, paid:famLegacyPaid || {}, couponsUsed:famLegacyCoupons || {}, legacy:true });
+}
+return list;
+}
+function famSelectedEntry(){
+var list = famChildEntries();
+if(!list.length) return null;
+var found = null;
+list.forEach(function(en){ if(en.key === famSelKey) found = en; });
+if(!found){ found = list[0]; famSelKey = found.key; }
+return found;
+}
+function famFlagRef(en, kind, id){
+var base = en.legacy ? ("families/" + FAM_FID) : famChildBase(en.pid);
+return famDb.ref(base + "/" + kind + "/" + id);
+}
+function famRenderChildSelector(){
+var box = document.getElementById("pd-children");
+var act = document.getElementById("pd-child-actions");
+if(!box) return;
+var list = famChildEntries();
+if(!list.length){
+box.innerHTML = "<p class=\"note\">まだクラウドに子供の記録が届いていません。子供の端末で名前を登録して遊ぶと、ここに名前が出ます。</p>";
+if(act) act.innerHTML = "";
+return;
+}
+var sel = famSelectedEntry();
+box.innerHTML = "";
+list.forEach(function(en){
+var b = document.createElement("button");
+b.className = "btn btn-sm " + (sel && en.key === sel.key ? "btn-primary" : "btn-ghost");
+b.style.margin = "0 6px 6px 0";
+var d = en.updatedAt ? new Date(en.updatedAt) : null;
+b.textContent = "👦 " + en.name + (d ? "（最終更新 " + d.toLocaleDateString("ja-JP") + " " + d.toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit"}) + "）" : "");
+b.addEventListener("click", function(){ famSelKey = en.key; try{ sessionStorage.setItem("famSelChild", en.key); }catch(e){} famRenderParent(); });
+box.appendChild(b);
+});
+if(act){
+act.innerHTML = "";
+if(sel){
+var del = document.createElement("button");
+del.className = "btn btn-danger btn-sm";
+del.textContent = "🗑️ 「" + sel.name + "」のクラウドデータを削除";
+del.addEventListener("click", function(){
+var t = document.getElementById("pd-delete-text");
+if(t) t.textContent = "「" + sel.name + "」のクラウドデータをすべて削除します。よろしいですか？";
+var dg = document.getElementById("dlg-pd-delete");
+if(dg && dg.showModal) dg.showModal();
+});
+act.appendChild(del);
+var note = document.createElement("p");
+note.className = "note";
+note.textContent = "テスト用の名前で登録したデータの後片付けに使えます。端末内の記録は消えません。";
+act.appendChild(note);
 }
 }
+}
+/* 選択中の子供のクラウドデータを削除する（端末側ローカル記録は対象外） */
+function famDeleteSelectedCloud(){
+var en = famSelectedEntry();
+if(!en || !famInit()) return;
+if(en.legacy){
+famDb.ref("families/" + FAM_FID + "/snapshot").remove();
+famDb.ref("families/" + FAM_FID + "/paid").remove();
+famDb.ref("families/" + FAM_FID + "/couponsUsed").remove();
+famLegacySnap = null; famLegacyPaid = {}; famLegacyCoupons = {};
+} else {
+if(famChildrenData) delete famChildrenData[en.pid];
+famDb.ref(famChildBase(en.pid)).remove();
+}
+famSelKey = null;
+try{ sessionStorage.removeItem("famSelChild"); }catch(e){}
 famRenderParent();
 }
 /* 親ダッシュボードの月次表示：お得枠の残高は繰り越されるので月の前後を問わずそのまま表示する。
@@ -3155,7 +3361,10 @@ var led = document.getElementById("pd-ledger");
 var mon = document.getElementById("pd-month");
 var exUl = document.getElementById("pd-exchanges");
 var wr = document.getElementById("pd-wrong");
-var snap = famSnapCache;
+famRenderChildSelector();
+var en = famSelectedEntry();
+var snap = en ? en.snapshot : null;
+var paidMap = en ? (en.paid || {}) : {};
 if(!snap){
 upd.textContent = "";
 led.innerHTML = "<p class=\"note\">まだ記録が届いていません。子供の端末でクイズを遊ぶと、ここに自動で表示されます。</p>";
@@ -3192,7 +3401,7 @@ exs.forEach(function(ex){
 var li = document.createElement("li");
 var ed = ex.date ? new Date(ex.date) : null;
 var st = ex.status === "pending" ? "申請中" : (ex.status === "done" ? "完了" : "キャンセル");
-var paid = !!famPaidMap[ex.id];
+var paid = !!paidMap[ex.id];
 var head = document.createElement("div");
 head.textContent = (ed ? ed.toLocaleDateString("ja-JP") + " " + ed.toLocaleTimeString("ja-JP", {hour:"2-digit", minute:"2-digit"}) : "") + "｜" + ex.points + "ポイント → " + (ex.yen!=null ? ex.yen : ex.points) + "円 ― " + st + (paid ? "（支払い済み）" : "");
 li.appendChild(head);
@@ -3202,8 +3411,8 @@ b.className = "btn btn-primary btn-sm";
 b.textContent = "支払い済みにする";
 b.style.marginTop = "6px";
 b.addEventListener("click", function(){
-if(famPaidRef){ famPaidRef.child(ex.id).set(true).then(function(){}, function(){}); }
-famPaidMap[ex.id] = true; famRenderParent();
+if(en && famDb){ famFlagRef(en, "paid", ex.id).set(true).then(function(){}, function(){}); }
+paidMap[ex.id] = true; famRenderParent();
 });
 li.appendChild(b);
 }
@@ -3222,7 +3431,7 @@ return "<p style=\"font-weight:800;margin:8px 0 4px\">" + famEsc(s) + "（" + by
 }).join("");
 }
 famRenderParentCal(snap);
-famRenderParentStreak(snap);
+famRenderParentStreak(snap, en);
 }
 /* 親ダッシュボードのカレンダー（読み取り専用）：子の端末から届いた sessions / exchanges で描く */
 var pdCalView = null, pdCalSel = null;
@@ -3253,7 +3462,8 @@ var grid = box.querySelector(".cal-grid");
 if(grid) grid.addEventListener("click", function(ev){ var b = ev.target.closest ? ev.target.closest("[data-cal-day]") : null; if(!b) return; pdCalSel = b.getAttribute("data-cal-day"); famRenderParent(); });
 }
 /* 親ダッシュボード：連続プレイの進捗と500円券の一覧（使用済み確定は couponsUsed パスへ書く） */
-function famRenderParentStreak(snap){
+function famRenderParentStreak(snap, en){
+var couponMap = en ? (en.couponsUsed || {}) : {};
 var box = document.getElementById("pd-streak");
 var ul = document.getElementById("pd-coupons");
 if(!box || !ul) return;
@@ -3270,7 +3480,7 @@ ul.innerHTML = "";
 var cps = (st && st.coupons) || [];
 if(!cps.length){ ul.innerHTML = "<li>500円券はまだ発行されていません。</li>"; return; }
 cps.slice().reverse().forEach(function(c){
-var used = !!famCouponUsedMap[c.id] || c.status === "used";
+var used = !!couponMap[c.id] || c.status === "used";
 var label = used ? "使用済み" : (c.status === "applied" ? "申請中（子供が「使う」を押しました）" : "未使用");
 var li = document.createElement("li");
 var d = c.date ? new Date(c.date) : null;
@@ -3283,8 +3493,8 @@ b.className = "btn btn-primary btn-sm";
 b.textContent = "使用済みにする";
 b.style.marginTop = "6px";
 b.addEventListener("click", function(){
-if(famCouponRef){ famCouponRef.child(c.id).set(true).then(function(){}, function(){}); }
-famCouponUsedMap[c.id] = true; famRenderParent();
+if(en && famDb){ famFlagRef(en, "couponsUsed", c.id).set(true).then(function(){}, function(){}); }
+couponMap[c.id] = true; famRenderParent();
 });
 li.appendChild(b);
 }
@@ -3298,10 +3508,15 @@ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0" + 
 });
 }
 document.getElementById("btn-to-parent").addEventListener("click", famShowParent);
+document.getElementById("btn-profile-to-parent").addEventListener("click", famShowParent);
 document.getElementById("pd-back").addEventListener("click", function(){
 document.getElementById("view-parent").classList.add("hidden");
-show("home"); renderHome();
+if(window.getProfile && getProfile()){ show("home"); renderHome(); }
+else if(window.showProfileGate){ showProfileGate(); }
+else{ show("home"); renderHome(); }
 });
+document.getElementById("pd-delete-cancel").addEventListener("click", function(){ document.getElementById("dlg-pd-delete").close(); });
+document.getElementById("pd-delete-ok").addEventListener("click", function(){ document.getElementById("dlg-pd-delete").close(); famDeleteSelectedCloud(); });
 document.getElementById("pd-unlock").addEventListener("click", function(){
 var v = document.getElementById("pd-pass").value || "";
 var msg = document.getElementById("pd-gate-msg");
@@ -3317,6 +3532,7 @@ famOpenDashboard();
 document.getElementById("pd-pass").addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ document.getElementById("pd-unlock").click(); } });
 /* 読み込み時：同期を開始し、現在の記録を送信。オンライン復帰時も再送する */
 famInit();
+famSetupChild();
 famSync();
 window.addEventListener("online", famSync);
 </script>

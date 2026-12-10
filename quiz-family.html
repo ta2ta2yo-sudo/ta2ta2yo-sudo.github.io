@@ -1371,11 +1371,38 @@ Object.keys(YOMI).forEach(function(k){ if(normalize(YOMI[k])===nc && out.indexOf
 if(q.yomi && out.indexOf(q.yomi)<0) out.push(q.yomi);
 return out;
 }
+function expandContractions(s){
+/* 英語の短縮形を展開する（I'm → I am など）。記述判定で英語の問題にだけ使う。
+   アポストロフィの表記ゆれ（’ ‘ ′）は半角の ' にそろえてから展開する。 */
+if(s==null) return "";
+var v = String(s).replace(/[’‘′]/g,"'");
+var rules = [
+[/\bi'm\b/gi,"i am"],[/\byou're\b/gi,"you are"],[/\bwe're\b/gi,"we are"],[/\bthey're\b/gi,"they are"],
+[/\bhe's\b/gi,"he is"],[/\bshe's\b/gi,"she is"],[/\bit's\b/gi,"it is"],
+[/\bdon't\b/gi,"do not"],[/\bdoesn't\b/gi,"does not"],[/\bdidn't\b/gi,"did not"],
+[/\bcan't\b/gi,"cannot"],[/\bwon't\b/gi,"will not"],
+[/\bisn't\b/gi,"is not"],[/\baren't\b/gi,"are not"],[/\bwasn't\b/gi,"was not"],[/\bweren't\b/gi,"were not"],
+[/\blet's\b/gi,"let us"],
+[/\bi'll\b/gi,"i will"],[/\byou'll\b/gi,"you will"],[/\bhe'll\b/gi,"he will"],[/\bshe'll\b/gi,"she will"],
+[/\bwe'll\b/gi,"we will"],[/\bthey'll\b/gi,"they will"],[/\bit'll\b/gi,"it will"]
+];
+for(var i=0;i<rules.length;i++){ v = v.replace(rules[i][0], rules[i][1]); }
+return v;
+}
 function isCorrectInput(q, userText){
 var u = normalize(userText);
 if(!u) return false;
+var en = !!(q && q.s==="english");
+var uExp = en ? normalize(expandContractions(userText)) : null;
 var cand = acceptableForms(q);
-for(var i=0;i<cand.length;i++){ if(normalize(cand[i])===u) return true;}
+for(var i=0;i<cand.length;i++){
+if(normalize(cand[i])===u) return true;
+if(en){
+if(normalize(expandContractions(cand[i]))===u) return true;
+if(uExp && normalize(cand[i])===uExp) return true;
+if(uExp && normalize(expandContractions(cand[i]))===uExp) return true;
+}
+}
 return false;
 }
 function poolQuestions(){

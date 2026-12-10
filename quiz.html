@@ -108,6 +108,11 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 .hw-actions .btn{flex:1;min-width:96px}
 .hw-cands{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .hw-status{font-size:13px;font-weight:700;margin-top:8px;min-height:1.2em}
+#hw-fs{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:10px}
+#hw-fs.hidden{display:none}
+.hw-fs-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hw-fs-title{font-weight:900;font-size:17px}
+#hw-fs-canvas{flex:1 1 auto;width:100%;min-height:0;display:block;background:#fff;border:2px solid var(--line);border-radius:14px;touch-action:none;cursor:crosshair}
 .selfcheck{margin-top:12px;border:2px dashed var(--amber);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--amber) 10%,var(--card))}
 .selfcheck .answer{font-size:24px;font-weight:900;text-align:center;margin:6px 0;letter-spacing:.05em}
 </style>
@@ -239,6 +244,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <button class="btn btn-ghost btn-sm" id="btn-hw-clear">🗑️ 消す</button>
 <button class="btn btn-ghost btn-sm" id="btn-hw-undo">↩️ 1つ戻す</button>
 <button class="btn btn-primary btn-sm" id="btn-hw-recog">🔍 認識する</button>
+<button class="btn btn-ghost btn-sm" id="btn-hw-expand">⛶ 大きく書く</button>
 </div>
 <p class="hw-status" id="hw-status" aria-live="polite"></p>
 <div id="hw-result" class="hidden">
@@ -387,6 +393,19 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <button class="btn" id="dlg-ok" style="background:var(--red);color:#fff">消去する</button>
 </div>
 </dialog>
+
+<div id="hw-fs" class="hidden" role="dialog" aria-label="手書き全画面モード">
+<div class="hw-fs-head">
+<span class="hw-fs-title">✍️ 大きく書く（横画面でもOK）</span>
+<button class="btn btn-ghost btn-sm" id="btn-hwfs-close">↩️ 閉じる（もどる）</button>
+</div>
+<canvas id="hw-fs-canvas" aria-label="手書き入力エリア（全画面）"></canvas>
+<div class="hw-actions">
+<button class="btn btn-ghost btn-sm" id="btn-hwfs-clear">🗑️ 消す</button>
+<button class="btn btn-ghost btn-sm" id="btn-hwfs-undo">↩️ 1つ戻す</button>
+<button class="btn btn-primary btn-sm" id="btn-hwfs-recog">🔍 認識する</button>
+</div>
+</div>
 
 <script>
 "use strict";
@@ -1764,6 +1783,7 @@ markAnswered(q, ok, val);
 var inputModePref = "keyboard";
 var hwForce = false;   /* 現在の問題が「書いて覚える問題（手書き固定）」の間 true。その間はキーボードへ切り替えられない */
 var hwCtx = null, hwDrawing = false, hwHasInk = false, hwUndoStack = [], hwInitDone = false;
+var hwFsOpen = false, hwFsCtx = null, hwFsInitDone = false, hwFsLast = null;   /* 全画面（大きく書く）モード用。通常キャンバスと筆跡 hwStrokes（900x420座標）を共有する */
 var hwStrokes = [], hwCurrentStroke = null, hwStrokeStart = 0, hwUndoStrokes = [];
 function hwCopyStrokes(src){ return src.map(function(s){ return { x:s.x.slice(), y:s.y.slice(), t:s.t.slice() }; }); }
 function hwNow(){ return hwStrokeStart ? (Date.now() - hwStrokeStart) : 0; }
@@ -1817,6 +1837,7 @@ cv.addEventListener("pointercancel", endDraw);
 cv.addEventListener("touchmove", function(e){ if(hwDrawing) e.preventDefault(); }, { passive:false });
 }
 function resetHandwriting(){
+if(hwFsOpen) closeHwFullscreen();
 hwUndoStack = []; hwUndoStrokes = []; hwStrokes = []; hwCurrentStroke = null; hwStrokeStart = 0; hwHasInk = false; hwDrawing = false;
 if(hwCtx){ var cv = $("hw-canvas"); hwCtx.clearRect(0, 0, cv.width, cv.height); }
 setHwStatus("");
@@ -1824,7 +1845,7 @@ var res = $("hw-result"); if(res) res.classList.add("hidden");
 var sc = $("hw-selfcheck"); if(sc) sc.classList.add("hidden");
 var ht = $("hw-text"); if(ht){ ht.value = ""; ht.disabled = false; }
 var cc = $("hw-cands"); if(cc) cc.innerHTML = "";
-["btn-hw-clear","btn-hw-undo","btn-hw-recog","btn-hw-submit","btn-hw-self","btn-self-ok","btn-self-ng"].forEach(function(id){ var b = $(id); if(b) b.disabled = false; });
+["btn-hw-clear","btn-hw-undo","btn-hw-recog","btn-hw-expand","btn-hwfs-clear","btn-hwfs-undo","btn-hwfs-recog","btn-hw-submit","btn-hw-self","btn-self-ok","btn-self-ng"].forEach(function(id){ var b = $(id); if(b) b.disabled = false; });
 }
 function clearHandwriting(){
 if(!quiz || quiz.answered) return;
@@ -1835,18 +1856,130 @@ hwCtx.clearRect(0, 0, cv.width, cv.height);
 hwStrokes = []; hwCurrentStroke = null; hwStrokeStart = 0;
 hwHasInk = false;
 setHwStatus("消したよ。もう一度書いてね。");
+if(hwFsOpen) hwFsRedraw();
 }
 function undoHandwriting(){
 if(!quiz || quiz.answered) return;
-var cv = $("hw-canvas"); if(!hwCtx || !cv || !hwUndoStack.length) return;
-var url = hwUndoStack.pop();
-if(hwUndoStrokes.length){ hwStrokes = hwUndoStrokes.pop(); if(!hwStrokes.length) hwStrokeStart = 0; }
-var img = new Image();
-img.onload = function(){ hwCtx.clearRect(0, 0, cv.width, cv.height); hwCtx.drawImage(img, 0, 0); hwHasInk = hwStrokes.length > 0; };
-img.src = url;
+if(!hwUndoStrokes.length) return;
+/* 筆跡データ（hwStrokes）から両キャンバスを再描画する方式に統一：
+   全画面で書いた筆跡も通常キャンバスと共有しているため、画像スナップショットではなくストローク復元で戻す */
+hwStrokes = hwUndoStrokes.pop();
+if(hwUndoStack.length) hwUndoStack.pop();
+if(!hwStrokes.length) hwStrokeStart = 0;
+hwHasInk = hwStrokes.length > 0;
+hwRedrawFromStrokes();
 }
 $("btn-hw-clear").addEventListener("click", clearHandwriting);
 $("btn-hw-undo").addEventListener("click", undoHandwriting);
+/* ============ 手書き全画面（大きく書く）モード ============
+   筆跡の正本は hwStrokes（通常キャンバスの 900x420 座標列）で、全画面キャンバスも同じ座標を共有する。
+   全画面側は表示時だけ自キャンバスサイズへスケーリングして描くため、認識へ渡すデータ形式は従来と完全互換。 */
+function hwStrokeAll(ctx){
+hwStrokes.forEach(function(s){
+if(!s || !s.x.length) return;
+ctx.beginPath();
+ctx.moveTo(s.x[0], s.y[0]);
+if(s.x.length === 1) ctx.lineTo(s.x[0] + 0.1, s.y[0] + 0.1);
+for(var i = 1; i < s.x.length; i++) ctx.lineTo(s.x[i], s.y[i]);
+ctx.stroke();
+});
+}
+function hwRedrawFromStrokes(){
+var cv = $("hw-canvas");
+if(hwCtx && cv){
+hwCtx.save();
+hwCtx.lineWidth = 7; hwCtx.lineCap = "round"; hwCtx.lineJoin = "round"; hwCtx.strokeStyle = "#16213f";
+hwCtx.clearRect(0, 0, cv.width, cv.height);
+hwStrokeAll(hwCtx);
+hwCtx.restore();
+}
+if(hwFsOpen) hwFsRedraw();
+}
+function hwFsApplyStyle(){
+var cv = $("hw-fs-canvas"); if(!cv || !hwFsCtx) return;
+hwFsCtx.setTransform(cv.width / 900, 0, 0, cv.height / 420, 0, 0);
+hwFsCtx.lineWidth = 7; hwFsCtx.lineCap = "round"; hwFsCtx.lineJoin = "round"; hwFsCtx.strokeStyle = "#16213f";
+}
+function hwFsRedraw(){
+var cv = $("hw-fs-canvas"); if(!cv || !hwFsCtx) return;
+hwFsCtx.save();
+hwFsCtx.setTransform(1, 0, 0, 1, 0, 0);
+hwFsCtx.clearRect(0, 0, cv.width, cv.height);
+hwFsApplyStyle();
+hwStrokeAll(hwFsCtx);
+hwFsCtx.restore();
+}
+function hwFsDrawSegment(x0, y0, x1, y1){
+if(!hwFsCtx) return;
+hwFsCtx.save();
+hwFsApplyStyle();
+hwFsCtx.beginPath(); hwFsCtx.moveTo(x0, y0); hwFsCtx.lineTo(x1, y1); hwFsCtx.stroke();
+hwFsCtx.restore();
+}
+function initHwFullscreen(){
+if(hwFsInitDone) return; hwFsInitDone = true;
+var cv = $("hw-fs-canvas"); if(!cv) return;
+hwFsCtx = cv.getContext("2d");
+function pos(e){ var r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * (900 / r.width), y:(e.clientY - r.top) * (420 / r.height) }; }
+cv.addEventListener("pointerdown", function(e){
+if(!quiz || quiz.answered) return;
+hwUndoStrokes.push(hwCopyStrokes(hwStrokes)); if(hwUndoStrokes.length > 20) hwUndoStrokes.shift();
+try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+var p = pos(e);
+if(!hwStrokeStart) hwStrokeStart = Date.now();
+hwCurrentStroke = { x:[Math.round(p.x)], y:[Math.round(p.y)], t:[hwNow()] };
+hwStrokes.push(hwCurrentStroke);
+hwFsLast = { x:p.x, y:p.y };
+hwFsDrawSegment(p.x, p.y, p.x + 0.1, p.y + 0.1);
+hwHasInk = true;
+e.preventDefault();
+});
+cv.addEventListener("pointermove", function(e){
+if(!hwCurrentStroke || !hwFsLast) return;
+var p = pos(e);
+hwCurrentStroke.x.push(Math.round(p.x)); hwCurrentStroke.y.push(Math.round(p.y)); hwCurrentStroke.t.push(hwNow());
+hwFsDrawSegment(hwFsLast.x, hwFsLast.y, p.x, p.y);
+hwFsLast = { x:p.x, y:p.y };
+e.preventDefault();
+});
+function endFs(){ hwCurrentStroke = null; hwFsLast = null; }
+cv.addEventListener("pointerup", endFs);
+cv.addEventListener("pointercancel", endFs);
+cv.addEventListener("touchmove", function(e){ if(hwCurrentStroke) e.preventDefault(); }, { passive:false });
+}
+function hwFsResize(){
+var cv = $("hw-fs-canvas"); if(!cv || !hwFsOpen) return;
+var r = cv.getBoundingClientRect();
+if(r.width < 10 || r.height < 10) return;
+var dpr = Math.min(window.devicePixelRatio || 1, 2);
+var w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+hwFsRedraw();
+}
+function openHwFullscreen(){
+if(!quiz || quiz.answered) return;
+initHwFullscreen();
+var ov = $("hw-fs"); if(!ov) return;
+ov.classList.remove("hidden");
+document.body.style.overflow = "hidden";
+hwFsOpen = true;
+if(typeof requestAnimationFrame !== "undefined") requestAnimationFrame(function(){ hwFsResize(); });
+else hwFsResize();
+}
+function closeHwFullscreen(){
+var ov = $("hw-fs"); if(ov) ov.classList.add("hidden");
+document.body.style.overflow = "";
+hwFsOpen = false;
+hwCurrentStroke = null; hwFsLast = null;
+/* 全画面で書いた筆跡を通常キャンバスへ反映する（hwStrokes 共有＋再描画） */
+hwRedrawFromStrokes();
+}
+$("btn-hw-expand").addEventListener("click", openHwFullscreen);
+$("btn-hwfs-close").addEventListener("click", closeHwFullscreen);
+$("btn-hwfs-clear").addEventListener("click", function(){ clearHandwriting(); });
+$("btn-hwfs-undo").addEventListener("click", undoHandwriting);
+$("btn-hwfs-recog").addEventListener("click", function(){ closeHwFullscreen(); recognizeHandwriting(); });
+window.addEventListener("resize", function(){ if(hwFsOpen) hwFsResize(); });
 /* ストローク（筆跡）ベース手書き認識：画像OCRではなく、描いた線の座標列そのものを認識側へ渡す。
    文字の切り分けも認識側が筆跡単位で行うため、複数文字の単語でも画像のセグメンテーションに依存しない。 */
 /* 認識言語は教科では決めない。教科と答えの言語は一致しないため
@@ -2046,7 +2179,7 @@ if(isTooFast()){ showTooFast(); return; }
 quiz.locked = true;
 var ok = isCorrectInput(q, val);
 $("hw-text").disabled = true;
-["btn-hw-clear","btn-hw-undo","btn-hw-recog","btn-hw-submit","btn-hw-self"].forEach(function(id){ var b = $(id); if(b) b.disabled = true; });
+["btn-hw-clear","btn-hw-undo","btn-hw-recog","btn-hw-expand","btn-hwfs-clear","btn-hwfs-undo","btn-hwfs-recog","btn-hw-submit","btn-hw-self"].forEach(function(id){ var b = $(id); if(b) b.disabled = true; });
 markAnswered(q, ok, val);
 }
 $("btn-hw-submit").addEventListener("click", submitHandwritingText);
@@ -2065,7 +2198,7 @@ function submitPractice(selfOk){
 if(!quiz || quiz.answered || quiz.locked) return;
 if(!hwHasInk){ setHwStatus("まず答えを書いてから、見比べて確認してね。"); return; }
 quiz.locked = true;
-["btn-hw-clear","btn-hw-undo","btn-hw-recog","btn-hw-submit","btn-hw-self","btn-self-ok","btn-self-ng"].forEach(function(id){ var b = $(id); if(b) b.disabled = true; });
+["btn-hw-clear","btn-hw-undo","btn-hw-recog","btn-hw-expand","btn-hwfs-clear","btn-hwfs-undo","btn-hwfs-recog","btn-hw-submit","btn-hw-self","btn-self-ok","btn-self-ng"].forEach(function(id){ var b = $(id); if(b) b.disabled = true; });
 markPractice(quiz.list[quiz.idx], selfOk);
 }
 $("btn-self-ok").addEventListener("click", function(){ submitPractice(true); });

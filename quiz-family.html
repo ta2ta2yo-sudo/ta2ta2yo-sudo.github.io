@@ -2693,6 +2693,33 @@ famSnapRef.on("value", function(snap){ famSnapCache = snap.val(); famRenderParen
 }
 famRenderParent();
 }
+/* 親ダッシュボードの月次表示：スナップショットの月（favMonth）が現在の月と違う場合、
+   子供側のお得枠は新しい月でリセット済みとして扱う（枠は全教科600円分に戻し、
+   今月の交換済みは交換履歴の日付から現在の月分だけを数え直す） */
+function famMonthView(snap){
+var nowD = new Date();
+var curKey = nowD.getFullYear() + "-" + ("0" + (nowD.getMonth() + 1)).slice(-2);
+var stale = !!(snap.favMonth && snap.favMonth !== curKey);
+var yen;
+if(stale){
+yen = 0;
+(snap.exchanges || []).forEach(function(ex){
+if(!ex || ex.status === "cancelled" || !ex.date) return;
+var ed = new Date(ex.date);
+if(ed.getFullYear() === nowD.getFullYear() && ed.getMonth() === nowD.getMonth()) yen += (ex.yen != null ? ex.yen : (ex.points || 0));
+});
+} else {
+yen = snap.monthExchangedYen || 0;
+}
+var quota = null;
+if(snap.favQuota){
+quota = {};
+Object.keys(snap.favQuota).forEach(function(name){
+quota[name] = stale ? 600 : Number(snap.favQuota[name] || 0);
+});
+}
+return { stale:stale, exchangedYen:yen, quota:quota };
+}
 function famRenderParent(){
 var main = document.getElementById("pd-main");
 if(!main || main.classList.contains("hidden")) return;
@@ -2715,10 +2742,14 @@ led.innerHTML =
 "<p class=\"note\" style=\"font-size:14px;color:var(--ink)\">総獲得 " + famEsc(snap.totalEarned) + "ポイント ／ 使用済み " + famEsc(snap.totalSpent) + "ポイント<br>" +
 "通算：" + famEsc(snap.totalAnswered) + "問に挑戦・" + famEsc(snap.totalCorrect) + "問正解" + (snap.totalAnswered ? "（正解率 " + Math.round(snap.totalCorrect / snap.totalAnswered * 100) + "%）" : "") + "<br>" +
 "5分エンドレス ベスト：" + (snap.bestEndless!=null ? famEsc(snap.bestEndless) + "ポイント" : "まだ記録なし") + "</p>";
-var mh = "<p class=\"note\" style=\"font-size:14px;color:var(--ink)\">今月の交換済み：" + famEsc(snap.monthExchangedYen || 0) + "円</p>";
-if(snap.favQuota){
-mh += Object.keys(snap.favQuota).map(function(name){
-var r = Number(snap.favQuota[name] || 0);
+var mv = famMonthView(snap);
+var mh = "<p class=\"note\" style=\"font-size:14px;color:var(--ink)\">今月の交換済み：" + famEsc(mv.exchangedYen) + "円</p>";
+if(mv.stale){
+mh += "<p class=\"note\">※ 月が変わったため、お得枠はリセットされた状態で表示しています。子供の端末の記録は、次に子供がアプリを開いたときに新しい月で更新されます。</p>";
+}
+if(mv.quota){
+mh += Object.keys(mv.quota).map(function(name){
+var r = mv.quota[name];
 return "<div style=\"display:flex;align-items:center;gap:8px;margin:3px 0\"><span style=\"width:3em;font-weight:700\">" + famEsc(name) + "</span><div style=\"flex:1;background:#eee;border-radius:6px;height:12px;overflow:hidden\"><div style=\"width:" + Math.round(r / 600 * 100) + "%;background:#f5c542;height:12px\"></div></div><span style=\"font-weight:700;white-space:nowrap\">あと" + r + "円分</span></div>";
 }).join("");
 }

@@ -2088,6 +2088,15 @@ var hwStrokes = [], hwCurrentStroke = null, hwStrokeStart = 0, hwUndoStrokes = [
 function hwCopyStrokes(src){ return src.map(function(s){ return { x:s.x.slice(), y:s.y.slice(), t:s.t.slice() }; }); }
 function hwNow(){ return hwStrokeStart ? (Date.now() - hwStrokeStart) : 0; }
 function setHwStatus(msg){ var el = $("hw-status"); if(el) el.textContent = msg || ""; }
+function syncHwSelfBtn(){
+/* 「見比べて確認する」ボタンは、キャンバスに1画でも描かれている間だけ押せるようにする。
+   何も書いていないのに押せてしまうと、押したあとに「まず答えを書いてから」と言われて分かりにくいため。
+   無効時は .btn:disabled の見た目（薄く表示）になり、文言でも理由が伝わるようにする。
+   全画面モードでも筆跡 hwStrokes／hwHasInk を共有しているので、この同期で同じ挙動になる。 */
+var b = $("btn-hw-self"); if(!b) return;
+b.disabled = !hwHasInk;
+b.textContent = hwHasInk ? "認識がうまくいかないとき：見比べて確認する（練習・ポイント対象外）" : "✍️ まず答えを書いてね：見比べて確認する（練習・ポイント対象外）";
+}
 function setInputMode(m){
 /* ✍️ 書いて覚える問題では手書きに固定：キーボードへの切替を無効化し、ユーザーの好み（inputModePref）も上書きしない */
 if(hwForce){ m = "handwriting"; }
@@ -2121,6 +2130,7 @@ hwCurrentStroke = { x:[Math.round(p.x)], y:[Math.round(p.y)], t:[hwNow()] };
 hwStrokes.push(hwCurrentStroke);
 hwCtx.beginPath(); hwCtx.moveTo(p.x, p.y); hwCtx.lineTo(p.x + 0.1, p.y + 0.1); hwCtx.stroke();
 hwHasInk = true;
+syncHwSelfBtn();
 e.preventDefault();
 });
 cv.addEventListener("pointermove", function(e){
@@ -2146,6 +2156,7 @@ var sc = $("hw-selfcheck"); if(sc) sc.classList.add("hidden");
 var ht = $("hw-text"); if(ht){ ht.value = ""; ht.disabled = false; }
 var cc = $("hw-cands"); if(cc) cc.innerHTML = "";
 ["btn-hw-clear","btn-hw-undo","btn-hw-recog","btn-hw-expand","btn-hwfs-clear","btn-hwfs-undo","btn-hwfs-recog","btn-hw-submit","btn-hw-self","btn-self-ok","btn-self-ng"].forEach(function(id){ var b = $(id); if(b) b.disabled = false; });
+syncHwSelfBtn();
 }
 function clearHandwriting(){
 if(!quiz || quiz.answered) return;
@@ -2156,6 +2167,7 @@ hwCtx.clearRect(0, 0, cv.width, cv.height);
 hwStrokes = []; hwCurrentStroke = null; hwStrokeStart = 0;
 hwHasInk = false;
 setHwStatus("消したよ。もう一度書いてね。");
+syncHwSelfBtn();
 if(hwFsOpen) hwFsRedraw();
 }
 function undoHandwriting(){
@@ -2167,6 +2179,7 @@ hwStrokes = hwUndoStrokes.pop();
 if(hwUndoStack.length) hwUndoStack.pop();
 if(!hwStrokes.length) hwStrokeStart = 0;
 hwHasInk = hwStrokes.length > 0;
+syncHwSelfBtn();
 hwRedrawFromStrokes();
 }
 $("btn-hw-clear").addEventListener("click", clearHandwriting);
@@ -2232,6 +2245,7 @@ hwStrokes.push(hwCurrentStroke);
 hwFsLast = { x:p.x, y:p.y };
 hwFsDrawSegment(p.x, p.y, p.x + 0.1, p.y + 0.1);
 hwHasInk = true;
+syncHwSelfBtn();
 e.preventDefault();
 });
 cv.addEventListener("pointermove", function(e){

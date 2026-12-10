@@ -169,7 +169,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <button class="chip" data-atype="mix" aria-pressed="false">ミックス <small>（ランダム）</small></button>
 </div>
 <p class="note">記述式は、ひらがな／カタカナ・半角／全角・読点のちがいは自動で合わせて判定するよ。国語・理科・社会などの用語は<b>漢字でもひらがなでもOK</b>（例：「形容詞」＝「けいようし」）。ただし問題文に「漢字で書いてね」とある問題だけは漢字必須だよ。英語は大文字・小文字どちらでもOK。記述式では<b>✍️ 手書き入力</b>も選べるよ（漢字を書く練習用。認識できないときの見比べ確認はポイント対象外）。</p>
-<p class="note">✍️ <b>書いて覚える問題</b>：用語や単語スペルなどの一部の問題は「✍️ 書いて覚える問題（記述固定）」として、選んだ回答タイプにかかわらず<b>必ず記述式</b>で出題されます。選択肢で当てにいかず、書いて覚えよう！</p>
+<p class="note">✍️ <b>書いて覚える問題</b>：用語や単語スペルなどの一部の問題は「✍️ 書いて覚える問題（記述固定）」として、選んだ回答タイプにかかわらず<b>必ず記述式・手書き入力だけ</b>で出題されます（キーボード入力には切り替えられません）。選択肢で当てにいかず、書いて覚えよう！</p>
 
 <div id="count-block">
 <h2>5. 問題数（通常モード）</h2>
@@ -220,10 +220,11 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <p class="qtext" id="q-text"></p>
 <div class="choices" id="q-choices"></div>
 <div id="q-input-wrap" class="hidden">
-<div class="hw-toggle" role="group" aria-label="入力方法の切り替え">
+<div class="hw-toggle" id="hw-toggle" role="group" aria-label="入力方法の切り替え">
 <button class="chip" id="mode-kb" aria-pressed="true">⌨️ キーボード</button>
 <button class="chip" id="mode-hw" aria-pressed="false">✍️ 手書き</button>
 </div>
+<p class="note hidden" id="hw-lock-note" style="font-weight:700">✍️ この問題は「書いて覚える問題」だから、<b>手書きで答えてね</b>（キーボード入力には切り替えられません）。手書き認識が使えないときは、下の「見比べて確認する（練習）」から練習モードで進めるよ。</p>
 <div id="kb-pane">
 <div class="inputrow">
 <input id="q-input" type="text" placeholder="答えを入力してね" autocomplete="off" autocapitalize="off" />
@@ -1654,6 +1655,7 @@ $("q-feedback").classList.add("hidden"); $("q-feedback").innerHTML="";
 $("btn-next").classList.add("hidden");
 var box = $("q-choices"); box.innerHTML="";
 if(quiz.curType==="choice"){
+hwForce = false;
 box.classList.remove("hidden"); $("q-input-wrap").classList.add("hidden");
 /* 選択肢をシャッフルしつつ正解位置を追跡 */
 var order = shuffle(q.c.map(function(_,i){ return i;}));
@@ -1671,8 +1673,15 @@ else if(/[一-龯]/.test(String(q.t))) hintText += (hintText? " ／ ": "") + "�
 $("q-hint").textContent = hintText;
 var inp = $("q-input"); inp.value=""; inp.disabled=false; $("btn-answer").disabled=false;
 resetHandwriting();
+/* ✍️ 書いて覚える問題は手書き入力に固定：切替トグルを隠して案内を出し、ボタンも無効化する */
+hwForce = !!q.w;
+var tg = $("hw-toggle"); if(tg) tg.classList.toggle("hidden", hwForce);
+var ln = $("hw-lock-note"); if(ln) ln.classList.toggle("hidden", !hwForce);
+var mkb = $("mode-kb"), mhw = $("mode-hw");
+if(mkb) mkb.disabled = hwForce;
+if(mhw) mhw.disabled = hwForce;
 setInputMode(inputModePref);
-if(inputModePref==="keyboard") setTimeout(function(){ inp.focus();}, 50);
+if(!hwForce && inputModePref==="keyboard") setTimeout(function(){ inp.focus();}, 50);
 }
 /* 新しい問題を表示したら先頭へ戻る（「次の問題へ」経由でも開始時でも同じ） */
 scrollQuizToTop();
@@ -1753,13 +1762,16 @@ markAnswered(q, ok, val);
 
 /* ============ 手書き入力（キャンバス＋文字認識／見比べ練習） ============ */
 var inputModePref = "keyboard";
+var hwForce = false;   /* 現在の問題が「書いて覚える問題（手書き固定）」の間 true。その間はキーボードへ切り替えられない */
 var hwCtx = null, hwDrawing = false, hwHasInk = false, hwUndoStack = [], hwInitDone = false;
 var hwStrokes = [], hwCurrentStroke = null, hwStrokeStart = 0, hwUndoStrokes = [];
 function hwCopyStrokes(src){ return src.map(function(s){ return { x:s.x.slice(), y:s.y.slice(), t:s.t.slice() }; }); }
 function hwNow(){ return hwStrokeStart ? (Date.now() - hwStrokeStart) : 0; }
 function setHwStatus(msg){ var el = $("hw-status"); if(el) el.textContent = msg || ""; }
 function setInputMode(m){
-inputModePref = m;
+/* ✍️ 書いて覚える問題では手書きに固定：キーボードへの切替を無効化し、ユーザーの好み（inputModePref）も上書きしない */
+if(hwForce){ m = "handwriting"; }
+else { inputModePref = m; }
 var kb = (m === "keyboard");
 var b1 = $("mode-kb"), b2 = $("mode-hw");
 if(b1) b1.setAttribute("aria-pressed", kb ? "true" : "false");

@@ -1986,6 +1986,23 @@ if(!hwForce && inputModePref==="keyboard") setTimeout(function(){ inp.focus();},
 /* 新しい問題を表示したら先頭へ戻る（「次の問題へ」経由でも開始時でも同じ） */
 scrollQuizToTop();
 }
+function scrollNextIntoView(){
+/* 回答後に「次の問題へ」ボタンが画面内に入るまで自動でスクロールする（正解・不正解共通）。
+   モバイルSafariの下部ツールバーに隠れないよう、ボタンの下端が「ビューポート下端－120px」に
+   来る位置を目標に、はみ出した分だけスクロールする。すでに見えているときは動かさない。
+   不正解のときは詳しい解説がボタンのすぐ上に並ぶので、解説を読みながらボタンにも手が届く。 */
+var doScroll = function(){
+var btn = $("btn-next");
+if(!btn) return;
+var rect = btn.getBoundingClientRect();
+var vh = window.innerHeight || 0;
+var margin = 120;
+var delta = rect.bottom - (vh - margin);
+if(delta > 0){ try{ window.scrollBy({ top: delta, behavior:"smooth" }); }catch(e){ window.scrollBy(0, delta); } }
+else if(rect.top < 0){ try{ btn.scrollIntoView({ behavior:"smooth", block:"start" }); }catch(e){ btn.scrollIntoView(); } }
+};
+if(typeof requestAnimationFrame !== "undefined") requestAnimationFrame(doScroll); else doScroll();
+}
 function markAnswered(q, ok, userLabel){
 quiz.answered = true;
 quiz.answers.push({ q:q, ok:ok, user:userLabel});
@@ -2031,6 +2048,7 @@ next.textContent = "結果を見る →";
 /* ペナルティで0になった場合は少しフィードバックを見せてから終了する */
 setTimeout(function(){ if(quiz && quiz.endless && quiz.remain<=0) finishQuiz(true); }, 1400);
 }
+scrollNextIntoView();
 }
 function answerChoice(ci, btn){
 /* 一発確定＋連打ガード：最初の1タップだけ有効。同フレームの多重タップ／ダブルタップも locked で遮断し、タップした瞬間に全選択肢をロックする */

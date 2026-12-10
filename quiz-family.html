@@ -2003,9 +2003,19 @@ else if(rect.top < 0){ try{ btn.scrollIntoView({ behavior:"smooth", block:"start
 };
 if(typeof requestAnimationFrame !== "undefined") requestAnimationFrame(doScroll); else doScroll();
 }
+function exp2ForDisplay(q, type){
+/* 記述式（手書き含む）で回答した問題では、選択肢を見ていないので
+   詳しい解説の「他の選択肢は？」段落を出さない。選択式で出た場合は従来通り。
+   type が分からない表示経路（記録画面など）では、常に記述式になる w 問題だけ段落を外す。 */
+var txt = (q && q.exp2) || "";
+if(!txt) return txt;
+if(type !== "input" && !(q && q.w)) return txt;
+var marker = "\u3010他の選択肢は？\u3011";
+return txt.split("\n").filter(function(p){ return p.indexOf(marker) !== 0; }).join("\n");
+}
 function markAnswered(q, ok, userLabel){
 quiz.answered = true;
-quiz.answers.push({ q:q, ok:ok, user:userLabel});
+quiz.answers.push({ q:q, ok:ok, user:userLabel, type:quiz.curType});
 store.totalAttempts++;
 var penaltyNote = "";
 if(ok){
@@ -2039,7 +2049,7 @@ var wrap = document.createElement("div"); wrap.className = "steps";
 fb.querySelector(".fb-steps").appendChild(wrap);
 renderSteps(wrap, buildMathSteps(q, userLabel));
 }
-if(!ok && q.exp2){ var e2d = document.createElement("div"); e2d.className = "fb-exp2"; e2d.textContent = "📖 詳しい解説\n" + q.exp2; fb.appendChild(e2d); }
+if(!ok && q.exp2){ var e2d = document.createElement("div"); e2d.className = "fb-exp2"; e2d.textContent = "📖 詳しい解説\n" + exp2ForDisplay(q, quiz.curType); fb.appendChild(e2d); }
 var next = $("btn-next");
 next.classList.remove("hidden");
 next.textContent = (!quiz.endless && quiz.idx>=quiz.list.length-1)? "結果を見る →": "次の問題へ →";
@@ -2551,7 +2561,7 @@ var wrap = document.createElement("div"); wrap.className = "steps";
 fb.querySelector(".fb-steps").appendChild(wrap);
 renderSteps(wrap, buildMathSteps(q, label));
 }
-if(!selfOk && q.exp2){ var e2d2 = document.createElement("div"); e2d2.className = "fb-exp2"; e2d2.textContent = "📖 詳しい解説\n" + q.exp2; fb.appendChild(e2d2); }
+if(!selfOk && q.exp2){ var e2d2 = document.createElement("div"); e2d2.className = "fb-exp2"; e2d2.textContent = "📖 詳しい解説\n" + exp2ForDisplay(q, "input"); fb.appendChild(e2d2); }
 var next = $("btn-next");
 next.classList.remove("hidden");
 next.disabled = false;
@@ -2635,7 +2645,7 @@ li.textContent = a.excluded ? ("✍️ [練習・対象外] ["+SUBJECTS[a.q.s]+"
 if(!a.excluded && !a.ok && a.q && a.q.exp2){
 var rdet = document.createElement("details"); rdet.className = "exp-box";
 var rsum = document.createElement("summary"); rsum.textContent = "📖 詳しい解説を見る"; rdet.appendChild(rsum);
-var rtx = document.createElement("div"); rtx.className = "exp2-text"; rtx.textContent = a.q.exp2; rdet.appendChild(rtx);
+var rtx = document.createElement("div"); rtx.className = "exp2-text"; rtx.textContent = exp2ForDisplay(a.q, a.type); rdet.appendChild(rtx);
 li.appendChild(rdet);
 }
 ul.appendChild(li);
@@ -2780,7 +2790,7 @@ var srcQ2 = w.gen? {id:w.id, s:w.subject, term:wt, q:w.q, c:w.gen.c, a:w.gen.a, 
 if(srcQ2 && srcQ2.exp2){
 var det2 = document.createElement("details"); det2.className = "exp-box";
 var sum2 = document.createElement("summary"); sum2.textContent = "📖 詳しい解説を見る"; det2.appendChild(sum2);
-var tx2 = document.createElement("div"); tx2.className = "exp2-text"; tx2.textContent = srcQ2.exp2; det2.appendChild(tx2);
+var tx2 = document.createElement("div"); tx2.className = "exp2-text"; tx2.textContent = exp2ForDisplay(srcQ2, null); det2.appendChild(tx2);
 li.appendChild(det2);
 }
 wl.appendChild(li);

@@ -130,7 +130,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div class="topbar"><span style="font-weight:900">👛 ポイント残高（お小遣い）</span><span class="note" style="color:#6b5a1e">1ポイント ＝ 1円</span></div>
 <div style="font-size:36px;font-weight:900;line-height:1.2"><span id="st-balance">0</span><span style="font-size:18px"> ポイント ＝ </span><span id="st-balance-yen">0</span><span style="font-size:18px">円分</span></div>
 <p class="note" style="color:#6b5a1e;margin:2px 0" id="st-wallet-detail">総獲得 0 ／ 使用済み 0</p>
-<p class="note" style="color:#6b5a1e;margin:2px 0">💴 お小遣いへの交換は、月の交換額3,000円分までは1ポイント＝1円、それを超えた分は5ポイント＝1円だよ（ポイント自体は上限なく貯まるよ）。</p>
+<p class="note" style="color:#6b5a1e;margin:2px 0">💴 お得レート（1ポイント＝1円）は各教科 月600円分まで。それ以外は1円＝5ポイントだよ（ポイント自体は上限なく貯まるよ）。</p>
 <button class="btn" id="btn-to-wallet" style="background:#1a2340;color:#fff;margin-top:8px">💴 ポイントをお小遣いに交換する</button>
 </div>
 
@@ -352,12 +352,12 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div style="font-weight:900">👛 いまの残高</div>
 <div style="font-size:34px;font-weight:900;line-height:1.25"><span id="w-balance">0</span><span style="font-size:17px"> ポイント ＝ </span><span id="w-balance-yen">0</span><span style="font-size:17px">円分</span></div>
 <p class="note" style="color:#6b5a1e" id="w-detail">総獲得 0 ／ 使用済み 0（申請中＋完了分）</p>
-<p class="note" style="color:#6b5a1e">交換を申請すると、その場で残高からポイントが差し引かれます。キャンセルすると全額戻ります。レートは月の交換額3,000円分まで1ポイント＝1円、超えた分は5ポイント＝1円です。</p>
+<p class="note" style="color:#6b5a1e">交換を申請すると、その場で残高からポイントが差し引かれます。キャンセルすると全額戻ります。お得レート（1ポイント＝1円）で交換できるのは、教科ごとに月600円分まで、その教科の勉強で貯めた分だけ。それ以外は5ポイント＝1円です。</p>
 </div>
 
 <div class="card">
 <h3 style="margin-top:0">いくら交換する？</h3>
-<p class="note" id="w-monthly" style="font-weight:700;color:#6b5a1e;margin:2px 0 8px">今月の交換：0円 ／ 通常レート（1ポイント＝1円）はあと3,000円分。それを超えると1円＝5ポイントの割増レートだよ</p>
+<div id="w-fav" style="margin:2px 0 10px"></div>
 <div class="chips" id="ex-chips" role="group" aria-label="交換ポイント選択">
 <button class="chip" data-amount="50" aria-pressed="false">50 pt（50円）</button>
 <button class="chip" data-amount="100" aria-pressed="true">100 pt（100円）</button>
@@ -1072,16 +1072,41 @@ q.yomi = YOMI[q.t] || (conv !== q.t ? conv : null);
 
 /* ============ 保存（localStorage：この端末のみ） ============ */
 var KEY = "chu1quiz_kaizo_v1";
-function defaultStore(){ return { totalPoints:0, totalCorrect:0, totalAttempts:0, bestEndless:null, history:[], wrong:{}, exchanges:[] };}
+function defaultStore(){ return { totalPoints:0, totalCorrect:0, totalAttempts:0, bestEndless:null, history:[], wrong:{}, exchanges:[], fav:null };}
 function usedPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="cancelled" ? 0 : ex.points); }, 0); }
 function balancePoints(){ return Math.max(0, store.totalPoints - usedPoints()); }
 function pendingPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="pending" ? ex.points : 0); }, 0); }
 function statusLabel(st){ return st==="pending" ? "申請中" : (st==="done" ? "完了" : "キャンセル"); }
-var EXCHANGE_TIER_LIMIT = 3000; /* 円：ここまで通常レート（1P＝1円）、超過分は割増レート（5P＝1円） */
 function exYenOf(ex){ return (ex.yen===undefined || ex.yen===null) ? ex.points : ex.yen; }
 function monthlyExchangedYen(ref){ var base = ref ? new Date(ref) : new Date(); var y = base.getFullYear(), m = base.getMonth(); return (store.exchanges||[]).reduce(function(sum,ex){ if(ex.status==="cancelled") return sum; var d = new Date(ex.date); return (d.getFullYear()===y && d.getMonth()===m) ? sum + exYenOf(ex) : sum; }, 0); }
-function tierQuotaLeft(ref){ return Math.max(0, EXCHANGE_TIER_LIMIT - monthlyExchangedYen(ref)); }
-function calcExchange(p, ref){ var q = tierQuotaLeft(ref); var normal = Math.min(p, q); var over = p - normal; var overYen = Math.floor(over / 5); return { normalYen:normal, overPoints:over, overYen:overYen, yen:normal + overYen }; }
+/* お得枠：教科ごとに月600円分まで、お得レート（1P＝1円）で交換できる。枠は教科別の精算creditで貯まる */
+var FAV_PER_SUBJECT = 600;
+var FAV_SUBJECTS = ["kokugo","math","english","science","social"];
+function favMonthKey(ref){ var d = ref ? new Date(ref) : new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2); }
+function favState(){ var mk = favMonthKey(); if(!store.fav || store.fav.month !== mk || !store.fav.bal){ store.fav = { month:mk, bal:{} }; FAV_SUBJECTS.forEach(function(s){ store.fav.bal[s] = 0; }); } FAV_SUBJECTS.forEach(function(s){ if(typeof store.fav.bal[s] !== "number") store.fav.bal[s] = 0; }); return store.fav; }
+function favRemaining(s){ return favState().bal[s]; }
+function favTotalRemaining(){ var b = favState().bal; return FAV_SUBJECTS.reduce(function(sum,s){ return sum + b[s]; }, 0); }
+function computeCredits(answers){
+var diff = {}; FAV_SUBJECTS.forEach(function(s){ diff[s] = 0; });
+(answers||[]).forEach(function(a){ if(a.excluded || !a.q || diff[a.q.s]===undefined) return; diff[a.q.s] += a.ok ? 1 : -1; });
+var totalDiff = FAV_SUBJECTS.reduce(function(sum,s){ return sum + diff[s]; }, 0);
+var S = Math.max(0, totalDiff);
+var credit = {}; var sum = 0;
+FAV_SUBJECTS.forEach(function(s){ credit[s] = Math.max(0, diff[s]); sum += credit[s]; });
+if(sum > S && sum > 0){
+var scaled = {}; var ssum = 0; var fracs = [];
+FAV_SUBJECTS.forEach(function(s){ var exact = credit[s] * S / sum; var fl = Math.floor(exact); scaled[s] = fl; ssum += fl; fracs.push({ s:s, frac:exact - fl, credit:credit[s] }); });
+fracs.sort(function(x,y){ return (y.frac - x.frac) || (y.credit - x.credit); });
+var rest = S - ssum; var i = 0; var guard = 0;
+while(rest > 0 && fracs.length && guard < 10000){ var t = fracs[i % fracs.length]; if(scaled[t.s] < credit[t.s]){ scaled[t.s]++; rest--; } i++; guard++; }
+credit = scaled;
+}
+return credit;
+}
+function addFavCredits(answers){ var credit = computeCredits(answers); var st = favState(); FAV_SUBJECTS.forEach(function(s){ st.bal[s] = Math.min(FAV_PER_SUBJECT, st.bal[s] + (credit[s]||0)); }); return credit; }
+function calcExchange(p){ var q = favTotalRemaining(); var normal = Math.min(p, q); var over = p - normal; var overYen = Math.floor(over / 5); return { normalYen:normal, overPoints:over, overYen:overYen, yen:normal + overYen }; }
+function consumeFav(amount){ var st = favState(); var used = {}; var rest = amount; FAV_SUBJECTS.forEach(function(s){ if(rest <= 0) return; var take = Math.min(st.bal[s], rest); if(take > 0){ st.bal[s] -= take; used[s] = take; rest -= take; } }); return used; }
+function restoreFav(ex){ if(!ex || !ex.quotaUsed) return; if(ex.tierMonth && ex.tierMonth !== favMonthKey()) return; var st = favState(); Object.keys(ex.quotaUsed).forEach(function(s){ if(st.bal[s] !== undefined) st.bal[s] = Math.min(FAV_PER_SUBJECT, st.bal[s] + ex.quotaUsed[s]); }); }
 function loadStore(){ try{ var raw = localStorage.getItem(KEY); if(!raw) return defaultStore(); var d = JSON.parse(raw); var base = defaultStore(); for(var k in base){ if(d[k]===undefined) d[k]=base[k];} return d;}catch(e){ return defaultStore();}}
 function saveStore(){ try{ localStorage.setItem(KEY, JSON.stringify(store));}catch(e){}}
 var store = loadStore();
@@ -2275,6 +2300,8 @@ var isNewBest = false;
 if(total>0){
 /* 精算：仮ポイントではなく、正解数−不正解数（0未満は0）だけを残高へ加算する */
 store.totalPoints += settledPoints;
+/* 教科別の精算creditをお得枠へ加算する（教科ごとに月600円分が上限） */
+addFavCredits(quiz.answers);
 }
 if(quiz.endless && total>0){
 if(!store.bestEndless || settledPoints > store.bestEndless.points){
@@ -2322,7 +2349,10 @@ totalCorrect:store.totalCorrect,
 totalAnswered:store.totalAttempts,
 bestEndless:store.bestEndless? store.bestEndless.points: null,
 wrong:wrongList().map(function(w){ var wt = termOfWrong(w); return { q:w.q, subject:(SUBJECTS[w.subject]||w.subject), term:(wt? TERMS[wt] : null), termNum:(wt||null), correct:w.correct, chosen:w.user }; }),
-exchanges:(store.exchanges||[]).map(function(ex){ return { id:ex.id, date:ex.date, points:ex.points, yen:exYenOf(ex), status:ex.status }; })
+exchanges:(store.exchanges||[]).map(function(ex){ return { id:ex.id, date:ex.date, points:ex.points, yen:exYenOf(ex), status:ex.status }; }),
+favQuota:(function(){ var b = favState().bal; var o = {}; FAV_SUBJECTS.forEach(function(s){ o[SUBJECTS[s]] = b[s]; }); return o; })(),
+favMonth:favMonthKey(),
+monthExchangedYen:monthlyExchangedYen()
 };
 }
 function buildRecordCode(){
@@ -2447,7 +2477,9 @@ function renderWallet(){
 $("w-balance").textContent = balancePoints();
 $("w-balance-yen").textContent = balancePoints();
 $("w-detail").textContent = "総獲得 "+store.totalPoints+"ポイント ／ 使用済み "+usedPoints()+"ポイント（申請中 "+pendingPoints()+"ポイントを含む）";
-$("w-monthly").textContent = "今月の交換："+monthlyExchangedYen()+"円 ／ 通常レート（1ポイント＝1円）はあと"+tierQuotaLeft()+"円分（"+EXCHANGE_TIER_LIMIT.toLocaleString("ja-JP")+"円まで）。それを超えると1円＝5ポイントの割増レートだよ";
+var favHtml = FAV_SUBJECTS.map(function(s){ var r = favRemaining(s); return "<div style=\"display:flex;align-items:center;gap:8px;margin:3px 0\"><span style=\"width:3em;font-weight:700\">"+SUBJECTS[s]+"</span><div style=\"flex:1;background:#eee;border-radius:6px;height:12px;overflow:hidden\"><div style=\"width:"+Math.round(r / FAV_PER_SUBJECT * 100)+"%;background:#f5c542;height:12px\"></div></div><span style=\"font-weight:700;white-space:nowrap\">あと"+r+"円分</span></div>"; }).join("");
+favHtml += "<div style=\"font-weight:700;margin-top:4px\">⭐ お得枠 合計：あと"+favTotalRemaining()+"円分（お得レート 1ポイント＝1円）／ 今月の交換済み："+monthlyExchangedYen()+"円 ／ 枠を超えた分は1円＝5ポイント</div>";
+$("w-fav").innerHTML = favHtml;
 updateExPreview();
 var ul = $("ex-history"); ul.innerHTML = "";
 var list = (store.exchanges||[]).slice();
@@ -2466,7 +2498,7 @@ if(ex.status==="pending"){
 var bDone = document.createElement("button"); bDone.className="btn btn-primary btn-sm"; bDone.textContent="もらった！完了にする";
 bDone.addEventListener("click", function(){ ex.status="done"; ex.doneDate=new Date().toISOString(); saveStore(); renderWallet(); renderHome(); });
 var bCancel = document.createElement("button"); bCancel.className="btn btn-ghost btn-sm"; bCancel.textContent="キャンセル（残高に戻す）";
-bCancel.addEventListener("click", function(){ ex.status="cancelled"; saveStore(); renderWallet(); renderHome(); });
+bCancel.addEventListener("click", function(){ ex.status="cancelled"; restoreFav(ex); saveStore(); renderWallet(); renderHome(); });
 row.appendChild(bDone); row.appendChild(bCancel);
 }
 li.appendChild(row);
@@ -2486,7 +2518,7 @@ var amt = Math.floor(Number($("ex-input").value));
 var el = $("ex-preview");
 if(!amt || isNaN(amt) || amt<1){ el.textContent = ""; return; }
 var c = calcExchange(amt);
-el.textContent = amt+"ポイント使うと "+c.yen+"円 になるよ（通常レート"+c.normalYen+"円分＋割増レート"+c.overYen+"円分）";
+el.textContent = amt+"ポイント使うと "+c.yen+"円 になるよ（お得レート"+c.normalYen+"円分＋割増レート"+c.overYen+"円分）";
 }
 document.querySelectorAll("#ex-chips .chip").forEach(function(b){
 b.addEventListener("click", function(){
@@ -2505,12 +2537,13 @@ var bal = balancePoints();
 if(!amt || isNaN(amt) || amt<1){ $("ex-error").textContent = "1ポイント以上で入力してね。"; return; }
 if(amt>bal){ $("ex-error").textContent = "残高が足りないよ。いまの残高は "+bal+"ポイント（＝"+bal+"円分）だよ。"; return; }
 var calc = calcExchange(amt);
-if(calc.yen<1){ $("ex-error").textContent = "そのポイント数だと受け取れる金額が0円だよ。今は割増レート（5ポイント＝1円）だから、5ポイント以上で申請してね。"; return; }
-var ex = { id:"ex"+Date.now(), date:new Date().toISOString(), points:amt, yen:calc.yen, status:"pending" };
+if(calc.yen<1){ $("ex-error").textContent = "そのポイント数だと受け取れる金額が0円だよ。お得枠が空だと5ポイント＝1円だから、5ポイント以上で申請してね。"; return; }
+var quotaUsed = consumeFav(calc.normalYen);
+var ex = { id:"ex"+Date.now(), date:new Date().toISOString(), points:amt, yen:calc.yen, favYen:calc.normalYen, quotaUsed:quotaUsed, tierMonth:favMonthKey(), status:"pending" };
 if(!store.exchanges) store.exchanges = [];
 store.exchanges.unshift(ex); saveStore(); lastExchangeId = ex.id;
 $("ex-done").classList.remove("hidden");
-$("ex-done-text").textContent = amt+"ポイント使って "+calc.yen+"円（通常レート"+calc.normalYen+"円分＋割増レート"+calc.overYen+"円分）の交換を申請したよ。残高は "+balancePoints()+"ポイントになったよ。LINEで親に知らせよう！";
+$("ex-done-text").textContent = amt+"ポイント使って "+calc.yen+"円（お得レート"+calc.normalYen+"円分＋割増レート"+calc.overYen+"円分）の交換を申請したよ。残高は "+balancePoints()+"ポイントになったよ。LINEで親に知らせよう！";
 renderWallet(); renderHome();
 });
 $("btn-exchange-line").addEventListener("click", function(){

@@ -130,6 +130,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div class="topbar"><span style="font-weight:900">👛 ポイント残高（お小遣い）</span><span class="note" style="color:#6b5a1e">1ポイント ＝ 1円</span></div>
 <div style="font-size:36px;font-weight:900;line-height:1.2"><span id="st-balance">0</span><span style="font-size:18px"> ポイント ＝ </span><span id="st-balance-yen">0</span><span style="font-size:18px">円分</span></div>
 <p class="note" style="color:#6b5a1e;margin:2px 0" id="st-wallet-detail">総獲得 0 ／ 使用済み 0</p>
+<p class="note" style="color:#6b5a1e;margin:2px 0">💴 お小遣いへの交換は月3,000円までだよ（ポイント自体は上限なく貯まるよ）。</p>
 <button class="btn" id="btn-to-wallet" style="background:#1a2340;color:#fff;margin-top:8px">💴 ポイントをお小遣いに交換する</button>
 </div>
 
@@ -356,6 +357,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 
 <div class="card">
 <h3 style="margin-top:0">いくら交換する？</h3>
+<p class="note" id="w-monthly" style="font-weight:700;color:#6b5a1e;margin:2px 0 8px">今月の交換：0円 ／ 上限3,000円（あと3,000円交換できる）</p>
 <div class="chips" id="ex-chips" role="group" aria-label="交換ポイント選択">
 <button class="chip" data-amount="50" aria-pressed="false">50 pt（50円）</button>
 <button class="chip" data-amount="100" aria-pressed="true">100 pt（100円）</button>
@@ -1074,6 +1076,9 @@ function usedPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ ret
 function balancePoints(){ return Math.max(0, store.totalPoints - usedPoints()); }
 function pendingPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="pending" ? ex.points : 0); }, 0); }
 function statusLabel(st){ return st==="pending" ? "申請中" : (st==="done" ? "完了" : "キャンセル"); }
+var EXCHANGE_MONTHLY_CAP = 3000;
+function monthlyExchangedPoints(ref){ var base = ref ? new Date(ref) : new Date(); var y = base.getFullYear(), m = base.getMonth(); return (store.exchanges||[]).reduce(function(sum,ex){ if(ex.status==="cancelled") return sum; var d = new Date(ex.date); return (d.getFullYear()===y && d.getMonth()===m) ? sum + ex.points : sum; }, 0); }
+function monthlyExchangeRemaining(ref){ return Math.max(0, EXCHANGE_MONTHLY_CAP - monthlyExchangedPoints(ref)); }
 function loadStore(){ try{ var raw = localStorage.getItem(KEY); if(!raw) return defaultStore(); var d = JSON.parse(raw); var base = defaultStore(); for(var k in base){ if(d[k]===undefined) d[k]=base[k];} return d;}catch(e){ return defaultStore();}}
 function saveStore(){ try{ localStorage.setItem(KEY, JSON.stringify(store));}catch(e){}}
 var store = loadStore();
@@ -2439,6 +2444,7 @@ function renderWallet(){
 $("w-balance").textContent = balancePoints();
 $("w-balance-yen").textContent = balancePoints();
 $("w-detail").textContent = "総獲得 "+store.totalPoints+"ポイント ／ 使用済み "+usedPoints()+"ポイント（申請中 "+pendingPoints()+"ポイントを含む）";
+$("w-monthly").textContent = "今月の交換："+monthlyExchangedPoints()+"円 ／ 上限"+EXCHANGE_MONTHLY_CAP.toLocaleString("ja-JP")+"円（あと"+monthlyExchangeRemaining()+"円交換できる）";
 var ul = $("ex-history"); ul.innerHTML = "";
 var list = (store.exchanges||[]).slice();
 if(!list.length){ ul.innerHTML = "<li>まだ交換の履歴はありません。</li>"; return; }
@@ -2486,6 +2492,8 @@ var amt = Math.floor(Number($("ex-input").value));
 var bal = balancePoints();
 if(!amt || isNaN(amt) || amt<1){ $("ex-error").textContent = "1ポイント以上で入力してね。"; return; }
 if(amt>bal){ $("ex-error").textContent = "残高が足りないよ。いまの残高は "+bal+"ポイント（＝"+bal+"円分）だよ。"; return; }
+var remainCap = monthlyExchangeRemaining();
+if(amt>remainCap){ $("ex-error").textContent = remainCap<=0 ? "今月の交換は上限の"+EXCHANGE_MONTHLY_CAP.toLocaleString("ja-JP")+"円分に達したよ。来月になるとまた交換できるよ。" : "今月はあと "+remainCap+"ポイント（＝"+remainCap+"円）まで交換できるよ。今月の交換上限は "+EXCHANGE_MONTHLY_CAP.toLocaleString("ja-JP")+"ポイント（＝"+EXCHANGE_MONTHLY_CAP.toLocaleString("ja-JP")+"円）だよ。"; return; }
 var ex = { id:"ex"+Date.now(), date:new Date().toISOString(), points:amt, status:"pending" };
 if(!store.exchanges) store.exchanges = [];
 store.exchanges.unshift(ex); saveStore(); lastExchangeId = ex.id;

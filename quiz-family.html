@@ -266,6 +266,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <p class="note" id="pd-gate-msg" style="color:#c0392b;font-weight:700"></p>
 </div>
 <div id="pd-main" class="hidden">
+<p class="note" style="margin:2px 0 10px"><span id="pd-auth-info"></span><button class="btn btn-ghost btn-sm" id="pd-lock" style="margin-left:8px;padding:2px 10px;min-height:32px">🔒 今すぐロック</button></p>
 <div class="card"><h3 style="margin-top:0">👦 子供をえらぶ</h3><div id="pd-children"></div><div id="pd-child-actions"></div></div>
 <p class="note" id="pd-updated"></p>
 <div class="card has-help"><h3 style="margin-top:0">👛 ポイント台帳</h3><div id="pd-ledger"></div><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
@@ -3262,14 +3263,46 @@ ul.children[i].appendChild(d);
 }catch(e){}
 };
 }catch(e){}
-/* 親モードの表示切り替え */
+/* 合言葉認証の状態管理：認証期限は sessionStorage（この端末・このタブ内のみ）に絶対時刻で保持し、2時間有効 */
+function famAuthUntil(){
+try{ return Number(sessionStorage.getItem("famParentUntil") || 0); }catch(e){ return 0; }
+}
+function famAuthValid(){ return famAuthUntil() > Date.now(); }
+function famUpdateAuthInfo(){
+var el = document.getElementById("pd-auth-info");
+if(!el) return;
+var until = famAuthUntil();
+if(until > Date.now()){
+var min = Math.max(1, Math.ceil((until - Date.now()) / 60000));
+el.textContent = "🔓 合言葉の認証中（あと約" + min + "分有効）。この間は合言葉を聞かれません。";
+}else{
+el.textContent = "";
+}
+}
+function famLockParent(){
+try{ sessionStorage.removeItem("famParentUntil"); }catch(e){}
+if(famAuthTimer){ clearInterval(famAuthTimer); famAuthTimer = null; }
+var pass = document.getElementById("pd-pass"); if(pass) pass.value = "";
+var main = document.getElementById("pd-main"); if(main) main.classList.add("hidden");
+var gate = document.getElementById("pd-gate"); if(gate) gate.classList.remove("hidden");
+}
+var famAuthTimer = null;
+function famStartAuthTimer(){
+if(famAuthTimer) clearInterval(famAuthTimer);
+famAuthTimer = setInterval(function(){
+var main = document.getElementById("pd-main");
+if(main && !main.classList.contains("hidden")){
+if(!famAuthValid()){ famLockParent(); }
+else{ famUpdateAuthInfo(); }
+}
+}, 30000);
+}
+/* 親モードの表示切り替え：入口はすべてここを通り、認証チェックを一括で行う */
 function famShowParent(){
 ["home","quiz","result","records","wallet","profile"].forEach(function(v){ var el = document.getElementById("view-"+v); if(el) el.classList.add("hidden"); });
 document.getElementById("view-parent").classList.remove("hidden");
 window.scrollTo(0,0);
-var until = 0;
-try{ until = Number(sessionStorage.getItem("famParentUntil") || 0); }catch(e){}
-if(until > Date.now()){ famOpenDashboard(); }
+if(famAuthValid()){ famOpenDashboard(); }
 else{
 document.getElementById("pd-gate").classList.remove("hidden");
 document.getElementById("pd-main").classList.add("hidden");
@@ -3278,6 +3311,8 @@ document.getElementById("pd-main").classList.add("hidden");
 function famOpenDashboard(){
 document.getElementById("pd-gate").classList.add("hidden");
 document.getElementById("pd-main").classList.remove("hidden");
+famUpdateAuthInfo();
+famStartAuthTimer();
 famStartParentData();
 famRenderParent();
 }
@@ -3409,6 +3444,8 @@ return { stale:stale, exchangedYen:yen, quota:quota };
 function famRenderParent(){
 var main = document.getElementById("pd-main");
 if(!main || main.classList.contains("hidden")) return;
+if(!famAuthValid()){ famLockParent(); return; }
+famUpdateAuthInfo();
 var upd = document.getElementById("pd-updated");
 var led = document.getElementById("pd-ledger");
 var mon = document.getElementById("pd-month");
@@ -3571,6 +3608,7 @@ if(window.getProfile && getProfile()){ show("home"); renderHome(); }
 else if(window.showProfileGate){ showProfileGate(); }
 else{ show("home"); renderHome(); }
 });
+document.getElementById("pd-lock").addEventListener("click", function(){ famLockParent(); });
 document.getElementById("pd-delete-cancel").addEventListener("click", function(){ document.getElementById("dlg-pd-delete").close(); });
 document.getElementById("pd-delete-ok").addEventListener("click", function(){ document.getElementById("dlg-pd-delete").close(); famDeleteSelectedCloud(); });
 document.getElementById("pd-unlock").addEventListener("click", function(){

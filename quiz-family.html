@@ -180,15 +180,16 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <button class="mode" data-mode="review" aria-pressed="false"><span class="tag" style="background:var(--red)">復習</span><b>🔁 まちがい復習</b><span>まちがえた問題だけ再挑戦。正解したらリストから消えるよ。</span></button>
 </div>
 
-<h2>2. 教科をえらぶ</h2>
-<div class="chips" id="subject-chips" role="group" aria-label="教科選択">
+<h2>2. 教科をえらぶ（複数OK）</h2>
+<div class="chips" id="subject-chips" role="group" aria-label="教科選択（複数選択できます）">
 <button class="chip" data-subject="all" aria-pressed="true">全教科ミックス</button>
-<button class="chip" data-subject="kokugo" aria-pressed="false">国語</button>
-<button class="chip" data-subject="math" aria-pressed="false">数学</button>
-<button class="chip" data-subject="english" aria-pressed="false">英語</button>
-<button class="chip" data-subject="science" aria-pressed="false">理科</button>
-<button class="chip" data-subject="social" aria-pressed="false">社会</button>
+<button class="chip" data-subject="kokugo" aria-pressed="true">国語</button>
+<button class="chip" data-subject="math" aria-pressed="true">数学</button>
+<button class="chip" data-subject="english" aria-pressed="true">英語</button>
+<button class="chip" data-subject="science" aria-pressed="true">理科</button>
+<button class="chip" data-subject="social" aria-pressed="true">社会</button>
 </div>
+<p class="note">教科は複数えらべるよ（例：国語と社会で10問なら5問ずつ）。タップでON/OFFが切り替わるよ。「全教科ミックス」を押すと全部ONに戻るよ。</p>
 
 <h2>3. 学期をえらぶ</h2>
 <div class="chips" id="term-chips" role="group" aria-label="学期選択">
@@ -1290,7 +1291,22 @@ $("btn-profile-register").addEventListener("click", registerProfile);
 $("profile-name").addEventListener("keydown", function(ev){ if(ev.key === "Enter") registerProfile(); });
 
 /* ============ 状態 ============ */
-var sel = { mode:"normal", subject:"all", term:"all", atype:"choice", count:10};
+var ALL_SUBJECTS = ["kokugo","math","english","science","social"];
+var sel = { mode:"normal", subjects:ALL_SUBJECTS.slice(), term:"all", atype:"choice", count:10};
+/* 選択中の教科（表示順に整えた配列。最低1教科は必ず入る） */
+function selSubjects(){ return ALL_SUBJECTS.filter(function(s){ return sel.subjects.indexOf(s)>=0; }); }
+function subjectLabel(){ var ss = selSubjects(); return ss.length===ALL_SUBJECTS.length? "全教科" : ss.map(function(s){ return SUBJECTS[s]; }).join("・"); }
+/* 自動生成が使える選択教科（数学・英語のうち選ばれているもの） */
+function genSubjects(){ return selSubjects().filter(function(s){ return s==="math" || s==="english"; }); }
+function termWanted(){ return sel.term==="all"? null : parseInt(sel.term,10); }
+/* 教科チップの見た目を選択状態に合わせる（全教科ONのときだけ「全教科ミックス」もON） */
+function syncSubjectChips(){
+var ss = selSubjects();
+document.querySelectorAll("#subject-chips .chip").forEach(function(x){
+var v = x.getAttribute("data-subject");
+x.setAttribute("aria-pressed", (v==="all"? ss.length===ALL_SUBJECTS.length : ss.indexOf(v)>=0)? "true" : "false");
+});
+}
 var wrongTermFilter = "all";
 var quiz = null; /* {list, idx, points, correct, answers:[], endless, timerId, remain, reviewMode} */
 var lastResult = null;
@@ -1434,20 +1450,38 @@ if(uExp && normalize(expandContractions(cand[i]))===uExp) return true;
 }
 return numericEquivalent(q, userText);
 }
-function poolQuestions(){
+function poolQuestions(onlySubject){
 var list = QUESTIONS;
-if(sel.subject!=="all") list = list.filter(function(q){ return q.s===sel.subject;});
+if(onlySubject) list = list.filter(function(q){ return q.s===onlySubject;});
+else { var ss = selSubjects(); list = list.filter(function(q){ return ss.indexOf(q.s)>=0;}); }
 if(sel.term!=="all") list = list.filter(function(q){ return q.term===parseInt(sel.term,10);});
 if(sel.atype==="input") list = list.filter(function(q){ return !q.co; });
 return list;
 }
 function canGenerate(){
-/* 自動生成が使える教科か（数学・英語、または全教科ミックス時） */
-return sel.subject==="math" || sel.subject==="english" || sel.subject==="all";
+/* 自動生成が使えるか（選択教科に数学・英語のどちらかが含まれるか） */
+return genSubjects().length>0;
+}
+/* 通常モードの教科別配分：総数をできるだけ均等に割り、余りはランダムな教科へ1問ずつ */
+function subjectQuotas(total){
+var ss = selSubjects();
+var base = Math.floor(total/ss.length);
+var rem = total - base*ss.length;
+var order = shuffle(ss);
+var quotas = {};
+ss.forEach(function(s){ quotas[s] = base; });
+for(var i=0;i<rem;i++) quotas[order[i]]++;
+return quotas;
+}
+/* 通常モードで自動生成に回す総数（数学・英語の配分の約35%ずつ） */
+function genQuotaTotal(total){
+var quotas = subjectQuotas(total);
+return genSubjects().reduce(function(sum,s){ return sum + Math.round(quotas[s]*0.35); }, 0);
 }
 function filteredWrongEntries(){
+var ss = selSubjects();
 return wrongList().filter(function(w){
-if(sel.subject!=="all" && w.subject!==sel.subject) return false;
+if(ss.indexOf(w.subject)<0) return false;
 if(sel.term!=="all"){ var t = termOfWrong(w); if(t!==parseInt(sel.term,10)) return false; }
 return true;
 });}
@@ -1499,25 +1533,26 @@ var btn = $("btn-start");
 if(sel.mode==="review"){
 var n = filteredWrongEntries().length;
 var all = wrongList().length;
-$("pool-note").textContent = all===0 ? "まちがいリストは空っぽだよ（通常モードで遊ぶと、まちがえた問題がここにたまるよ）" : (n? "まちがいリスト：選んだ範囲（"+ (sel.subject==="all"?"全教科":SUBJECTS[sel.subject]) +"・"+termLabel(sel.term)+"）に "+n+"問あるよ（全体では"+all+"問）" : "選んだ範囲（"+(sel.subject==="all"?"全教科":SUBJECTS[sel.subject])+"・"+termLabel(sel.term)+"）のまちがいは0件だよ。範囲を広げてね。");
+$("pool-note").textContent = all===0 ? "まちがいリストは空っぽだよ（通常モードで遊ぶと、まちがえた問題がここにたまるよ）" : (n? "まちがいリスト：選んだ範囲（"+ subjectLabel() +"・"+termLabel(sel.term)+"）に "+n+"問あるよ（全体では"+all+"問）" : "選んだ範囲（"+subjectLabel()+"・"+termLabel(sel.term)+"）のまちがいは0件だよ。範囲を広げてね。");
 btn.disabled = n===0;
 } else {
 var pool = poolQuestions(); n = pool.length;
-var genNote = canGenerate()? " ＋自動生成（数学の計算・英語の単語）も混ざるよ": "";
+var genNames = genSubjects().map(function(s){ return s==="math"? "数学の計算" : "英語の単語"; }).join("・");
+var genNote = canGenerate()? " ＋自動生成（"+genNames+"）も混ざるよ": "";
 if(n===0 && !canGenerate()){
-$("pool-note").textContent = "選んだ範囲（"+(sel.subject==="all"?"全教科":SUBJECTS[sel.subject])+"・"+termLabel(sel.term)+"）の問題は0件だよ。教科か学期を変えてね。";
+$("pool-note").textContent = "選んだ範囲（"+subjectLabel()+"・"+termLabel(sel.term)+"）の問題は0件だよ。教科か学期を変えてね。";
 btn.disabled = true;
 } else {
 btn.disabled = false;
-var eff = sel.mode==="normal" ? Math.min(sel.count, canGenerate()? sel.count : n) : n;
-$("pool-note").textContent = "出題範囲の手作り問題："+n+"問（"+(sel.subject==="all"?"全教科":SUBJECTS[sel.subject])+"・"+termLabel(sel.term)+"）"+genNote+(sel.mode==="normal" ? " ／ 今回は "+eff+"問出題" : "");
+var eff = sel.mode==="normal" ? Math.min(sel.count, n + genQuotaTotal(sel.count)) : n;
+$("pool-note").textContent = "出題範囲の手作り問題："+n+"問（"+subjectLabel()+"・"+termLabel(sel.term)+"）"+genNote+(sel.mode==="normal" ? " ／ 今回は "+eff+"問出題" : "");
 }
 }
-/* 問題数チップ：範囲内の手作り問題数を超えるものは、自動生成で補えない場合に無効化 */
+/* 問題数チップ：手作り問題＋自動生成分で届かない問題数は無効化 */
 document.querySelectorAll("#count-chips .chip").forEach(function(b){
 var c = parseInt(b.getAttribute("data-count"),10);
 var poolN = poolQuestions().length;
-var over = sel.mode==="normal" && !canGenerate() && c>poolN && poolN>0;
+var over = sel.mode==="normal" && c > poolN + genQuotaTotal(c) && poolN>0;
 b.disabled = over;
 if(over && sel.count===c){ /* 選択中が範囲外になったら選べる最大に寄せる */ }
 });
@@ -1551,7 +1586,20 @@ document.querySelectorAll(".mode").forEach(function(x){ x.setAttribute("aria-pre
 b.setAttribute("aria-pressed","true"); sel.mode = b.getAttribute("data-mode"); updatePoolNote();
 });
 });
-bindChips("subject-chips","data-subject",function(v){ sel.subject=v; updatePoolNote();});
+/* 教科チップは複数選択トグル：「全教科ミックス」で全部ON、個別タップでON/OFF。
+   最後の1教科はOFFにできない（0教科状態を作らない） */
+$("subject-chips").addEventListener("click", function(e){
+var b = e.target.closest("button"); if(!b) return;
+var v = b.getAttribute("data-subject");
+if(v==="all"){ sel.subjects = ALL_SUBJECTS.slice(); }
+else {
+var i = sel.subjects.indexOf(v);
+if(i>=0){ if(sel.subjects.length<=1) return; sel.subjects.splice(i,1); }
+else sel.subjects.push(v);
+}
+syncSubjectChips(); updatePoolNote();
+});
+syncSubjectChips();
 bindChips("term-chips","data-term",function(v){ sel.term=v; updatePoolNote();});
 bindChips("type-chips","data-atype",function(v){ sel.atype=v;});
 bindChips("count-chips","data-count",function(v){ sel.count=parseInt(v,10);});
@@ -1684,6 +1732,20 @@ if(subjectWanted==="math") return genMath(termWanted);
 if(subjectWanted==="english") return genEnglish(termWanted);
 if(subjectWanted==="all"){ var s = ri(1,2)===1? "math":"english"; return s==="math"? genMath(termWanted) : genEnglish(termWanted); }
 return null;
+}
+/* エンドレス用の自動生成バッチ：選択中の数学・英語へ均等に割って total 問作る */
+function generatedBatch(total){
+var gs = genSubjects();
+var out = [];
+if(!gs.length) return out;
+var base = Math.floor(total/gs.length);
+var rem = total - base*gs.length;
+gs.forEach(function(s, idx){
+var want = base + (idx<rem? 1 : 0);
+var made = 0, guard = 0;
+while(made<want && guard<want*6){ guard++; var g = makeGenerated(s, termWanted()); if(g){ out.push(g); made++; } }
+});
+return out;
 }
 /* ============ 数学の丁寧な解説（ステップ形式） ============ */
 function fmtFx(s){
@@ -1868,9 +1930,13 @@ var out = list.slice();
 var inList = {};
 out.forEach(function(q){ inList[q.id] = true; });
 var cands = (restPool||[]).filter(function(q){ return !q.w && !inList[q.id]; });
-var ci = 0;
-for(var i=out.length-1; i>=0 && wCount>cap && ci<cands.length; i--){
-if(out[i].w){ out[i] = cands[ci++]; wCount--; }
+for(var i=out.length-1; i>=0 && wCount>cap && cands.length; i--){
+if(!out[i].w) continue;
+/* 教科配分を崩さないよう、同じ教科の非w問題を優先して差し替える */
+var ci = -1;
+for(var j=0;j<cands.length;j++){ if(cands[j].s===out[i].s){ ci = j; break; } }
+if(ci<0) ci = 0;
+out[i] = cands.splice(ci,1)[0]; wCount--;
 }
 return out;
 }
@@ -1887,6 +1953,46 @@ if(ws.length) out.push(ws.shift());
 return out;
 }
 $("btn-start").addEventListener("click", startQuiz);
+/* 通常モードの出題リスト：選択教科へ均等配分し、数学・英語の配分内は約35%を自動生成にする。
+   ある教科のプールが配分に足りなければ、不足分を他教科の残りプールで補って総数を維持する
+   （総プール＋生成分でも足りなければ出せるだけ出す）。最後に全体をシャッフルして教科の固まりを防ぐ */
+function buildNormalList(){
+var ss = selSubjects();
+var quotas = subjectQuotas(sel.count);
+var pools = {};
+ss.forEach(function(s){ pools[s] = shuffle(poolQuestions(s)); });
+var list = [];
+var deficit = 0;
+ss.forEach(function(s){
+var quota = quotas[s];
+var genTarget = (s==="math" || s==="english")? Math.round(quota*0.35) : 0;
+var handTarget = quota - genTarget;
+var hand = pools[s].splice(0, Math.min(handTarget, pools[s].length));
+list = list.concat(hand);
+var got = hand.length;
+var guard = 0;
+while(got<quota && (got-hand.length)<genTarget && guard<genTarget*6){
+guard++;
+var g = makeGenerated(s, termWanted());
+if(g){ list.push(g); got++; }
+}
+deficit += quota - got;
+});
+/* 不足分を他教科の残りプールからラウンドロビンで補う */
+var order = shuffle(ss);
+var progress = true;
+while(deficit>0 && progress){
+progress = false;
+for(var i=0;i<order.length && deficit>0;i++){
+if(pools[order[i]].length){ list.push(pools[order[i]].shift()); deficit--; progress = true; }
+}
+}
+var rest = [];
+ss.forEach(function(s){ rest = rest.concat(pools[s]); });
+list = shuffle(list);
+if(sel.atype==="mix") list = shuffle(balanceMixNormal(list, rest));
+return list;
+}
 function startQuiz(){
 /* スタート連打でタイマーが二重に走らないよう、前回のタイマーがあれば止める */
 if(quiz && quiz.timerId) clearInterval(quiz.timerId);
@@ -1904,19 +2010,11 @@ if(!list.length){ alertInPage("復習できる問題が見つからなかった�
 review = true;
 } else if(sel.mode==="endless"){
 list = shuffle(poolQuestions()); endless = true;
-if(canGenerate()){ var gb=[]; for(var gi=0; gi<8; gi++){ var gq=makeGenerated(sel.subject==="all"?"all":sel.subject, sel.term==="all"?null:parseInt(sel.term,10)); if(gq) gb.push(gq); } list = shuffle(list.concat(gb)); }
+if(canGenerate()){ list = shuffle(list.concat(generatedBatch(8))); }
 if(sel.atype==="mix") list = interleaveMix(list);
 if(!list.length) return;
 } else {
-var pool = shuffle(poolQuestions());
-var genCount = 0;
-if(canGenerate()) genCount = Math.round(sel.count*0.35);
-var hand = pool.slice(0, Math.max(0, sel.count - genCount));
-var gens = [];
-var guard = 0;
-while(gens.length < genCount && guard < genCount*6){ guard++; var g2 = makeGenerated(sel.subject==="all"?"all":sel.subject, sel.term==="all"?null:parseInt(sel.term,10)); if(g2) gens.push(g2); }
-list = shuffle(hand.concat(gens));
-if(sel.atype==="mix") list = shuffle(balanceMixNormal(list, pool.slice(hand.length)));
+list = buildNormalList();
 if(!list.length){ alertInPage("選んだ範囲の問題が0件だよ。教科か学期を変えてね。"); return; }
 }
 quiz = { list:list, idx:0, points:0, correct:0, wrongCount:0, answers:[], endless:endless, review:review, remain:300, timerId:null, streak:0, answered:false, shownAt:0, settled:false};
@@ -2607,7 +2705,7 @@ quiz.idx++;
 if(quiz.endless){
 if(quiz.idx>=quiz.list.length){
 var refill = poolQuestions().length? poolQuestions() : QUESTIONS;
-if(canGenerate()){ var rb=[]; for(var rj=0; rj<8; rj++){ var rg=makeGenerated(sel.subject==="all"?"all":sel.subject, sel.term==="all"?null:parseInt(sel.term,10)); if(rg) rb.push(rg); } refill = refill.concat(rb); }
+if(canGenerate()){ refill = refill.concat(generatedBatch(8)); }
 var lastQ = quiz.list[quiz.list.length-1];
 quiz.list = interleaveMix(shuffle(refill)); quiz.idx = 0;
 /* 再シャッフルの境目で直前に解いた問題がすぐ再登場しないよう、先頭が同じなら後ろの問題と入れ替える */
@@ -2650,7 +2748,7 @@ store.bestEndless = { points:settledPoints, correct:quiz.correct, attempts:total
 isNewBest = true;
 }
 }
-var rec = { date:new Date().toISOString(), mode:modeLabel(), subject: sel.subject==="all"?"全教科":SUBJECTS[sel.subject], term: sel.term, termLabel: termLabel(sel.term), atype: sel.atype==="choice"?"選択式":(sel.atype==="input"?"記述式":"ミックス"), points:settledPoints, correct:quiz.correct, wrong:wrongCount, total:total, excluded:excludedCount};
+var rec = { date:new Date().toISOString(), mode:modeLabel(), subject: subjectLabel(), term: sel.term, termLabel: termLabel(sel.term), atype: sel.atype==="choice"?"選択式":(sel.atype==="input"?"記述式":"ミックス"), points:settledPoints, correct:quiz.correct, wrong:wrongCount, total:total, excluded:excludedCount};
 if(total>0){
 /* セッション履歴を保存する（カレンダー・履歴表示専用。見比べ練習のみの回は total=0 なので対象外） */
 if(!store.sessions) store.sessions = [];
@@ -2837,9 +2935,9 @@ $("btn-review-start").style.display = list.length? "": "none";
 $("btn-to-records").addEventListener("click", function(){ renderRecords(); show("records");});
 bindChips("wrong-term-chips","data-wterm",function(v){ wrongTermFilter=v; renderRecords();});
 $("btn-review-start").addEventListener("click", function(){
-sel.mode="review"; sel.subject="all"; sel.term=wrongTermFilter;
+sel.mode="review"; sel.subjects=ALL_SUBJECTS.slice(); sel.term=wrongTermFilter;
 document.querySelectorAll(".mode").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-mode")==="review"?"true":"false");});
-document.querySelectorAll("#subject-chips .chip").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-subject")==="all"?"true":"false");});
+syncSubjectChips();
 document.querySelectorAll("#term-chips .chip").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-term")===String(wrongTermFilter)?"true":"false");});
 updatePoolNote(); startQuiz();});
 
@@ -3338,6 +3436,8 @@ caution: { title: "⚠️ 使うときの注意点", html:
 "<p>記録はブラウザの中に保存されているため、ブラウザの「サイトデータ」を消去すると、この端末の記録も消えてしまいます。</p>" +
 "<h4>解く端末は1台に寄せる</h4>" +
 "<p>記録は端末ごとに貯まり、クラウドへはその端末の最新の状態が送られます。2台で交互に解くと、新しい方で上書きされてしまうので、解くのは本人のスマホ1台にして、別の端末は親の確認用にしてください。</p>" +
+"<h4>教科のえらび方</h4>" +
+"<p>教科は複数えらべます（例：国語と社会）。通常モードでは、選んだ教科に問題数ができるだけ均等に配分されます。「全教科ミックス」を押すと5教科すべてONに戻ります。最後の1教科はOFFにできません。</p>" +
 "<h4>学期の分け方について</h4>" +
 "<p>学期の分け方は、一般的な日本の公立中学校の標準的な学習進度を目安にしたものです。学校や教科書によって扱う時期が前後することがあり、教科によっては、その学期の問題が少ない・0件の場合があります（例：数学の3学期は平面図形・空間図形が中心ですが、現在の問題バンクには図形問題がないため0件です）。</p>" }
 };

@@ -1971,6 +1971,12 @@ b.addEventListener("click", function(){
 $("hw-text").value = c;
 box.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
 b.setAttribute("aria-pressed", "true");
+/* 候補を選んだら、反映された解答入力欄と「この内容で回答する」ボタンが見える位置まで自動でスクロールする */
+var row = $("hw-text"); if(row && row.parentNode) row = row.parentNode;
+if(row && row.scrollIntoView){
+var doScrollAns = function(){ try{ row.scrollIntoView({ behavior:"smooth", block:"nearest" }); }catch(e){ row.scrollIntoView(); } };
+if(typeof requestAnimationFrame !== "undefined") requestAnimationFrame(doScrollAns); else doScrollAns();
+}
 });
 box.appendChild(b);
 });

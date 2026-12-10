@@ -2608,7 +2608,15 @@ if(quiz.endless){
 if(quiz.idx>=quiz.list.length){
 var refill = poolQuestions().length? poolQuestions() : QUESTIONS;
 if(canGenerate()){ var rb=[]; for(var rj=0; rj<8; rj++){ var rg=makeGenerated(sel.subject==="all"?"all":sel.subject, sel.term==="all"?null:parseInt(sel.term,10)); if(rg) rb.push(rg); } refill = refill.concat(rb); }
-quiz.list = interleaveMix(shuffle(refill)); quiz.idx = 0;}
+var lastQ = quiz.list[quiz.list.length-1];
+quiz.list = interleaveMix(shuffle(refill)); quiz.idx = 0;
+/* 再シャッフルの境目で直前に解いた問題がすぐ再登場しないよう、先頭が同じなら後ろの問題と入れ替える */
+if(lastQ && quiz.list.length>1 && quiz.list[0].id===lastQ.id){
+for(var si=1; si<quiz.list.length; si++){
+if(quiz.list[si].id!==lastQ.id){ var tmpQ=quiz.list[0]; quiz.list[0]=quiz.list[si]; quiz.list[si]=tmpQ; break; }
+}
+}
+}
 renderQuestion(); scrollQuizToTop();
 } else {
 if(quiz.idx>=quiz.list.length){ finishQuiz(false);} else { renderQuestion(); scrollQuizToTop(); }

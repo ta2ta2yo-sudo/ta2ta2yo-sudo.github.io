@@ -2510,7 +2510,7 @@ $("r-summary").textContent = (total? total+"問中 "+rec.correct+"問正解（�
 var bd = $("r-breakdown"); if(bd) bd.textContent = total? ("正解 "+rec.correct+" ・ 不正解 "+wrongCount+" ・ 精算で ＋"+settledPoints+"ポイント（正解 − 不正解、0未満は0）"): "";
 $("r-sub").textContent = rec.mode+" ／ "+rec.subject+" ／ "+rec.termLabel+" ／ "+rec.atype;
 $("r-best").textContent = isNewBest? "🏆 エンドレスのベストスコア更新！": (store.bestEndless? "エンドレスのベスト："+store.bestEndless.points+"ポイント（精算後）": "");
-$("r-balance").textContent = "👛 今回 精算で +"+settledPoints+"ポイント加算！ 残高は "+balancePoints()+"ポイント（＝"+balancePoints()+"円分）だよ" + (gotCoupon ? " 🎫 30日連続クリア達成！ 500円券を1枚ゲットしたよ（お小遣い交換の画面で使えるよ）" : "");
+$("r-balance").textContent = "👛 今回 精算で +"+settledPoints+"ポイント加算！ 残高は "+balancePoints()+"ポイント（＝"+balancePoints()+"円分）だよ" + (gotCoupon ? " 🎫 30日連続クリア達成！ 500円券を1枚ゲットしたよ（お小遣い交換の画面で使えるよ）" : "") + ((streakLastRescued && streakLastRescued.length) ? " 🩹 救済発生！ A・B両方達成で、" + fmtDayKey(streakLastRescued[streakLastRescued.length-1]) + " の分もクリアになったよ" : "");
 var ul = $("r-list"); ul.innerHTML = "";
 lastResult.answers.forEach(function(a, i){
 var li = document.createElement("li");
@@ -2545,7 +2545,7 @@ favQuota:(function(){ var b = favState().bal; var o = {}; FAV_SUBJECTS.forEach(f
 favMonth:favMonthKey(),
 monthExchangedYen:monthlyExchangedYen(),
 sessions:(function(){ var cutoff = Date.now() - 90*24*60*60*1000; return (store.sessions||[]).filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).map(function(s){ var cr = {}; if(s.credit){ Object.keys(s.credit).forEach(function(k){ if(s.credit[k]) cr[k] = s.credit[k]; }); } var bs = {}; if(s.bySub){ Object.keys(s.bySub).forEach(function(k){ if(s.bySub[k]) bs[k] = s.bySub[k]; }); } return { date:s.date, mode:s.mode, subject:s.subject, total:s.total, correct:s.correct, wrong:s.wrong, points:s.points, credit:cr, bySub:bs }; }); })(),
-streak:(function(){ var st = streakState(); return { cycleStartKey:st.cycleStartKey, coupons:st.coupons.map(function(c){ return { id:c.id, date:c.date, earnedKey:c.earnedKey, status:c.status, appliedDate:c.appliedDate||null, usedDate:c.usedDate||null }; }) }; })()
+streak:(function(){ var st = streakState(); return { cycleStartKey:st.cycleStartKey, rescuedDays:st.rescuedDays.slice(), coupons:st.coupons.map(function(c){ return { id:c.id, date:c.date, earnedKey:c.earnedKey, status:c.status, appliedDate:c.appliedDate||null, usedDate:c.usedDate||null }; }) }; })()
 };
 }
 function buildRecordCode(){
@@ -2716,14 +2716,16 @@ var calSel = null; /* 選択中の日キー YYYY-MM-DD */
 var sessShown = 10;
 function dayKeyOf(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
 function hmOf(d){ return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
-function aggregateDays(sessions, exchanges){
+function aggregateDays(sessions, exchanges, rescuedDays){
 var map = {};
-function blankDay(){ return { points:0, plays:0, exchange:false, bySub:{}, endless:0, hasBySub:false, clear:false }; }
+function blankDay(){ return { points:0, plays:0, exchange:false, bySub:{}, endless:0, hasBySub:false, clear:false, rescued:false }; }
 (sessions||[]).forEach(function(s){ if(!s || !s.date) return; var k = dayKeyOf(new Date(s.date)); if(!map[k]) map[k] = blankDay(); map[k].points += (s.points||0); map[k].plays++;
 if(s.bySub){ map[k].hasBySub = true; Object.keys(s.bySub).forEach(function(sub){ map[k].bySub[sub] = (map[k].bySub[sub]||0) + (s.bySub[sub]||0); }); }
 if(s.mode==="5分エンドレス") map[k].endless++; });
 (exchanges||[]).forEach(function(ex){ if(!ex || !ex.date || ex.status==="cancelled") return; var k = dayKeyOf(new Date(ex.date)); if(!map[k]) map[k] = blankDay(); map[k].exchange = true; });
-Object.keys(map).forEach(function(k){ map[k].clear = streakDayClear(map[k]); });
+var rescuedSet = {};
+(rescuedDays || []).forEach(function(k){ rescuedSet[k] = true; if(!map[k]) map[k] = blankDay(); });
+Object.keys(map).forEach(function(k){ var raw = streakDayClear(map[k]); map[k].clear = raw || !!rescuedSet[k]; map[k].rescued = !raw && !!rescuedSet[k]; });
 return map;
 }
 function calendarHtml(y, m, agg, selectedKey){
@@ -2739,7 +2741,7 @@ var a = agg[key];
 var cls = "cal-day"+(a && a.plays ? " cal-played" : "")+(key===todayKey ? " cal-today" : "")+(key===selectedKey ? " cal-sel" : "");
 h += "<button type=\"button\" class=\""+cls+"\" data-cal-day=\""+key+"\"><span class=\"cal-dnum\">"+d+"</span>";
 if(a && a.points>0) h += "<span class=\"cal-pt\">+"+a.points+"P</span>";
-if(a && a.clear) h += "<span class=\"cal-mk\">🔥</span>";
+if(a && a.clear) h += "<span class=\"cal-mk\">" + (a.rescued ? "🩹" : "🔥") + "</span>";
 if(a && a.hasBySub){ var dots = FAV_SUBJECTS.filter(function(s){ return (a.bySub[s]||0) >= STREAK_SUBJECT_GOAL; }).map(function(s){ return "<span style=\"color:"+SUBJECT_DOT_COLORS[s]+"\">●</span>"; }).join(""); if(dots) h += "<span class=\"cal-dots\">"+dots+"</span>"; }
 if(a && a.exchange) h += "<span class=\"cal-mk\">💸</span>";
 h += "</button>";
@@ -2747,7 +2749,7 @@ h += "</button>";
 h += "</div>";
 return h;
 }
-function dayDetailHtml(key, sessions, exchanges){
+function dayDetailHtml(key, sessions, exchanges, rescuedDays){
 if(!key) return "";
 var parts = key.split("-"); var y = +parts[0], m = +parts[1]-1, d = +parts[2];
 var dd = new Date(y, m, d);
@@ -2756,11 +2758,11 @@ var items = [];
 (sessions||[]).forEach(function(s){ if(s && s.date && dayKeyOf(new Date(s.date))===key) items.push({ t:new Date(s.date), kind:"play", s:s }); });
 (exchanges||[]).forEach(function(ex){ if(ex && ex.date && dayKeyOf(new Date(ex.date))===key) items.push({ t:new Date(ex.date), kind:"ex", ex:ex }); });
 items.sort(function(a,b){ return a.t - b.t; });
-var dayAgg = aggregateDays((sessions||[]).filter(function(s){ return s && s.date && dayKeyOf(new Date(s.date))===key; }), [])[key];
+var dayAgg = aggregateDays((sessions||[]).filter(function(s){ return s && s.date && dayKeyOf(new Date(s.date))===key; }), [], rescuedDays)[key];
 var sumHtml = "";
-if(dayAgg && (dayAgg.hasBySub || dayAgg.endless)){
+if(dayAgg && (dayAgg.hasBySub || dayAgg.endless || dayAgg.rescued)){
 var subLine = FAV_SUBJECTS.map(function(s){ var n = dayAgg.bySub[s]||0; return SUBJECTS[s]+" "+n+"問"+(n>=STREAK_SUBJECT_GOAL ? " ✓" : ""); }).join("／");
-sumHtml = "<p class=\"note\" style=\"color:var(--ink)\">教科別の回答数："+subLine+"<br>5分エンドレス："+dayAgg.endless+"回"+(dayAgg.clear ? "<br><b>🔥 この日は「5教科チャレンジ」クリア！</b>" : "")+"</p>";
+sumHtml = "<p class=\"note\" style=\"color:var(--ink)\">教科別の回答数："+subLine+"<br>5分エンドレス："+dayAgg.endless+"回"+(dayAgg.clear ? ("<br><b>" + (dayAgg.rescued ? "🩹 この日は救済でクリアになったよ！" : "🔥 この日は「5教科チャレンジ」クリア！") + "</b>") : "")+"</p>";
 }
 if(!items.length) return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p>"+sumHtml+"<p class=\"note\">この日の記録はありません。</p>";
 var lis = items.map(function(it){
@@ -2776,7 +2778,7 @@ tEl.textContent = "📅 今日は"+(now.getMonth()+1)+"月"+now.getDate()+"日�
 if(!calView) calView = { y:now.getFullYear(), m:now.getMonth() };
 if(!calSel) calSel = dayKeyOf(now);
 $("cal-ym").textContent = calView.y+"年"+(calView.m+1)+"月";
-$("cal-grid").innerHTML = calendarHtml(calView.y, calView.m, aggregateDays(store.sessions, store.exchanges), calSel);
+$("cal-grid").innerHTML = calendarHtml(calView.y, calView.m, aggregateDays(store.sessions, store.exchanges, streakState().rescuedDays), calSel);
 var note = $("cal-note");
 if(store.sessions && store.sessions.length){
 var fd = new Date(store.sessions[store.sessions.length-1].date);
@@ -2784,7 +2786,7 @@ note.textContent = "📌 履歴は"+(fd.getMonth()+1)+"月"+fd.getDate()+"日か
 } else {
 note.textContent = "📌 まだプレイ履歴がありません。クイズを遊ぶと、ここに記録されていきます。";
 }
-$("cal-day-detail").innerHTML = dayDetailHtml(calSel, store.sessions, store.exchanges);
+$("cal-day-detail").innerHTML = dayDetailHtml(calSel, store.sessions, store.exchanges, streakState().rescuedDays);
 renderRecentSessions();
 }
 function renderRecentSessions(){
@@ -2815,60 +2817,101 @@ var o = {};
 return o;
 }
 function streakState(){
-if(!store.streak || typeof store.streak !== "object") store.streak = { coupons:[], cycleStartKey:null };
+if(!store.streak || typeof store.streak !== "object") store.streak = { coupons:[], cycleStartKey:null, rescuedDays:[], rescueUsed:[] };
 if(!Array.isArray(store.streak.coupons)) store.streak.coupons = [];
 if(store.streak.cycleStartKey === undefined) store.streak.cycleStartKey = null;
+if(!Array.isArray(store.streak.rescuedDays)) store.streak.rescuedDays = [];
+if(!Array.isArray(store.streak.rescueUsed)) store.streak.rescueUsed = [];
 return store.streak;
 }
+function fmtDayKey(k){ var p = String(k).split("-"); return (+p[1]) + "月" + (+p[2]) + "日"; }
 function dayKeyAdd(key, delta){ var p = key.split("-"); var d = new Date(+p[0], +p[1]-1, +p[2]); d.setDate(d.getDate()+delta); return dayKeyOf(d); }
 /* 日別の集計（aggregateDays と同じ形）を作る。連続判定はこちらを使う */
 function streakDayAgg(sessions){ return aggregateDays(sessions, []); }
-function streakDayClear(e){
-if(!e) return false;
-if((e.endless||0) >= STREAK_ENDLESS_GOAL) return true;
-if(!e.hasBySub) return false;
-return FAV_SUBJECTS.every(function(s){ return (e.bySub[s]||0) >= STREAK_SUBJECT_GOAL; });
-}
-/* 連続日数とサイクル進捗を計算する（純粋関数：親ダッシュボードでもスナップショットから同じ計算ができる） */
-function streakInfoFor(sessions, cycleStartKey){
+function streakDayA(e){ if(!e || !e.hasBySub) return false; return FAV_SUBJECTS.every(function(s){ return (e.bySub[s]||0) >= STREAK_SUBJECT_GOAL; }); }
+function streakDayB(e){ return !!e && (e.endless||0) >= STREAK_ENDLESS_GOAL; }
+function streakDayBoth(e){ return streakDayA(e) && streakDayB(e); }
+function streakDayClear(e){ return streakDayB(e) || streakDayA(e); }
+/* 連続日数とサイクル進捗を計算する（純粋関数：親ダッシュボードでもスナップショットから同じ計算ができる）。
+   救済でクリア扱いになった日（rescuedDays）は、通常のクリア日と同じに数える */
+function streakInfoFor(sessions, cycleStartKey, rescuedDays){
 var agg = streakDayAgg(sessions);
+var rescued = {};
+(rescuedDays || []).forEach(function(k){ rescued[k] = true; });
+function clearAt(k){ return streakDayClear(agg[k]) || !!rescued[k]; }
 var todayK = dayKeyOf(new Date());
 var yK = dayKeyAdd(todayK, -1);
-function runEndingAt(key, fromKey){ var n = 0; var k = key; while(streakDayClear(agg[k]) && (!fromKey || k >= fromKey)){ n++; k = dayKeyAdd(k, -1); } return n; }
-var todayClear = streakDayClear(agg[todayK]);
+function runEndingAt(key, fromKey){ var n = 0; var k = key; while(clearAt(k) && (!fromKey || k >= fromKey)){ n++; k = dayKeyAdd(k, -1); } return n; }
+var todayClear = clearAt(todayK);
 var baseKey = todayClear ? todayK : yK;
 var run = runEndingAt(baseKey, null);
 var cycle = runEndingAt(baseKey, cycleStartKey || null);
-return { agg:agg, todayK:todayK, today:(agg[todayK]||null), todayClear:todayClear, run:run, cycle:cycle, remain:Math.max(0, STREAK_GOAL_DAYS - cycle) };
+var todayBoth = streakDayBoth(agg[todayK]);
+var rescuedRecent = null;
+(rescuedDays || []).forEach(function(k){ if(k < todayK && (!cycleStartKey || k >= cycleStartKey) && !streakDayClear(agg[k])){ if(!rescuedRecent || k > rescuedRecent) rescuedRecent = k; } });
+return { agg:agg, todayK:todayK, today:(agg[todayK]||null), todayClear:todayClear, todayBoth:todayBoth, rescuedRecent:rescuedRecent, run:run, cycle:cycle, remain:Math.max(0, STREAK_GOAL_DAYS - cycle) };
 }
-function streakInfo(){ return streakInfoFor(store.sessions, streakState().cycleStartKey); }
-/* 券の発行チェック：サイクル開始日から今日までを走査し、連続30日に到達した日に券を1枚発行する。
+function streakInfo(){ var st = streakState(); return streakInfoFor(store.sessions, st.cycleStartKey, st.rescuedDays); }
+/* 救済込みの連続・券発行をシミュレーションする純粋関数。
+   A・B両方達成した日は、その時点のサイクル内で「自分より前・未クリア・未救済」の日のうち最も新しい1日を救済する（1日につき1回まで）。
+   未クリア日がなければ救済は無駄になる（持ち越ししない）。救済が増えると連続の数え直しが必要なので、増えるたびに先頭から数え直す */
+function computeStreak(agg, startKey, todayK, rescuedDays, rescueUsedDays){
+var rescued = {}; (rescuedDays || []).forEach(function(k){ rescued[k] = true; });
+var used = {}; (rescueUsedDays || []).forEach(function(k){ used[k] = true; });
+var pass = 0;
+for(;;){
+pass++;
+var cycleStart = startKey; var run = 0; var day = startKey; var issued = []; var added = false; var guard = 0;
+while(day <= todayK && guard < 800){
+guard++;
+var e = agg[day];
+if(streakDayBoth(e) && !used[day]){
+used[day] = true;
+var k = dayKeyAdd(day, -1);
+while(k >= cycleStart && (streakDayClear(agg[k]) || rescued[k])) k = dayKeyAdd(k, -1);
+if(k >= cycleStart){ rescued[k] = true; added = true; break; }
+}
+if(streakDayClear(e) || rescued[day]){
+run++;
+if(run >= STREAK_GOAL_DAYS){ issued.push(day); cycleStart = dayKeyAdd(day, 1); run = 0; }
+} else { run = 0; }
+day = dayKeyAdd(day, 1);
+}
+if(!added || pass > 400){
+return { rescuedDays:Object.keys(rescued).sort(), rescueUsedDays:Object.keys(used).sort(), issuedDays:issued, cycleStartKey:cycleStart };
+}
+}
+}
+/* 直近の updateStreak で新しく救済された日のキー（結果画面でのお知らせ用） */
+var streakLastRescued = [];
+/* 券の発行チェック：サイクル開始日から今日までを走査し、救済も発生させながら、連続30日に到達した日に券を1枚発行する。
    発行したら次のサイクルは翌日から数え直す。新たに発行したら true を返す */
 function updateStreak(){
 var st = streakState();
 var agg = streakDayAgg(store.sessions);
 var keys = Object.keys(agg).sort();
-if(!keys.length) return false;
+if(!keys.length){ streakLastRescued = []; return false; }
 var todayK = dayKeyOf(new Date());
 var start = st.cycleStartKey || keys[0];
-if(start > todayK) return false;
-var run = 0; var day = start; var issued = false; var guard = 0;
-while(day <= todayK && guard < 800){
-if(streakDayClear(agg[day])){
-run++;
-if(run >= STREAK_GOAL_DAYS){
+if(start > todayK){ streakLastRescued = []; return false; }
+var beforeRescued = {};
+st.rescuedDays.forEach(function(k){ beforeRescued[k] = true; });
+var res = computeStreak(agg, start, todayK, st.rescuedDays, st.rescueUsed);
+streakLastRescued = res.rescuedDays.filter(function(k){ return !beforeRescued[k]; });
+var changed = false;
+if(res.rescuedDays.join(",") !== st.rescuedDays.join(",")){ st.rescuedDays = res.rescuedDays; changed = true; }
+if(res.rescueUsedDays.join(",") !== st.rescueUsed.join(",")){ st.rescueUsed = res.rescueUsedDays; changed = true; }
+var issued = false;
+res.issuedDays.forEach(function(day){
 var dup = st.coupons.some(function(c){ return c.earnedKey === day; });
 if(!dup){
 st.coupons.push({ id:"cp" + Date.now().toString(36) + Math.random().toString(36).slice(2,6), date:new Date().toISOString(), earnedKey:day, status:"unused", appliedDate:null, usedDate:null });
 issued = true;
 }
-st.cycleStartKey = dayKeyAdd(day, 1);
-run = 0;
-}
-} else { run = 0; }
-day = dayKeyAdd(day, 1); guard++;
-}
-if(issued) saveStore();
+});
+if(res.issuedDays.length) st.cycleStartKey = res.cycleStartKey;
+if(issued) changed = true;
+if(changed) saveStore();
 return issued;
 }
 function couponStatusLabel(c){ return c.status==="used" ? "使用済み" : (c.status==="applied" ? "申請中" : "未使用"); }
@@ -2899,6 +2942,13 @@ var en = t ? (t.endless||0) : 0;
 h += "<p class=\"note\" style=\"font-weight:700;color:var(--ink);margin:6px 0 2px\">Bルート：5分エンドレス 今日 " + en + "/" + STREAK_ENDLESS_GOAL + " 回" + (en >= STREAK_ENDLESS_GOAL ? " ✓" : "") + "</p>";
 if(info.todayClear){ h += "<p class=\"note\" style=\"font-weight:800;color:#0a7d3b\">🎉 今日はクリア！ この調子で続けよう。</p>"; }
 else if(info.run > 0){ h += "<p class=\"note\">今日クリアすると連続 " + (info.run + 1) + " 日になるよ。</p>"; }
+if(info.todayBoth){
+h += "<p class=\"note\" style=\"font-weight:800;color:#0a7d3b\">🎉 今日はA・B両方達成！ すごい！</p>";
+if(info.rescuedRecent){ h += "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">🩹 救済で " + fmtDayKey(info.rescuedRecent) + " の分もクリアになったよ。</p>"; }
+else { h += "<p class=\"note\">🩹 救済の対象になる未クリア日はなかったよ（救済は持ち越しできません）。</p>"; }
+} else if(info.rescuedRecent){
+h += "<p class=\"note\">🩹 救済で " + fmtDayKey(info.rescuedRecent) + " がクリアになっているよ。</p>";
+}
 if(unused || applied){ h += "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">🎫 500円券：" + (unused ? "未使用 " + unused + " 枚" : "") + (applied ? " 申請中 " + applied + " 枚" : "") + "（お小遣い交換の画面で使えるよ）</p>"; }
 var hasBySub = (store.sessions||[]).some(function(s){ return s && s.bySub; });
 if(!hasBySub){ h += "<p class=\"note\">📌 教科ごとの回答数は、今日から記録が始まります（連続日数は記録のある日から数えます）。</p>"; }
@@ -3056,6 +3106,9 @@ streak: { title: "🔥 連続プレイ特典（5教科チャレンジ）", html:
 "<p>数えるのは、ポイント精算の対象になるセッションだけです（手書きの見比べ練習は数えません）。教科ごとの回答数は、この機能が入ってから記録が始まっているので、連続日数は<b>記録のある日から</b>数えます。</p>" +
 "<h4>30日連続で500円券</h4>" +
 "<p>クリアした日が<b>30日連続</b>続くと、<b>🎫 500円券</b>が1枚もらえます。1日でもクリアできない日があると、連続は0から数え直しです。券をもらったら、次の券に向けたカウントも0から始まります（連続日数の記録自体は残ります）。</p>" +
+"<h4>救済（A・B両方達成の特典）</h4>" +
+"<p>同じ日に<b>AルートとBルートの両方</b>を達成すると、その日のクリアに加えて<b>救済</b>が1回発生します。救済は、今のサイクル（前回500円券をもらった日の翌日以降）の中で、<b>まだクリアできていない日のうち一番新しい1日</b>をクリア扱いにします。途切れてしまった連続が、これでつながり直すことがあります。</p>" +
+"<p>未クリアの日がないときの救済は<b>無駄</b>になります（持ち越しや貯金はできません）。救済でクリアになった日は、カレンダーに 🩹 の印が付きます。</p>" +
 "<h4>500円券の使い方</h4>" +
 "<p>券はお小遣い交換の画面に貯まります。「使う」を押すと親に申請され、実際にもらったら親が「使用済み」にします。</p>" +
 "<p>500円券は<b>ポイントとは完全に別のボーナス</b>です。ポイント残高・お得枠・「今月の交換済み金額」のどれにも影響しません（使うときもポイントは減りません）。</p>" },
@@ -3444,7 +3497,7 @@ if(!pdCalView) pdCalView = { y:now.getFullYear(), m:now.getMonth() };
 if(!pdCalSel) pdCalSel = dayKeyOf(now);
 var sessions = (snap && snap.sessions) || [];
 var exchanges = (snap && snap.exchanges) || [];
-var agg = aggregateDays(sessions, exchanges);
+var agg = aggregateDays(sessions, exchanges, (snap && snap.streak && snap.streak.rescuedDays) || []);
 var noteHtml = "";
 if(sessions.length){
 var fd = new Date(sessions[sessions.length-1].date);
@@ -3453,7 +3506,7 @@ noteHtml = "<p class=\"note\">📌 履歴は"+(fd.getMonth()+1)+"月"+fd.getDate
 noteHtml = "<p class=\"note\">📌 まだプレイ履歴が届いていません。</p>";
 }
 box.innerHTML = "<div style=\"display:flex;align-items:center;justify-content:space-between;margin-bottom:6px\"><button class=\"btn btn-ghost btn-sm\" id=\"pd-cal-prev\">◀ 前月</button><span style=\"font-weight:900\">"+pdCalView.y+"年"+(pdCalView.m+1)+"月</span><button class=\"btn btn-ghost btn-sm\" id=\"pd-cal-next\">翌月 ▶</button></div>" + calendarHtml(pdCalView.y, pdCalView.m, agg, pdCalSel) + noteHtml;
-det.innerHTML = dayDetailHtml(pdCalSel, sessions, exchanges);
+det.innerHTML = dayDetailHtml(pdCalSel, sessions, exchanges, (snap && snap.streak && snap.streak.rescuedDays) || []);
 var pb = document.getElementById("pd-cal-prev");
 if(pb) pb.addEventListener("click", function(){ pdCalView.m--; if(pdCalView.m<0){ pdCalView.m = 11; pdCalView.y--; } famRenderParent(); });
 var nb = document.getElementById("pd-cal-next");
@@ -3468,11 +3521,14 @@ var box = document.getElementById("pd-streak");
 var ul = document.getElementById("pd-coupons");
 if(!box || !ul) return;
 var st = (snap && snap.streak) || null;
-var info = streakInfoFor((snap && snap.sessions) || [], st ? st.cycleStartKey : null);
+var info = streakInfoFor((snap && snap.sessions) || [], st ? st.cycleStartKey : null, st ? (st.rescuedDays || []) : []);
 var h = "<p class=\"note\" style=\"font-size:14px;color:var(--ink)\">🔥 連続クリア：" + info.run + "日" + (info.todayClear ? "（今日もクリア済み）" : "（今日はまだ未クリア）") + "<br>次の500円券まで：あと " + info.remain + " 日（このサイクル " + info.cycle + " / " + STREAK_GOAL_DAYS + " 日）</p>";
 var t = info.today;
 if(t && (t.hasBySub || t.endless)){
 h += "<p class=\"note\" style=\"color:var(--ink)\">今日の教科別回答数：" + FAV_SUBJECTS.map(function(s){ var n = t.bySub[s]||0; return SUBJECTS[s] + " " + n + "問" + (n >= STREAK_SUBJECT_GOAL ? " ✓" : ""); }).join("／") + "／エンドレス " + (t.endless||0) + "回</p>";
+}
+if(st && st.rescuedDays && st.rescuedDays.length){
+h += "<p class=\"note\" style=\"color:var(--ink)\">🩹 救済でクリアになった日：" + st.rescuedDays.map(function(k){ var p = String(k).split("-"); return (+p[1]) + "月" + (+p[2]) + "日"; }).join("、") + "（カレンダーでは 🩹 で表示されます）</p>";
 }
 h += "<p class=\"note\">500円券はポイント・お得枠とは別枠のボーナスです（交換の集計には含まれません）。</p>";
 box.innerHTML = h;

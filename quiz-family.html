@@ -130,10 +130,11 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 .selfcheck .answer{font-size:24px;font-weight:900;text-align:center;margin:6px 0;letter-spacing:.05em}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal-wd{text-align:center;font-weight:800;font-size:12px;color:var(--muted);padding:2px 0}
-.cal-day{width:100%;min-height:52px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-family:inherit}
+.cal-day{width:100%;min-height:62px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-family:inherit}
 .cal-day .cal-dnum{font-weight:800;font-size:14px;line-height:1.1}
 .cal-day .cal-pt{font-size:11px;font-weight:800;color:#b8860b}
 .cal-day .cal-mk{font-size:11px;line-height:1}
+.cal-day .cal-dots{font-size:7px;line-height:1.1;letter-spacing:1px}
 .cal-played{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,var(--card))}
 .cal-today{outline:2px solid var(--blue);outline-offset:-2px}
 .cal-sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--card))}
@@ -155,6 +156,12 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <p class="note" style="color:#6b5a1e;margin:2px 0">💴 お得レート（1ポイント＝1円）には教科ごとの「お得枠」があるよ。くわしくは右下の「？」へ。</p>
 <button class="btn" id="btn-to-wallet" style="background:#1a2340;color:#fff;margin-top:8px">💴 ポイントをお小遣いに交換する</button>
 <button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button>
+</div>
+
+<div class="card has-help">
+<h3 style="margin-top:0">🔥 5教科チャレンジ（連続プレイ特典）</h3>
+<div id="streak-main"></div>
+<button class="help-q" data-help="streak" aria-label="連続プレイ特典のルール（ヘルプ）">？</button>
 </div>
 
 <div class="stats" aria-label="これまでの記録">
@@ -248,6 +255,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div class="card has-help"><h3 style="margin-top:0">👛 ポイント台帳</h3><div id="pd-ledger"></div><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
 <div class="card has-help"><h3 style="margin-top:0">💴 今月の交換と教科別お得枠（残高は繰り越し・上限1,200円分）</h3><div id="pd-month"></div><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
 <div class="card has-help"><h3 style="margin-top:0">💰 交換申請リスト</h3><ul id="pd-exchanges"></ul><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
+<div class="card has-help"><h3 style="margin-top:0">🔥 連続プレイと500円券</h3><div id="pd-streak"></div><ul id="pd-coupons"></ul><button class="help-q" data-help="streak" aria-label="連続プレイ特典のルール（ヘルプ）">？</button></div>
 <div class="card"><h3 style="margin-top:0">❌ まちがい問題（教科別）</h3><div id="pd-wrong"></div></div>
 <div class="card has-help"><h3 style="margin-top:0">📅 カレンダー（プレイ履歴）</h3><div id="pd-cal"></div><div id="pd-cal-detail"></div><button class="help-q" data-help="history" aria-label="カレンダーと履歴について（ヘルプ）">？</button></div>
 </div>
@@ -436,6 +444,12 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <ul class="list" id="ex-history"></ul>
 <p class="note">「申請中」は、親から実際にお小遣いをもらったら「完了にする」を押してね。まちがえた申請は「キャンセル」でポイントが残高に戻ります。</p>
 <button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button>
+</div>
+
+<div class="card has-help">
+<h3 style="margin-top:0">🎫 500円券</h3>
+<div id="coupon-area"></div>
+<button class="help-q" data-help="streak" aria-label="連続プレイ特典のルール（ヘルプ）">？</button>
 </div>
 
 <div class="card has-help">
@@ -1148,7 +1162,7 @@ q.yomi = YOMI[q.t] || (conv !== q.t ? conv : null);
 
 /* ============ 保存（localStorage：この端末のみ） ============ */
 var KEY = "chu1quiz_kaizo_v1";
-function defaultStore(){ return { totalPoints:0, totalCorrect:0, totalAttempts:0, bestEndless:null, history:[], sessions:[], wrong:{}, exchanges:[], fav:null };}
+function defaultStore(){ return { totalPoints:0, totalCorrect:0, totalAttempts:0, bestEndless:null, history:[], sessions:[], wrong:{}, exchanges:[], fav:null, streak:null };}
 function usedPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="cancelled" ? 0 : ex.points); }, 0); }
 function balancePoints(){ return Math.max(0, store.totalPoints - usedPoints()); }
 function pendingPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="pending" ? ex.points : 0); }, 0); }
@@ -1346,6 +1360,7 @@ $("st-detail").textContent = "まだ記録がありません。まずは1回あ�
 }
 updatePoolNote();
 renderBreakdown();
+renderStreakCard();
 }
 function updatePoolNote(){
 var btn = $("btn-start");
@@ -2407,10 +2422,12 @@ var rec = { date:new Date().toISOString(), mode:modeLabel(), subject: sel.subjec
 if(total>0){
 /* セッション履歴を保存する（カレンダー・履歴表示専用。見比べ練習のみの回は total=0 なので対象外） */
 if(!store.sessions) store.sessions = [];
-store.sessions.unshift({ date:new Date().toISOString(), mode:rec.mode, subject:rec.subject, total:total, correct:quiz.correct, wrong:wrongCount, points:settledPoints, credit:computeCredits(quiz.answers) });
+store.sessions.unshift({ date:new Date().toISOString(), mode:rec.mode, subject:rec.subject, total:total, correct:quiz.correct, wrong:wrongCount, points:settledPoints, credit:computeCredits(quiz.answers), bySub:countBySubjectAnswered(quiz.answers) });
 pruneSessions();
 store.history.unshift(rec); store.history = store.history.slice(0,30); saveStore();}
 else if(settledPoints>0){ saveStore(); }
+/* 連続プレイ特典：このセッションで30日連続クリアに到達したら500円券を発行する */
+var gotCoupon = total>0 ? updateStreak() : false;
 lastResult = { rec:rec, isNewBest:isNewBest, timeUp:timeUp, answers:quiz.answers.slice()};
 quiz = null;
 $("r-title").textContent = timeUp? "⏰ 時間切れ！ 結果発表": "🎉 結果発表！";
@@ -2419,7 +2436,7 @@ $("r-summary").textContent = (total? total+"問中 "+rec.correct+"問正解（�
 var bd = $("r-breakdown"); if(bd) bd.textContent = total? ("正解 "+rec.correct+" ・ 不正解 "+wrongCount+" ・ 精算で ＋"+settledPoints+"ポイント（正解 − 不正解、0未満は0）"): "";
 $("r-sub").textContent = rec.mode+" ／ "+rec.subject+" ／ "+rec.termLabel+" ／ "+rec.atype;
 $("r-best").textContent = isNewBest? "🏆 エンドレスのベストスコア更新！": (store.bestEndless? "エンドレスのベスト："+store.bestEndless.points+"ポイント（精算後）": "");
-$("r-balance").textContent = "👛 今回 精算で +"+settledPoints+"ポイント加算！ 残高は "+balancePoints()+"ポイント（＝"+balancePoints()+"円分）だよ";
+$("r-balance").textContent = "👛 今回 精算で +"+settledPoints+"ポイント加算！ 残高は "+balancePoints()+"ポイント（＝"+balancePoints()+"円分）だよ" + (gotCoupon ? " 🎫 30日連続クリア達成！ 500円券を1枚ゲットしたよ（お小遣い交換の画面で使えるよ）" : "");
 var ul = $("r-list"); ul.innerHTML = "";
 lastResult.answers.forEach(function(a, i){
 var li = document.createElement("li");
@@ -2452,7 +2469,8 @@ exchanges:(store.exchanges||[]).map(function(ex){ return { id:ex.id, date:ex.dat
 favQuota:(function(){ var b = favState().bal; var o = {}; FAV_SUBJECTS.forEach(function(s){ o[SUBJECTS[s]] = b[s]; }); return o; })(),
 favMonth:favMonthKey(),
 monthExchangedYen:monthlyExchangedYen(),
-sessions:(function(){ var cutoff = Date.now() - 90*24*60*60*1000; return (store.sessions||[]).filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).map(function(s){ var cr = {}; if(s.credit){ Object.keys(s.credit).forEach(function(k){ if(s.credit[k]) cr[k] = s.credit[k]; }); } return { date:s.date, mode:s.mode, subject:s.subject, total:s.total, correct:s.correct, wrong:s.wrong, points:s.points, credit:cr }; }); })()
+sessions:(function(){ var cutoff = Date.now() - 90*24*60*60*1000; return (store.sessions||[]).filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).map(function(s){ var cr = {}; if(s.credit){ Object.keys(s.credit).forEach(function(k){ if(s.credit[k]) cr[k] = s.credit[k]; }); } var bs = {}; if(s.bySub){ Object.keys(s.bySub).forEach(function(k){ if(s.bySub[k]) bs[k] = s.bySub[k]; }); } return { date:s.date, mode:s.mode, subject:s.subject, total:s.total, correct:s.correct, wrong:s.wrong, points:s.points, credit:cr, bySub:bs }; }); })(),
+streak:(function(){ var st = streakState(); return { cycleStartKey:st.cycleStartKey, coupons:st.coupons.map(function(c){ return { id:c.id, date:c.date, earnedKey:c.earnedKey, status:c.status, appliedDate:c.appliedDate||null, usedDate:c.usedDate||null }; }) }; })()
 };
 }
 function buildRecordCode(){
@@ -2588,6 +2606,7 @@ var favHtml = FAV_SUBJECTS.map(function(s){ var r = favRemaining(s); return "<di
 favHtml += "<div style=\"font-weight:700;margin-top:4px\">⭐ お得枠 合計：残高"+favTotalRemaining()+"円分（お得レート 1ポイント＝1円）／ 今月の交換済み："+monthlyExchangedYen()+"円 ／ お得枠は翌月に繰り越せるよ（残高の上限は教科ごとに1,200円分）／ 枠を超えた分は1円＝5ポイント</div>";
 $("w-fav").innerHTML = favHtml;
 renderCalendar();
+renderCoupons();
 updateExPreview();
 var ul = $("ex-history"); ul.innerHTML = "";
 var list = (store.exchanges||[]).slice();
@@ -2622,8 +2641,12 @@ function dayKeyOf(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2
 function hmOf(d){ return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
 function aggregateDays(sessions, exchanges){
 var map = {};
-(sessions||[]).forEach(function(s){ if(!s || !s.date) return; var k = dayKeyOf(new Date(s.date)); if(!map[k]) map[k] = { points:0, plays:0, exchange:false }; map[k].points += (s.points||0); map[k].plays++; });
-(exchanges||[]).forEach(function(ex){ if(!ex || !ex.date || ex.status==="cancelled") return; var k = dayKeyOf(new Date(ex.date)); if(!map[k]) map[k] = { points:0, plays:0, exchange:false }; map[k].exchange = true; });
+function blankDay(){ return { points:0, plays:0, exchange:false, bySub:{}, endless:0, hasBySub:false, clear:false }; }
+(sessions||[]).forEach(function(s){ if(!s || !s.date) return; var k = dayKeyOf(new Date(s.date)); if(!map[k]) map[k] = blankDay(); map[k].points += (s.points||0); map[k].plays++;
+if(s.bySub){ map[k].hasBySub = true; Object.keys(s.bySub).forEach(function(sub){ map[k].bySub[sub] = (map[k].bySub[sub]||0) + (s.bySub[sub]||0); }); }
+if(s.mode==="5分エンドレス") map[k].endless++; });
+(exchanges||[]).forEach(function(ex){ if(!ex || !ex.date || ex.status==="cancelled") return; var k = dayKeyOf(new Date(ex.date)); if(!map[k]) map[k] = blankDay(); map[k].exchange = true; });
+Object.keys(map).forEach(function(k){ map[k].clear = streakDayClear(map[k]); });
 return map;
 }
 function calendarHtml(y, m, agg, selectedKey){
@@ -2639,6 +2662,8 @@ var a = agg[key];
 var cls = "cal-day"+(a && a.plays ? " cal-played" : "")+(key===todayKey ? " cal-today" : "")+(key===selectedKey ? " cal-sel" : "");
 h += "<button type=\"button\" class=\""+cls+"\" data-cal-day=\""+key+"\"><span class=\"cal-dnum\">"+d+"</span>";
 if(a && a.points>0) h += "<span class=\"cal-pt\">+"+a.points+"P</span>";
+if(a && a.clear) h += "<span class=\"cal-mk\">🔥</span>";
+if(a && a.hasBySub){ var dots = FAV_SUBJECTS.filter(function(s){ return (a.bySub[s]||0) >= STREAK_SUBJECT_GOAL; }).map(function(s){ return "<span style=\"color:"+SUBJECT_DOT_COLORS[s]+"\">●</span>"; }).join(""); if(dots) h += "<span class=\"cal-dots\">"+dots+"</span>"; }
 if(a && a.exchange) h += "<span class=\"cal-mk\">💸</span>";
 h += "</button>";
 }
@@ -2654,12 +2679,18 @@ var items = [];
 (sessions||[]).forEach(function(s){ if(s && s.date && dayKeyOf(new Date(s.date))===key) items.push({ t:new Date(s.date), kind:"play", s:s }); });
 (exchanges||[]).forEach(function(ex){ if(ex && ex.date && dayKeyOf(new Date(ex.date))===key) items.push({ t:new Date(ex.date), kind:"ex", ex:ex }); });
 items.sort(function(a,b){ return a.t - b.t; });
-if(!items.length) return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p><p class=\"note\">この日の記録はありません。</p>";
+var dayAgg = aggregateDays((sessions||[]).filter(function(s){ return s && s.date && dayKeyOf(new Date(s.date))===key; }), [])[key];
+var sumHtml = "";
+if(dayAgg && (dayAgg.hasBySub || dayAgg.endless)){
+var subLine = FAV_SUBJECTS.map(function(s){ var n = dayAgg.bySub[s]||0; return SUBJECTS[s]+" "+n+"問"+(n>=STREAK_SUBJECT_GOAL ? " ✓" : ""); }).join("／");
+sumHtml = "<p class=\"note\" style=\"color:var(--ink)\">教科別の回答数："+subLine+"<br>5分エンドレス："+dayAgg.endless+"回"+(dayAgg.clear ? "<br><b>🔥 この日は「5教科チャレンジ」クリア！</b>" : "")+"</p>";
+}
+if(!items.length) return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p>"+sumHtml+"<p class=\"note\">この日の記録はありません。</p>";
 var lis = items.map(function(it){
 if(it.kind==="play"){ var s = it.s; return "<li>🎮 "+hmOf(it.t)+"｜"+s.mode+"・"+s.subject+"｜"+s.total+"問中 "+s.correct+"問正解・不正解 "+s.wrong+"問 → ＋"+s.points+"P</li>"; }
 var ex = it.ex; return "<li>💸 "+hmOf(it.t)+"｜お小遣い交換："+ex.points+"ポイント → "+exYenOf(ex)+"円（"+statusLabel(ex.status)+"）</li>";
 }).join("");
-return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p><ul class=\"list\">"+lis+"</ul>";
+return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p>"+sumHtml+"<ul class=\"list\">"+lis+"</ul>";
 }
 function renderCalendar(){
 var tEl = $("cal-today"); if(!tEl) return;
@@ -2690,6 +2721,148 @@ $("cal-prev").addEventListener("click", function(){ if(!calView) calView = { y:n
 $("cal-next").addEventListener("click", function(){ if(!calView) calView = { y:new Date().getFullYear(), m:new Date().getMonth() }; calView.m++; if(calView.m>11){ calView.m = 0; calView.y++; } renderCalendar(); });
 $("cal-grid").addEventListener("click", function(ev){ var b = ev.target.closest ? ev.target.closest("[data-cal-day]") : null; if(!b) return; calSel = b.getAttribute("data-cal-day"); renderCalendar(); });
 $("sess-more").addEventListener("click", function(){ sessShown += 10; renderRecentSessions(); });
+
+/* ============ 連続プレイ特典（5教科チャレンジ：30日連続クリアで500円券） ============
+   今日クリアの条件（どちらか一方）：
+   Aルート＝5教科すべてでその日に10問以上「回答」する（精算対象セッションのみ。見比べ練習は含めない）
+   Bルート＝5分間エンドレスをその日に5回プレイする（精算対象として記録されたセッションが5回）
+   500円券はポイント残高・お得枠・今月の交換済み金額のいずれにも影響しない、完全に別枠のボーナス。 */
+var STREAK_GOAL_DAYS = 30;
+var STREAK_SUBJECT_GOAL = 10;
+var STREAK_ENDLESS_GOAL = 5;
+var SUBJECT_DOT_COLORS = { kokugo:"#ff5da2", math:"#2f6bff", english:"#7c5cff", science:"#00a8a8", social:"#ff9f1a" };
+/* セッションの回答を教科別に数える（精算対象のみ。見比べ練習＝excluded は含めない）。0の教科は省いて返す */
+function countBySubjectAnswered(answers){
+var o = {};
+(answers||[]).forEach(function(a){ if(!a || a.excluded || !a.q || !a.q.s) return; o[a.q.s] = (o[a.q.s]||0) + 1; });
+return o;
+}
+function streakState(){
+if(!store.streak || typeof store.streak !== "object") store.streak = { coupons:[], cycleStartKey:null };
+if(!Array.isArray(store.streak.coupons)) store.streak.coupons = [];
+if(store.streak.cycleStartKey === undefined) store.streak.cycleStartKey = null;
+return store.streak;
+}
+function dayKeyAdd(key, delta){ var p = key.split("-"); var d = new Date(+p[0], +p[1]-1, +p[2]); d.setDate(d.getDate()+delta); return dayKeyOf(d); }
+/* 日別の集計（aggregateDays と同じ形）を作る。連続判定はこちらを使う */
+function streakDayAgg(sessions){ return aggregateDays(sessions, []); }
+function streakDayClear(e){
+if(!e) return false;
+if((e.endless||0) >= STREAK_ENDLESS_GOAL) return true;
+if(!e.hasBySub) return false;
+return FAV_SUBJECTS.every(function(s){ return (e.bySub[s]||0) >= STREAK_SUBJECT_GOAL; });
+}
+/* 連続日数とサイクル進捗を計算する（純粋関数：親ダッシュボードでもスナップショットから同じ計算ができる） */
+function streakInfoFor(sessions, cycleStartKey){
+var agg = streakDayAgg(sessions);
+var todayK = dayKeyOf(new Date());
+var yK = dayKeyAdd(todayK, -1);
+function runEndingAt(key, fromKey){ var n = 0; var k = key; while(streakDayClear(agg[k]) && (!fromKey || k >= fromKey)){ n++; k = dayKeyAdd(k, -1); } return n; }
+var todayClear = streakDayClear(agg[todayK]);
+var baseKey = todayClear ? todayK : yK;
+var run = runEndingAt(baseKey, null);
+var cycle = runEndingAt(baseKey, cycleStartKey || null);
+return { agg:agg, todayK:todayK, today:(agg[todayK]||null), todayClear:todayClear, run:run, cycle:cycle, remain:Math.max(0, STREAK_GOAL_DAYS - cycle) };
+}
+function streakInfo(){ return streakInfoFor(store.sessions, streakState().cycleStartKey); }
+/* 券の発行チェック：サイクル開始日から今日までを走査し、連続30日に到達した日に券を1枚発行する。
+   発行したら次のサイクルは翌日から数え直す。新たに発行したら true を返す */
+function updateStreak(){
+var st = streakState();
+var agg = streakDayAgg(store.sessions);
+var keys = Object.keys(agg).sort();
+if(!keys.length) return false;
+var todayK = dayKeyOf(new Date());
+var start = st.cycleStartKey || keys[0];
+if(start > todayK) return false;
+var run = 0; var day = start; var issued = false; var guard = 0;
+while(day <= todayK && guard < 800){
+if(streakDayClear(agg[day])){
+run++;
+if(run >= STREAK_GOAL_DAYS){
+var dup = st.coupons.some(function(c){ return c.earnedKey === day; });
+if(!dup){
+st.coupons.push({ id:"cp" + Date.now().toString(36) + Math.random().toString(36).slice(2,6), date:new Date().toISOString(), earnedKey:day, status:"unused", appliedDate:null, usedDate:null });
+issued = true;
+}
+st.cycleStartKey = dayKeyAdd(day, 1);
+run = 0;
+}
+} else { run = 0; }
+day = dayKeyAdd(day, 1); guard++;
+}
+if(issued) saveStore();
+return issued;
+}
+function couponStatusLabel(c){ return c.status==="used" ? "使用済み" : (c.status==="applied" ? "申請中" : "未使用"); }
+/* 子供が券の「使う」を押す：申請中にする（ポイント・お得枠・月次金額には一切触れない） */
+function couponApply(id){
+var st = streakState();
+var c = st.coupons.filter(function(x){ return x.id===id; })[0];
+if(!c || c.status !== "unused") return;
+c.status = "applied"; c.appliedDate = new Date().toISOString();
+saveStore();
+if(window.renderWallet) renderWallet();
+if(window.renderHome) renderHome();
+}
+/* ホームの進捗カード */
+function renderStreakCard(){
+var main = $("streak-main"); if(!main) return;
+var info = streakInfo();
+var st = streakState();
+var unused = st.coupons.filter(function(c){ return c.status==="unused"; }).length;
+var applied = st.coupons.filter(function(c){ return c.status==="applied"; }).length;
+var h = "<div style=\"font-size:20px;font-weight:900\">🔥 連続 " + info.run + " 日" + (info.todayClear ? "（今日もクリア済み🎉）" : "") + "</div>";
+h += "<p class=\"note\" style=\"font-size:14px;color:var(--ink);margin:2px 0\">次の500円券まで：あと <b>" + info.remain + " 日</b>（このサイクル " + info.cycle + " / " + STREAK_GOAL_DAYS + " 日）</p>";
+h += "<div style=\"background:#eee;border-radius:6px;height:12px;overflow:hidden;margin:4px 0 8px\"><div style=\"width:" + Math.round(info.cycle / STREAK_GOAL_DAYS * 100) + "%;background:#ff7a45;height:12px\"></div></div>";
+var t = info.today;
+h += "<p class=\"note\" style=\"font-weight:700;color:var(--ink);margin:4px 0 2px\">今日の進捗（Aルート：各教科" + STREAK_SUBJECT_GOAL + "問）</p>";
+h += FAV_SUBJECTS.map(function(s){ var n = (t && t.bySub[s]) || 0; var done = n >= STREAK_SUBJECT_GOAL; return "<div style=\"display:flex;align-items:center;gap:8px;margin:2px 0\"><span style=\"width:3em;font-weight:700\">" + SUBJECTS[s] + "</span><div style=\"flex:1;background:#eee;border-radius:6px;height:10px;overflow:hidden\"><div style=\"width:" + Math.min(100, Math.round(n / STREAK_SUBJECT_GOAL * 100)) + "%;background:" + SUBJECT_DOT_COLORS[s] + ";height:10px\"></div></div><span style=\"font-weight:700;white-space:nowrap\">" + n + "/" + STREAK_SUBJECT_GOAL + (done ? " ✓" : "") + "</span></div>"; }).join("");
+var en = t ? (t.endless||0) : 0;
+h += "<p class=\"note\" style=\"font-weight:700;color:var(--ink);margin:6px 0 2px\">Bルート：5分エンドレス 今日 " + en + "/" + STREAK_ENDLESS_GOAL + " 回" + (en >= STREAK_ENDLESS_GOAL ? " ✓" : "") + "</p>";
+if(info.todayClear){ h += "<p class=\"note\" style=\"font-weight:800;color:#0a7d3b\">🎉 今日はクリア！ この調子で続けよう。</p>"; }
+else if(info.run > 0){ h += "<p class=\"note\">今日クリアすると連続 " + (info.run + 1) + " 日になるよ。</p>"; }
+if(unused || applied){ h += "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">🎫 500円券：" + (unused ? "未使用 " + unused + " 枚" : "") + (applied ? " 申請中 " + applied + " 枚" : "") + "（お小遣い交換の画面で使えるよ）</p>"; }
+var hasBySub = (store.sessions||[]).some(function(s){ return s && s.bySub; });
+if(!hasBySub){ h += "<p class=\"note\">📌 教科ごとの回答数は、今日から記録が始まります（連続日数は記録のある日から数えます）。</p>"; }
+main.innerHTML = h;
+}
+/* お小遣い交換画面の500円券カード */
+function renderCoupons(){
+var box = $("coupon-area"); if(!box) return;
+var st = streakState();
+box.innerHTML = "";
+var info = streakInfo();
+var head = document.createElement("p");
+head.className = "note";
+head.style.cssText = "font-size:14px;color:var(--ink);margin-top:0";
+head.textContent = "🔥 5教科チャレンジ：連続 " + info.run + " 日／次の券まであと " + info.remain + " 日。券はポイントやお得枠とは別のボーナスで、使うときもポイントは減りません。";
+box.appendChild(head);
+if(!st.coupons.length){
+var p = document.createElement("p"); p.className = "note"; p.textContent = "まだ500円券はありません。30日連続クリアで1枚もらえるよ。";
+box.appendChild(p); return;
+}
+var ul = document.createElement("ul"); ul.className = "list";
+st.coupons.slice().reverse().forEach(function(c){
+var li = document.createElement("li");
+var d = c.date ? new Date(c.date) : null;
+var hd = document.createElement("div");
+hd.textContent = "🎫 500円券（" + (d ? d.toLocaleDateString("ja-JP") : "") + " ゲット）― " + couponStatusLabel(c);
+li.appendChild(hd);
+if(c.status === "unused"){
+var b = document.createElement("button"); b.className = "btn btn-primary btn-sm"; b.textContent = "使う"; b.style.marginTop = "6px";
+b.addEventListener("click", function(){ couponApply(c.id); });
+li.appendChild(b);
+var n = document.createElement("p"); n.className = "note"; n.textContent = "「使う」を押すと親に伝わります。実際にもらったら、親が「使用済み」にしてくれるよ。";
+li.appendChild(n);
+} else if(c.status === "applied"){
+var n2 = document.createElement("p"); n2.className = "note"; n2.textContent = "親に申請中です。もらえるのを待ってね。";
+li.appendChild(n2);
+}
+ul.appendChild(li);
+});
+box.appendChild(ul);
+}
 
 function exchangeLineText(ex){
 return "💴【お小遣い交換のお願い】中1 5教科クイズ 改造版\n" +
@@ -2787,6 +2960,17 @@ history: { title: "📅 カレンダーと履歴", html:
 "<h4>履歴が残る期間</h4>" +
 "<p>日別の履歴は、この機能が入ってから記録が始まりました。<b>記録開始日より前のプレイは日別の履歴がありません</b>（カレンダーの下に記録開始日が表示されます）。過去の分も、累計ポイントにはちゃんと含まれています。</p>" +
 "<p>履歴は端末内に直近180日分（最大500件）保存され、親用ダッシュボードには直近90日分が届きます。</p>" },
+streak: { title: "🔥 連続プレイ特典（5教科チャレンジ）", html:
+"<h4>「今日クリア」の条件</h4>" +
+"<p>次の<b>どちらか一方</b>を満たした日が「クリア」です。</p>" +
+"<ul><li><b>Aルート</b>：5教科（国語・数学・英語・理科・社会）すべてで、その日に<b>10問以上</b>回答する</li>" +
+"<li><b>Bルート</b>：<b>5分間エンドレスをその日に5回</b>プレイする</li></ul>" +
+"<p>数えるのは、ポイント精算の対象になるセッションだけです（手書きの見比べ練習は数えません）。教科ごとの回答数は、この機能が入ってから記録が始まっているので、連続日数は<b>記録のある日から</b>数えます。</p>" +
+"<h4>30日連続で500円券</h4>" +
+"<p>クリアした日が<b>30日連続</b>続くと、<b>🎫 500円券</b>が1枚もらえます。1日でもクリアできない日があると、連続は0から数え直しです。券をもらったら、次の券に向けたカウントも0から始まります（連続日数の記録自体は残ります）。</p>" +
+"<h4>500円券の使い方</h4>" +
+"<p>券はお小遣い交換の画面に貯まります。「使う」を押すと親に申請され、実際にもらったら親が「使用済み」にします。</p>" +
+"<p>500円券は<b>ポイントとは完全に別のボーナス</b>です。ポイント残高・お得枠・「今月の交換済み金額」のどれにも影響しません（使うときもポイントは減りません）。</p>" },
 caution: { title: "⚠️ 使うときの注意点", html:
 "<h4>リセットは手動だけ</h4>" +
 "<p>記録は自動では消えません。「データのリセット」から確認して押したときだけ、ポイント残高・総獲得・交換履歴・学習履歴・まちがいリストがすべて消えます。<b>元に戻せない</b>ので注意してください。</p>" +
@@ -2816,6 +3000,7 @@ var el = $("pool-note"); var old = el.textContent; el.textContent = "⚠️ " + 
 setTimeout(function(){ updatePoolNote();}, 4000);
 }
 
+updateStreak();
 renderHome();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -2825,7 +3010,7 @@ renderHome();
 var FAM_FID = "WtQdf0VBOaMSDul1H30eW6Z2";
 var FAM_PASS_HASH = "25b0fbd93caa398c6880da3b2f419d2203a1774a28cdc3b2bf85e09eee216d7c";
 var FAM_CFG = { apiKey: "AIzaSyBKvRzomgOPvUWkVpyr325uM-nB7gdDOo4", authDomain: "chu1-quiz-family.firebaseapp.com", databaseURL: "https://chu1-quiz-family-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "chu1-quiz-family", storageBucket: "chu1-quiz-family.firebasestorage.app", messagingSenderId: "31059518900", appId: "1:31059518900:web:e1658bc2a9971d624b3ee1" };
-var famDb = null, famSnapRef = null, famPaidRef = null, famPaidMap = {}, famSyncTimer = null, famSnapCache = null, famParentStarted = false;
+var famDb = null, famSnapRef = null, famPaidRef = null, famPaidMap = {}, famCouponRef = null, famCouponUsedMap = {}, famSyncTimer = null, famSnapCache = null, famParentStarted = false;
 var famOrigSave = null, famOrigRenderWallet = null;
 function famEsc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function famInit(){
@@ -2837,6 +3022,8 @@ famDb = firebase.database();
 famSnapRef = famDb.ref("families/" + FAM_FID + "/snapshot");
 famPaidRef = famDb.ref("families/" + FAM_FID + "/paid");
 famPaidRef.on("value", function(snap){ famPaidMap = snap.val() || {}; famApplyPaid(); if(famParentStarted) famRenderParent(); });
+famCouponRef = famDb.ref("families/" + FAM_FID + "/couponsUsed");
+famCouponRef.on("value", function(snap){ famCouponUsedMap = snap.val() || {}; famApplyCoupons(); if(famParentStarted) famRenderParent(); });
 return true;
 }catch(e){ return false; }
 }
@@ -2859,6 +3046,23 @@ var changed = false;
 store.exchanges.forEach(function(ex){
 if(famPaidMap[ex.id] && ex.status !== "cancelled" && (ex.status !== "done" || !ex.paid)){
 ex.status = "done"; ex.paid = true; if(!ex.doneDate) ex.doneDate = new Date().toISOString(); changed = true;
+}
+});
+if(changed){
+if(famOrigSave) famOrigSave();
+if(window.renderWallet) renderWallet();
+if(window.renderHome) renderHome();
+}
+}catch(e){}
+}
+/* 親が500円券を「使用済み」にしたら、子供端末の券ステータスへ反映する（交換の支払い済みと同じ仕組み） */
+function famApplyCoupons(){
+try{
+if(!window.store || !store.streak || !store.streak.coupons) return;
+var changed = false;
+store.streak.coupons.forEach(function(c){
+if(famCouponUsedMap[c.id] && c.status !== "used"){
+c.status = "used"; if(!c.usedDate) c.usedDate = new Date().toISOString(); changed = true;
 }
 });
 if(changed){
@@ -2958,6 +3162,8 @@ led.innerHTML = "<p class=\"note\">まだ記録が届いていません。子供
 mon.innerHTML = ""; exUl.innerHTML = ""; wr.innerHTML = "";
 var pc0 = document.getElementById("pd-cal"); if(pc0) pc0.innerHTML = "";
 var pcd0 = document.getElementById("pd-cal-detail"); if(pcd0) pcd0.innerHTML = "";
+var ps0 = document.getElementById("pd-streak"); if(ps0) ps0.innerHTML = "";
+var pcp0 = document.getElementById("pd-coupons"); if(pcp0) pcp0.innerHTML = "";
 return;
 }
 var d = snap.date ? new Date(snap.date) : null;
@@ -3016,6 +3222,7 @@ return "<p style=\"font-weight:800;margin:8px 0 4px\">" + famEsc(s) + "（" + by
 }).join("");
 }
 famRenderParentCal(snap);
+famRenderParentStreak(snap);
 }
 /* 親ダッシュボードのカレンダー（読み取り専用）：子の端末から届いた sessions / exchanges で描く */
 var pdCalView = null, pdCalSel = null;
@@ -3044,6 +3251,45 @@ var nb = document.getElementById("pd-cal-next");
 if(nb) nb.addEventListener("click", function(){ pdCalView.m++; if(pdCalView.m>11){ pdCalView.m = 0; pdCalView.y++; } famRenderParent(); });
 var grid = box.querySelector(".cal-grid");
 if(grid) grid.addEventListener("click", function(ev){ var b = ev.target.closest ? ev.target.closest("[data-cal-day]") : null; if(!b) return; pdCalSel = b.getAttribute("data-cal-day"); famRenderParent(); });
+}
+/* 親ダッシュボード：連続プレイの進捗と500円券の一覧（使用済み確定は couponsUsed パスへ書く） */
+function famRenderParentStreak(snap){
+var box = document.getElementById("pd-streak");
+var ul = document.getElementById("pd-coupons");
+if(!box || !ul) return;
+var st = (snap && snap.streak) || null;
+var info = streakInfoFor((snap && snap.sessions) || [], st ? st.cycleStartKey : null);
+var h = "<p class=\"note\" style=\"font-size:14px;color:var(--ink)\">🔥 連続クリア：" + info.run + "日" + (info.todayClear ? "（今日もクリア済み）" : "（今日はまだ未クリア）") + "<br>次の500円券まで：あと " + info.remain + " 日（このサイクル " + info.cycle + " / " + STREAK_GOAL_DAYS + " 日）</p>";
+var t = info.today;
+if(t && (t.hasBySub || t.endless)){
+h += "<p class=\"note\" style=\"color:var(--ink)\">今日の教科別回答数：" + FAV_SUBJECTS.map(function(s){ var n = t.bySub[s]||0; return SUBJECTS[s] + " " + n + "問" + (n >= STREAK_SUBJECT_GOAL ? " ✓" : ""); }).join("／") + "／エンドレス " + (t.endless||0) + "回</p>";
+}
+h += "<p class=\"note\">500円券はポイント・お得枠とは別枠のボーナスです（交換の集計には含まれません）。</p>";
+box.innerHTML = h;
+ul.innerHTML = "";
+var cps = (st && st.coupons) || [];
+if(!cps.length){ ul.innerHTML = "<li>500円券はまだ発行されていません。</li>"; return; }
+cps.slice().reverse().forEach(function(c){
+var used = !!famCouponUsedMap[c.id] || c.status === "used";
+var label = used ? "使用済み" : (c.status === "applied" ? "申請中（子供が「使う」を押しました）" : "未使用");
+var li = document.createElement("li");
+var d = c.date ? new Date(c.date) : null;
+var head = document.createElement("div");
+head.textContent = "🎫 500円券（" + (d ? d.toLocaleDateString("ja-JP") : "") + "発行）― " + label;
+li.appendChild(head);
+if(!used && c.status === "applied"){
+var b = document.createElement("button");
+b.className = "btn btn-primary btn-sm";
+b.textContent = "使用済みにする";
+b.style.marginTop = "6px";
+b.addEventListener("click", function(){
+if(famCouponRef){ famCouponRef.child(c.id).set(true).then(function(){}, function(){}); }
+famCouponUsedMap[c.id] = true; famRenderParent();
+});
+li.appendChild(b);
+}
+ul.appendChild(li);
+});
 }
 /* 合言葉チェック（SHA-256照合） */
 function famSha256Hex(str){

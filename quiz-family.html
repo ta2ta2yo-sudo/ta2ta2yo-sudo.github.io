@@ -2414,11 +2414,23 @@ if(typeof requestAnimationFrame !== "undefined") requestAnimationFrame(doScrollA
 });
 box.appendChild(b);
 });
-/* 認識候補が見える位置まで自動でスクロールする（候補が画面外に出て探す手間をなくす） */
-if(wrap.scrollIntoView){
-var doScroll = function(){ try{ wrap.scrollIntoView({ behavior:"smooth", block:"nearest" }); }catch(e){ wrap.scrollIntoView(); } };
+/* 認識候補から「見比べて確認する」ボタン・ヒントまでが画面内に入る位置まで自動でスクロールする。
+   block:"nearest" では結果ブロックの上端が入るだけで、下端がモバイルSafariの下部ツールバーに
+   隠れてしまうため、末尾要素（ヒント、無ければ見比べボタン）の下端が「ビューポート下端－余白」
+   より下にはみ出した分だけ、自分でスクロール量を計算してずらす。 */
+var doScroll = function(){
+var tail = $("btn-hw-self");
+var hint = $("q-hint");
+if(hint && hint.textContent && hint.textContent.replace(/\s/g,"")) tail = hint;
+if(!tail) tail = wrap;
+var rect = tail.getBoundingClientRect();
+var vh = window.innerHeight || 0;
+var margin = 120;
+var delta = rect.bottom - (vh - margin);
+if(delta > 0){ try{ window.scrollBy({ top: delta, behavior:"smooth" }); }catch(e){ window.scrollBy(0, delta); } }
+else if(rect.top < 0){ try{ tail.scrollIntoView({ behavior:"smooth", block:"start" }); }catch(e){ tail.scrollIntoView(); } }
+};
 if(typeof requestAnimationFrame !== "undefined") requestAnimationFrame(doScroll); else doScroll();
-}
 }
 function recognizeHandwriting(){
 if(!quiz || quiz.answered || quiz.locked) return;

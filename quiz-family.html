@@ -71,6 +71,14 @@ p{margin:6px 0}
 .inputrow-col{flex-direction:column}
 .inputrow-col input{flex:none;width:100%}
 .inputrow-col .btn{flex:none;width:100%}
+.card{position:relative}
+.has-help{padding-bottom:46px}
+.help-q{position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--muted);font-size:15px;font-weight:900;line-height:1;cursor:pointer;padding:0;font-family:inherit;opacity:.85;z-index:2}
+#dlg-help .help-body{font-size:14px;line-height:1.75;text-align:left}
+#dlg-help .help-body h4{margin:14px 0 4px;font-size:15px}
+#dlg-help .help-body h4:first-child{margin-top:0}
+#dlg-help .help-body p{margin:4px 0}
+#dlg-help .help-body ul{margin:4px 0;padding-left:20px}
 .feedback{border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
 .feedback.ok{background:color-mix(in srgb,var(--green) 13%,var(--card));border:1.5px solid var(--green)}
 .feedback.ng{background:color-mix(in srgb,var(--red) 10%,var(--card));border:1.5px solid var(--red)}
@@ -136,14 +144,15 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <section id="view-home">
 <h1>中1 5教科クイズ<br>改造版 🎓</h1>
 <p class="sub">選択式と記述式がえらべる！ ポイントは終了時にまとめて精算するよ。ためた記録はこの端末に残るよ。</p>
-<p class="note" style="font-weight:700">🛡️ ポイントのルール：ポイントは終了時に精算します ― <b>精算ポイント ＝ 正解数 − 不正解数（マイナスは0）</b>。適当に押しても増えません（例：10問で正解3・不正解7なら精算は0）。回答は1問につき最初の1回だけ確定し、押し直しはできません。問題表示から0.8秒未満の回答は「速すぎ」として無効（記録に残りません）。5分エンドレスでは不正解のたびに残り時間 −5秒です。本気で解くと増えます。</p>
+<p class="note" style="font-weight:700">🛡️ ポイントは終了時に <b>正解数 − 不正解数</b> で精算するよ。くわしいルールは、下の残高カードの「？」を見てね。</p>
 
-<div class="card" style="background:linear-gradient(135deg,#fff7e0,#ffe9a8);border-color:#f5c542;color:#1a2340">
+<div class="card has-help" style="background:linear-gradient(135deg,#fff7e0,#ffe9a8);border-color:#f5c542;color:#1a2340">
 <div class="topbar"><span style="font-weight:900">👛 ポイント残高（お小遣い）</span><span class="note" style="color:#6b5a1e">1ポイント ＝ 1円</span></div>
 <div style="font-size:36px;font-weight:900;line-height:1.2"><span id="st-balance">0</span><span style="font-size:18px"> ポイント ＝ </span><span id="st-balance-yen">0</span><span style="font-size:18px">円分</span></div>
 <p class="note" style="color:#6b5a1e;margin:2px 0" id="st-wallet-detail">総獲得 0 ／ 使用済み 0</p>
-<p class="note" style="color:#6b5a1e;margin:2px 0">💴 お得レート（1ポイント＝1円）の枠は各教科 月600円分まで貯められて、余った分は翌月に繰り越せるよ（残高の上限は1,200円分）。それ以外は1円＝5ポイントだよ（ポイント自体は上限なく貯まるよ）。</p>
+<p class="note" style="color:#6b5a1e;margin:2px 0">💴 お得レート（1ポイント＝1円）には教科ごとの「お得枠」があるよ。くわしくは右下の「？」へ。</p>
 <button class="btn" id="btn-to-wallet" style="background:#1a2340;color:#fff;margin-top:8px">💴 ポイントをお小遣いに交換する</button>
+<button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button>
 </div>
 
 <div class="stats" aria-label="これまでの記録">
@@ -178,7 +187,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <button class="chip" data-term="2" aria-pressed="false">2学期</button>
 <button class="chip" data-term="3" aria-pressed="false">3学期</button>
 </div>
-<p class="note">学期は教科と組み合わせられます（例：2学期×理科だけ）。学期の分け方は、一般的な日本の公立中学校の標準的な学習進度を目安にしたものです。学校や教科書によって扱う時期が前後することがあり、厳密な学校別進度との一致は保証できません。教科によっては、その学期の問題が少ない・0件の場合があります（例：数学の3学期は平面図形・空間図形が中心ですが、現在の問題バンクには図形問題がないため0件です）。</p>
+<p class="note">学期は教科と組み合わせられるよ（例：2学期×理科だけ）。教科によっては、その学期の問題が0件のこともあるよ。</p>
 
 <h2>4. 回答タイプをえらぶ</h2>
 <div class="chips" id="type-chips" role="group" aria-label="回答タイプ選択">
@@ -186,8 +195,8 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <button class="chip" data-atype="input" aria-pressed="false">記述式 <small>（キーボードで入力）</small></button>
 <button class="chip" data-atype="mix" aria-pressed="false">ミックス <small>（ランダム）</small></button>
 </div>
-<p class="note">記述式は、ひらがな／カタカナ・半角／全角・読点のちがいは自動で合わせて判定するよ。国語・理科・社会などの用語は<b>漢字でもひらがなでもOK</b>（例：「形容詞」＝「けいようし」）。ただし問題文に「漢字で書いてね」とある問題だけは漢字必須だよ。英語は大文字・小文字どちらでもOK。記述式では<b>✍️ 手書き入力</b>も選べるよ（漢字を書く練習用。認識できないときの見比べ確認はポイント対象外）。</p>
-<p class="note">✍️ <b>書いて覚える問題</b>：用語や単語スペルなどの一部の問題は「✍️ 書いて覚える問題（記述固定）」として、選んだ回答タイプにかかわらず<b>必ず記述式・手書き入力だけ</b>で出題されます（キーボード入力には切り替えられません）。選択肢で当てにいかず、書いて覚えよう！</p>
+<p class="note">記述式は、漢字でもひらがなでもOKだよ（「漢字で書いてね」の問題だけ漢字必須）。<b>✍️ 手書き入力</b>も選べるよ。</p>
+<p class="note">✍️ <b>書いて覚える問題</b>：用語などの一部問題は、必ず手書きの記述式で出題されるよ。くわしくはクイズ画面の「？」へ。</p>
 
 <div id="count-block">
 <h2>5. 問題数（通常モード）</h2>
@@ -208,7 +217,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <p class="note" id="bank-breakdown" style="font-size:13px;color:var(--ink)"></p>
 </div>
 
-<div class="card">
+<div class="card has-help">
 <h3 style="margin-top:0">📊 記録と共有</h3>
 <div class="row">
 <button class="btn btn-ghost" id="btn-to-records">記録・まちがいリストを見る</button>
@@ -216,9 +225,10 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div style="height:8px"></div>
 <div style="height:8px"></div>
 <button class="btn btn-ghost" id="btn-to-parent">🔒 親用（保護者ダッシュボード）</button>
-<p class="note">🌐 統合版では、学習記録が自動でクラウドに同期され、上の「親用」から保護者が確認できます（LINEで送る方法も今まで通り使えます）。</p>
+<p class="note">🌐 学習記録は自動でクラウドに同期され、上の「親用」から保護者が確認できるよ。</p>
 <button class="btn btn-line" id="btn-parent-line">💬 保護者へ記録をLINEで送る</button>
-<p class="note">記録は<b>この端末・このブラウザの中だけ</b>に保存されます。ブラウザを閉じても消えません。別のスマホや別のブラウザでは記録は共有されません。</p>
+<p class="note">記録は<b>この端末・このブラウザの中</b>にも保存されるよ。くわしくは右下の「？」へ。</p>
+<button class="help-q" data-help="sync" aria-label="記録と同期の仕組み（ヘルプ）">？</button>
 </div>
 </section>
 
@@ -233,11 +243,11 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 </div>
 <div id="pd-main" class="hidden">
 <p class="note" id="pd-updated"></p>
-<div class="card"><h3 style="margin-top:0">👛 ポイント台帳</h3><div id="pd-ledger"></div></div>
-<div class="card"><h3 style="margin-top:0">💴 今月の交換と教科別お得枠（残高は繰り越し・上限1,200円分）</h3><div id="pd-month"></div></div>
-<div class="card"><h3 style="margin-top:0">💰 交換申請リスト</h3><ul id="pd-exchanges"></ul></div>
+<div class="card has-help"><h3 style="margin-top:0">👛 ポイント台帳</h3><div id="pd-ledger"></div><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
+<div class="card has-help"><h3 style="margin-top:0">💴 今月の交換と教科別お得枠（残高は繰り越し・上限1,200円分）</h3><div id="pd-month"></div><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
+<div class="card has-help"><h3 style="margin-top:0">💰 交換申請リスト</h3><ul id="pd-exchanges"></ul><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
 <div class="card"><h3 style="margin-top:0">❌ まちがい問題（教科別）</h3><div id="pd-wrong"></div></div>
-<div class="card"><h3 style="margin-top:0">📅 カレンダー（プレイ履歴）</h3><div id="pd-cal"></div><div id="pd-cal-detail"></div></div>
+<div class="card has-help"><h3 style="margin-top:0">📅 カレンダー（プレイ履歴）</h3><div id="pd-cal"></div><div id="pd-cal-detail"></div><button class="help-q" data-help="history" aria-label="カレンダーと履歴について（ヘルプ）">？</button></div>
 </div>
 <div style="height:10px"></div>
 <button class="btn btn-ghost" id="pd-back">← ホームへもどる</button>
@@ -254,7 +264,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div class="topbar"><span id="timer-label" style="font-weight:800">⏱️ 残り時間</span><span id="timer-text" style="font-weight:900;font-size:18px"></span></div>
 <div class="timerbar" id="timerbar"><i id="timer-fill" style="width:100%"></i></div>
 </div>
-<div class="card">
+<div class="card has-help">
 <div class="topbar">
 <span><span class="badge" id="q-subject">国語</span> <span class="badge b-term" id="q-term">1学期</span> <span class="badge b-type" id="q-type">選択式</span> <span class="badge b-write hidden" id="q-write">✍️ 書いて覚える問題（記述固定）</span></span>
 <span id="q-streak" style="font-weight:800;color:var(--amber)"></span>
@@ -274,7 +284,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 </div>
 </div>
 <div id="hw-pane" class="hidden">
-<p class="note" style="font-size:13px">✍️ 手書きは、<b>漢字を実際に書く練習になる</b>のが目的だよ。指やタッチペンで書いて「認識する」を押してね。判定はキーボードと同じで、国語などの用語は漢字でもひらがなでもOKだよ（「漢字で書いてね」の問題だけ漢字必須）。答えの言語に合わせて認識します（たとえば英語の単語の意味を答える問題は、答えが日本語なので日本語として認識します。英語のスペルを答える問題は英語として認識します）。認識できない環境では、模範解答と見比べて確認する練習モードになります（<b>その場合はポイント精算の対象外</b>です）。</p>
+<p class="note" style="font-size:13px">✍️ 指やタッチペンで書いて「認識する」を押してね。答えの言語に合わせて認識するよ。認識できないときは見比べ練習（<b>ポイント精算の対象外</b>）になるよ。くわしくはカード右下の「？」へ。</p>
 <p class="note" style="font-size:11px">※「認識する」を押すと、認識のために、書いた文字の筆跡データ（線の座標の並び）を外部の手書き認識サービス（Google Input Tools）へ送信します。写真や名前などの個人情報は送りません。</p>
 <canvas id="hw-canvas" width="900" height="420" aria-label="手書き入力エリア"></canvas>
 <div class="hw-actions">
@@ -309,6 +319,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div id="q-feedback" class="hidden"></div>
 <div style="height:10px"></div>
 <button class="btn btn-primary hidden" id="btn-next">次の問題へ →</button>
+<button class="help-q" data-help="writing" aria-label="書いて覚える問題と手書きについて（ヘルプ）">？</button>
 </div>
 </section>
 
@@ -354,8 +365,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div style="height:10px"></div>
 <button class="btn btn-ghost" id="btn-copy-code">📋 記録コードをコピー</button>
 <p class="note" id="copy-code-msg" style="font-weight:700"></p>
-<p class="note">記録コードは、保護者用アプリ「中1クイズ 親用記録アプリ」に取り込むためのデータです。LINEで送ったメッセージを丸ごと貼るか、このコードだけをコピーして貼ると、記録を取り込めます。</p>
-<p class="note">記録はこの端末・このブラウザ内に保存されています。閉じても自動でリセットはされません。</p>
+<p class="note">記録コードは、保護者用アプリに取り込むための予備データだよ（通常は自動で同期されます）。</p>
 
 <div class="card">
 <h3 style="margin-top:0">🕐 最近の結果</h3>
@@ -374,24 +384,26 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <ul class="list" id="rc-wronglist"></ul>
 </div>
 
-<div class="card">
+<div class="card has-help">
 <h3 style="margin-top:0;color:var(--red)">データのリセット</h3>
 <p class="note">ポイント残高・総獲得・交換履歴・学習履歴・まちがいリストをすべて消します。自動では消えません。このボタンを押して確認した場合だけ消去されます。</p>
 <button class="btn btn-danger" id="btn-reset">🗑️ すべての記録をリセットする</button>
+<button class="help-q" data-help="caution" aria-label="使うときの注意点（ヘルプ）">？</button>
 </div>
 </section>
 
 <!-- ===== WALLET / EXCHANGE ===== -->
 <section id="view-wallet" class="hidden">
 <div class="topbar"><h1 style="font-size:24px">💴 お小遣い交換</h1><button class="btn btn-ghost btn-sm" id="btn-home4">← ホームへ</button></div>
-<div class="card" style="background:linear-gradient(135deg,#fff7e0,#ffe9a8);border-color:#f5c542;color:#1a2340">
+<div class="card has-help" style="background:linear-gradient(135deg,#fff7e0,#ffe9a8);border-color:#f5c542;color:#1a2340">
 <div style="font-weight:900">👛 いまの残高</div>
 <div style="font-size:34px;font-weight:900;line-height:1.25"><span id="w-balance">0</span><span style="font-size:17px"> ポイント ＝ </span><span id="w-balance-yen">0</span><span style="font-size:17px">円分</span></div>
 <p class="note" style="color:#6b5a1e" id="w-detail">総獲得 0 ／ 使用済み 0（申請中＋完了分）</p>
-<p class="note" style="color:#6b5a1e">交換を申請すると、その場で残高からポイントが差し引かれます。キャンセルすると全額戻ります。お得レート（1ポイント＝1円）で交換できるのは、その教科の勉強で貯めたお得枠の分だけ。お得枠は教科ごとに月600円分まで貯められて、残りは翌月に繰り越せます（残高の上限は1,200円分）。それ以外は5ポイント＝1円です。</p>
+<p class="note" style="color:#6b5a1e">交換を申請すると残高から差し引かれて、キャンセルすると全額戻るよ。レートのくわしい仕組みは右下の「？」へ。</p>
+<button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button>
 </div>
 
-<div class="card">
+<div class="card has-help">
 <h3 style="margin-top:0">いくら交換する？</h3>
 <div id="w-fav" style="margin:2px 0 10px"></div>
 <div class="chips" id="ex-chips" role="group" aria-label="交換ポイント選択">
@@ -414,15 +426,17 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div style="height:8px"></div>
 <button class="btn btn-line" id="btn-exchange-line">💬 LINEで親に知らせる</button>
 </div>
+<button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button>
 </div>
 
-<div class="card">
+<div class="card has-help">
 <h3 style="margin-top:0">🧾 交換の履歴</h3>
 <ul class="list" id="ex-history"></ul>
 <p class="note">「申請中」は、親から実際にお小遣いをもらったら「完了にする」を押してね。まちがえた申請は「キャンセル」でポイントが残高に戻ります。</p>
+<button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button>
 </div>
 
-<div class="card">
+<div class="card has-help">
 <h3 style="margin-top:0">📅 カレンダーと履歴</h3>
 <div id="cal-today" style="font-size:20px;font-weight:900;margin-bottom:8px"></div>
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
@@ -436,6 +450,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <h4 style="margin:14px 0 4px">🕘 最近のプレイ履歴</h4>
 <ul class="list" id="sess-recent"></ul>
 <button class="btn btn-ghost btn-sm hidden" id="sess-more">もっと見る</button>
+<button class="help-q" data-help="history" aria-label="カレンダーと履歴について（ヘルプ）">？</button>
 </div>
 </section>
 </div>
@@ -447,6 +462,13 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <button class="btn btn-ghost" id="dlg-cancel">キャンセル</button>
 <button class="btn" id="dlg-ok" style="background:var(--red);color:#fff">消去する</button>
 </div>
+</dialog>
+
+<dialog id="dlg-help">
+<h3 style="margin-top:0" id="help-title">ヘルプ</h3>
+<div class="help-body" id="help-body"></div>
+<div style="height:12px"></div>
+<button class="btn btn-primary" id="dlg-help-close">閉じる</button>
 </dialog>
 
 <div id="hw-fs" class="hidden" role="dialog" aria-label="手書き全画面モード">
@@ -2715,6 +2737,66 @@ $("dlg-cancel").addEventListener("click", function(){ dlg.close();});
 $("dlg-ok").addEventListener("click", function(){
 store = defaultStore(); saveStore(); dlg.close(); renderRecords(); renderWallet(); renderHome();
 });
+
+/* ============ ヘルプ（各カード右下の「？」→その項目の説明をモーダル表示） ============ */
+var HELP_TOPICS = {
+points: { title: "💴 ポイントとお小遣いの仕組み", html:
+"<h4>ポイントの貯まり方</h4>" +
+"<p>ポイントはクイズの終了時にまとめて精算します。<b>精算ポイント ＝ 正解数 − 不正解数</b>（マイナスは0）。たとえば10問で正解3・不正解7なら精算は0で、適当に押しても増えません。</p>" +
+"<p>回答は1問につき最初の1回だけ確定し、押し直しはできません。問題表示から0.8秒未満の回答は「速すぎ」として無効（記録に残りません）。5分エンドレスでは、不正解のたびに残り時間が −5秒 になります。</p>" +
+"<h4>お得レートと「お得枠」</h4>" +
+"<p>1ポイント ＝ 1円 が基本です。ただし交換のとき、1ポイント＝1円で交換できるのは教科ごとの<b>お得枠</b>の範囲内だけです。</p>" +
+"<ul><li>お得枠は、その教科の勉強で貯めた精算ポイントに応じて、<b>教科ごとに月600円分まで</b>貯まります。</li>" +
+"<li>使い残したお得枠は<b>翌月に繰り越せます</b>（残高の上限は教科ごとに1,200円分）。</li>" +
+"<li>お得枠を超えた分は <b>5ポイント ＝ 1円</b> で交換します。</li>" +
+"<li>ポイント自体は上限なく貯まります。</li></ul>" +
+"<h4>交換の申請とキャンセル</h4>" +
+"<p>交換を申請すると、その場で残高からポイントが差し引かれます。申請画面では「お得レート○円分 ＋ 割増レート○円分」の内訳が表示されます。まちがえた申請は「キャンセル」で、使ったポイントとお得枠が全額戻ります。実際にお小遣いをもらったら「完了にする」を押してください（親用ダッシュボードで親が「支払い済み」にすることもあります）。</p>" },
+writing: { title: "✍️ 書いて覚える問題と手書き", html:
+"<h4>記述式の判定</h4>" +
+"<p>記述式は、ひらがな／カタカナ・半角／全角・読点のちがいは自動で合わせて判定します。国語・理科・社会などの用語は<b>漢字でもひらがなでもOK</b>（例：「形容詞」＝「けいようし」）。ただし問題文に「漢字で書いてね」とある問題だけは漢字必須です。英語は大文字・小文字どちらでもOKです。</p>" +
+"<h4>書いて覚える問題（記述固定）</h4>" +
+"<p>用語や単語スペルなどの一部の問題は「✍️ 書いて覚える問題（記述固定）」として、選んだ回答タイプにかかわらず<b>必ず記述式・手書き入力だけ</b>で出題されます（キーボード入力には切り替えられません）。選択肢で当てにいかず、書いて覚えるための仕組みです。</p>" +
+"<h4>手書き認識</h4>" +
+"<p>手書きは、漢字を実際に書く練習になるのが目的です。答えの言語に合わせて認識します（たとえば英語の単語の意味を答える問題は答えが日本語なので日本語として認識し、英語のスペルを答える問題は英語として認識します）。</p>" +
+"<p>認識できない環境では、模範解答と見比べて自分で確認する<b>練習モード</b>になります。この方法で答えた問題は<b>ポイント精算の対象外</b>です（正解数にも不正解数にも数えません）。まちがっていた場合は、まちがいリストに入れて復習できるようにします。</p>" +
+"<h4>筆跡データの送信について</h4>" +
+"<p>「認識する」を押すと、認識のために、書いた文字の筆跡データ（線の座標の並び）を外部の手書き認識サービス（Google Input Tools）へ送信します。写真や名前などの個人情報は送りません。</p>" },
+sync: { title: "🌐 記録と同期", html:
+"<h4>記録の保存場所</h4>" +
+"<p>記録は<b>この端末・このブラウザの中</b>に保存されます。ブラウザを閉じても消えません。別のスマホや別のブラウザでは、端末内の記録は共有されません。</p>" +
+"<h4>自動同期と親用ダッシュボード</h4>" +
+"<p>統合版では、学習記録（ポイント・まちがい・交換履歴など）が自動でクラウド（Firebase）に送られます。保護者はホームの「🔒 親用（保護者ダッシュボード）」から、合言葉を入力してリアルタイムに確認できます。親が交換を「支払い済み」にすると、子供側の交換ステータスも「完了」に合います。</p>" +
+"<h4>LINEと記録コード（予備の方法）</h4>" +
+"<p>記録をLINEで送る方法も今まで通り使えます。記録コードは、保護者用アプリ「中1クイズ 親用記録アプリ」に取り込むためのデータで、同期が使えないときの予備手段です。</p>" },
+history: { title: "📅 カレンダーと履歴", html:
+"<h4>カレンダーの見方</h4>" +
+"<p>カレンダーには、プレイした日に精算で貯めたポイント（+○P）と、交換した日（💸）が表示されます。日をタップすると、その日のプレイ履歴（時刻・モード・教科・正解/不正解・獲得ポイント）と交換履歴が見られます。</p>" +
+"<h4>履歴が残る期間</h4>" +
+"<p>日別の履歴は、この機能が入ってから記録が始まりました。<b>記録開始日より前のプレイは日別の履歴がありません</b>（カレンダーの下に記録開始日が表示されます）。過去の分も、累計ポイントにはちゃんと含まれています。</p>" +
+"<p>履歴は端末内に直近180日分（最大500件）保存され、親用ダッシュボードには直近90日分が届きます。</p>" },
+caution: { title: "⚠️ 使うときの注意点", html:
+"<h4>リセットは手動だけ</h4>" +
+"<p>記録は自動では消えません。「データのリセット」から確認して押したときだけ、ポイント残高・総獲得・交換履歴・学習履歴・まちがいリストがすべて消えます。<b>元に戻せない</b>ので注意してください。</p>" +
+"<h4>ブラウザのデータを消すと記録も消えます</h4>" +
+"<p>記録はブラウザの中に保存されているため、ブラウザの「サイトデータ」を消去すると、この端末の記録も消えてしまいます。</p>" +
+"<h4>解く端末は1台に寄せる</h4>" +
+"<p>記録は端末ごとに貯まり、クラウドへはその端末の最新の状態が送られます。2台で交互に解くと、新しい方で上書きされてしまうので、解くのは本人のスマホ1台にして、別の端末は親の確認用にしてください。</p>" +
+"<h4>学期の分け方について</h4>" +
+"<p>学期の分け方は、一般的な日本の公立中学校の標準的な学習進度を目安にしたものです。学校や教科書によって扱う時期が前後することがあり、教科によっては、その学期の問題が少ない・0件の場合があります（例：数学の3学期は平面図形・空間図形が中心ですが、現在の問題バンクには図形問題がないため0件です）。</p>" }
+};
+var helpDlg = $("dlg-help");
+function openHelp(topic){
+var t = HELP_TOPICS[topic]; if(!t) return;
+$("help-title").textContent = t.title;
+$("help-body").innerHTML = t.html;
+if(helpDlg.showModal) helpDlg.showModal();
+}
+document.addEventListener("click", function(ev){
+var b = (ev.target && ev.target.closest) ? ev.target.closest("[data-help]") : null;
+if(b) openHelp(b.getAttribute("data-help"));
+});
+$("dlg-help-close").addEventListener("click", function(){ helpDlg.close(); });
 
 /* 簡易アラート（sandboxで alert が使えない場合の代替としてダイアログ流用はせず、ホーム上部に一時表示） */
 function alertInPage(msg){

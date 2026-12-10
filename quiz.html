@@ -1,0 +1,2360 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>中1 5教科クイズ 改造版</title>
+<style>
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+:root{
+--bg:#f3f6ff; --card:#ffffff; --ink:#1a2340; --muted:#5b6580; --line:#dde3f2;
+--blue:#2f6bff; --blue-d:#1f4fd1; --green:#06c755; --green-d:#04a847;
+--amber:#ff9f1a; --red:#ff4d5e; --purple:#7c5cff; --teal:#00a8a8; --pink:#ff5da2;
+--shadow:0 8px 24px rgba(30,50,120,.10); --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+:root{ --bg:#12162a; --card:#1d2340; --ink:#eef1ff; --muted:#a6aed0; --line:#333b63; --shadow:0 8px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:28px;line-height:1.3;margin:6px 0 4px;letter-spacing:.02em}
+h2{font-size:19px;margin:22px 0 10px}
+h3{font-size:16px;margin:14px 0 6px}
+p{margin:6px 0}
+.sub{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
+.stat b{font-size:22px;display:block;line-height:1.2}
+.stat span{font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+.chip small{font-weight:400;opacity:.85}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.modes{grid-template-columns:1fr}}
+.mode{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px;text-align:left;cursor:pointer;width:100%;font:inherit;color:var(--ink)}
+.mode[aria-pressed="true"]{border-color:var(--blue);outline:3px solid color-mix(in srgb,var(--blue) 25%,transparent)}
+.mode b{font-size:17px;display:block}
+.mode span{font-size:13px;color:var(--muted)}
+.mode.tag{display:inline-block;font-size:11px;font-weight:800;color:#fff;border-radius:999px;padding:2px 8px;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:800;cursor:pointer;width:100%;min-height:52px;font-family:inherit}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:active{background:var(--blue-d)}
+.btn-line{background:var(--green);color:#fff}.btn-line:active{background:var(--green-d)}
+.btn-ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn-danger{background:transparent;color:var(--red);border:2px solid var(--red)}
+.btn-sm{width:auto;min-height:44px;padding:8px 14px;font-size:14px;border-radius:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.hidden{display:none!important}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;color:#fff}
+.b-kokugo{background:#ff5da2}.b-math{background:#2f6bff}.b-english{background:#ff9f1a}.b-science{background:#00a8a8}.b-social{background:#7c5cff}
+.b-type{background:var(--muted)}
+.b-term{background:#0f766e}
+.chip:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.qtext{font-size:20px;font-weight:800;line-height:1.55;margin:10px 0 14px;white-space:pre-wrap}
+.choices{display:grid;gap:10px}
+.choice{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px;font-size:16px;font-weight:700;text-align:left;cursor:pointer;width:100%;font-family:inherit;min-height:56px}
+.choice.correct{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
+.choice.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.choice:disabled{opacity:.95;cursor:default}
+.inputrow{display:flex;gap:8px}
+.inputrow input{flex:1;font-size:18px;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-family:inherit;min-height:56px}
+.feedback{border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
+.feedback.ok{background:color-mix(in srgb,var(--green) 13%,var(--card));border:1.5px solid var(--green)}
+.feedback.ng{background:color-mix(in srgb,var(--red) 10%,var(--card));border:1.5px solid var(--red)}
+.timerbar{height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0}
+.timerbar i{display:block;height:100%;background:var(--amber);transition:width.5s linear}
+.timerbar.danger i{background:var(--red)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.points{font-size:18px;font-weight:900}
+.points em{font-style:normal;color:var(--blue)}
+.bigscore{font-size:52px;font-weight:900;text-align:center;line-height:1.1;margin:8px 0}
+.center{text-align:center}
+.list{margin:0;padding:0;list-style:none}
+.list li{border-top:1px solid var(--line);padding:10px 2px;font-size:14px}
+.list li:first-child{border-top:none}
+.note{font-size:12px;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);max-width:420px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:rgba(10,15,40,.5)}
+.kbd{background:var(--line);border-radius:6px;padding:1px 7px;font-size:13px}
+a.line-link{color:#fff;text-decoration:none}
+.steps{display:grid;gap:12px;margin-top:12px;text-align:left}
+.step{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;animation:stepIn .45s ease both;animation-delay:calc(var(--i,0)*.35s)}
+.step-label{font-weight:900;font-size:14px;margin-bottom:6px}
+.step-note{font-size:14px;margin:4px 0 0}
+.fx{font-size:clamp(19px,6vw,27px);font-weight:900;text-align:center;line-height:1.5;background:color-mix(in srgb,var(--blue) 8%,var(--card));border:2px solid color-mix(in srgb,var(--blue) 35%,var(--line));border-radius:12px;padding:10px 6px;margin:6px 0;overflow:hidden;overflow-wrap:anywhere;letter-spacing:.02em}
+.fx .mv{color:var(--red);text-decoration:underline;text-underline-offset:4px}
+.fx .hl{color:var(--blue)}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;font-size:.68em;line-height:1.2;margin:0 .12em}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .28em}
+.frac>span:last-child{padding:0 .28em}
+.mistake-box{margin-top:12px;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1.5px solid var(--amber);border-radius:12px;padding:10px 12px;font-size:14px;text-align:left}
+@keyframes stepIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.step{animation:none}}
+details.exp-box{margin-top:8px}
+details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-height:2.25rem}
+.hw-toggle{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+#hw-canvas{width:100%;height:230px;display:block;background:#fff;border:2px solid var(--line);border-radius:14px;touch-action:none;cursor:crosshair}
+.hw-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.hw-actions .btn{flex:1;min-width:96px}
+.hw-cands{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.hw-status{font-size:13px;font-weight:700;margin-top:8px;min-height:1.2em}
+.selfcheck{margin-top:12px;border:2px dashed var(--amber);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--amber) 10%,var(--card))}
+.selfcheck .answer{font-size:24px;font-weight:900;text-align:center;margin:6px 0;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== HOME ===== -->
+<section id="view-home">
+<h1>中1 5教科クイズ<br>改造版 🎓</h1>
+<p class="sub">選択式と記述式がえらべる！ ポイントは終了時にまとめて精算するよ。ためた記録はこの端末に残るよ。</p>
+<p class="note" style="font-weight:700">🛡️ ポイントのルール：ポイントは終了時に精算します ― <b>精算ポイント ＝ 正解数 − 不正解数（マイナスは0）</b>。適当に押しても増えません（例：10問で正解3・不正解7なら精算は0）。回答は1問につき最初の1回だけ確定し、押し直しはできません。問題表示から0.8秒未満の回答は「速すぎ」として無効（記録に残りません）。5分エンドレスでは不正解のたびに残り時間 −5秒です。本気で解くと増えます。</p>
+
+<div class="card" style="background:linear-gradient(135deg,#fff7e0,#ffe9a8);border-color:#f5c542;color:#1a2340">
+<div class="topbar"><span style="font-weight:900">👛 ポイント残高（お小遣い）</span><span class="note" style="color:#6b5a1e">1ポイント ＝ 1円</span></div>
+<div style="font-size:36px;font-weight:900;line-height:1.2"><span id="st-balance">0</span><span style="font-size:18px"> ポイント ＝ </span><span id="st-balance-yen">0</span><span style="font-size:18px">円分</span></div>
+<p class="note" style="color:#6b5a1e;margin:2px 0" id="st-wallet-detail">総獲得 0 ／ 使用済み 0</p>
+<button class="btn" id="btn-to-wallet" style="background:#1a2340;color:#fff;margin-top:8px">💴 ポイントをお小遣いに交換する</button>
+</div>
+
+<div class="stats" aria-label="これまでの記録">
+<div class="stat"><b id="st-points">0</b><span>総獲得ポイント</span></div>
+<div class="stat"><b id="st-rate">—</b><span>通算 正解率</span></div>
+<div class="stat"><b id="st-best">—</b><span>5分エンドレス ベスト</span></div>
+<div class="stat"><b id="st-wrong">0</b><span>まちがいリスト</span></div>
+</div>
+<p class="note" id="st-detail">まだ記録がありません。まずは1回あそんでみよう！</p>
+
+<h2>1. モードをえらぶ</h2>
+<div class="modes" role="group" aria-label="モード選択">
+<button class="mode" data-mode="normal" aria-pressed="true"><span class="tag" style="background:var(--blue)">おすすめ</span><b>📝 通常モード</b><span>決まった問題数だけ解く。終わったら結果発表！</span></button>
+<button class="mode" data-mode="endless" aria-pressed="false"><span class="tag" style="background:var(--amber)">5分間</span><b>⏱️ 5分エンドレス</b><span>5分間、解けるだけ解きまくる！ 何問正解できる？</span></button>
+<button class="mode" data-mode="review" aria-pressed="false"><span class="tag" style="background:var(--red)">復習</span><b>🔁 まちがい復習</b><span>まちがえた問題だけ再挑戦。正解したらリストから消えるよ。</span></button>
+</div>
+
+<h2>2. 教科をえらぶ</h2>
+<div class="chips" id="subject-chips" role="group" aria-label="教科選択">
+<button class="chip" data-subject="all" aria-pressed="true">全教科ミックス</button>
+<button class="chip" data-subject="kokugo" aria-pressed="false">国語</button>
+<button class="chip" data-subject="math" aria-pressed="false">数学</button>
+<button class="chip" data-subject="english" aria-pressed="false">英語</button>
+<button class="chip" data-subject="science" aria-pressed="false">理科</button>
+<button class="chip" data-subject="social" aria-pressed="false">社会</button>
+</div>
+
+<h2>3. 学期をえらぶ</h2>
+<div class="chips" id="term-chips" role="group" aria-label="学期選択">
+<button class="chip" data-term="all" aria-pressed="true">全部の学期</button>
+<button class="chip" data-term="1" aria-pressed="false">1学期</button>
+<button class="chip" data-term="2" aria-pressed="false">2学期</button>
+<button class="chip" data-term="3" aria-pressed="false">3学期</button>
+</div>
+<p class="note">学期は教科と組み合わせられます（例：2学期×理科だけ）。学期の分け方は、一般的な日本の公立中学校の標準的な学習進度を目安にしたものです。学校や教科書によって扱う時期が前後することがあり、厳密な学校別進度との一致は保証できません。教科によっては、その学期の問題が少ない・0件の場合があります（例：数学の3学期は平面図形・空間図形が中心ですが、現在の問題バンクには図形問題がないため0件です）。</p>
+
+<h2>4. 回答タイプをえらぶ</h2>
+<div class="chips" id="type-chips" role="group" aria-label="回答タイプ選択">
+<button class="chip" data-atype="choice" aria-pressed="true">選択式 <small>（4択）</small></button>
+<button class="chip" data-atype="input" aria-pressed="false">記述式 <small>（キーボードで入力）</small></button>
+<button class="chip" data-atype="mix" aria-pressed="false">ミックス <small>（ランダム）</small></button>
+</div>
+<p class="note">記述式は、ひらがな／カタカナ・半角／全角・読点のちがいは自動で合わせて判定するよ。国語・理科・社会などの用語は<b>漢字でもひらがなでもOK</b>（例：「形容詞」＝「けいようし」）。ただし問題文に「漢字で書いてね」とある問題だけは漢字必須だよ。英語は大文字・小文字どちらでもOK。記述式では<b>✍️ 手書き入力</b>も選べるよ（漢字を書く練習用。認識できないときの見比べ確認はポイント対象外）。</p>
+
+<div id="count-block">
+<h2>5. 問題数（通常モード）</h2>
+<div class="chips" id="count-chips" role="group" aria-label="問題数選択">
+<button class="chip" data-count="10" aria-pressed="true">10問</button>
+<button class="chip" data-count="20" aria-pressed="false">20問</button>
+<button class="chip" data-count="30" aria-pressed="false">30問</button>
+<button class="chip" data-count="50" aria-pressed="false">50問</button>
+</div>
+</div>
+
+<div style="height:14px"></div>
+<button class="btn btn-primary" id="btn-start">▶ スタート！</button>
+<p class="note center" id="pool-note"></p>
+
+<div class="card">
+<h3 style="margin-top:0">📚 問題バンクの内訳</h3>
+<p class="note" id="bank-breakdown" style="font-size:13px;color:var(--ink)"></p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">📊 記録と共有</h3>
+<div class="row">
+<button class="btn btn-ghost" id="btn-to-records">記録・まちがいリストを見る</button>
+</div>
+<div style="height:8px"></div>
+<button class="btn btn-line" id="btn-parent-line">💬 保護者へ記録をLINEで送る</button>
+<p class="note">記録は<b>この端末・このブラウザの中だけ</b>に保存されます。ブラウザを閉じても消えません。別のスマホや別のブラウザでは記録は共有されません。</p>
+</div>
+</section>
+
+<!-- ===== QUIZ ===== -->
+<section id="view-quiz" class="hidden">
+<div class="topbar">
+<span class="points">⭐ 仮ポイント <em id="q-points">0</em> <span id="q-counts" style="font-size:13px;color:var(--muted);font-weight:700"></span></span>
+<span id="q-progress" style="font-weight:800"></span>
+<button class="btn btn-ghost btn-sm" id="btn-quit">やめる</button>
+</div>
+<div id="timer-wrap">
+<div class="topbar"><span id="timer-label" style="font-weight:800">⏱️ 残り時間</span><span id="timer-text" style="font-weight:900;font-size:18px"></span></div>
+<div class="timerbar" id="timerbar"><i id="timer-fill" style="width:100%"></i></div>
+</div>
+<div class="card">
+<div class="topbar">
+<span><span class="badge" id="q-subject">国語</span> <span class="badge b-term" id="q-term">1学期</span> <span class="badge b-type" id="q-type">選択式</span></span>
+<span id="q-streak" style="font-weight:800;color:var(--amber)"></span>
+</div>
+<p class="qtext" id="q-text"></p>
+<div class="choices" id="q-choices"></div>
+<div id="q-input-wrap" class="hidden">
+<div class="hw-toggle" role="group" aria-label="入力方法の切り替え">
+<button class="chip" id="mode-kb" aria-pressed="true">⌨️ キーボード</button>
+<button class="chip" id="mode-hw" aria-pressed="false">✍️ 手書き</button>
+</div>
+<div id="kb-pane">
+<div class="inputrow">
+<input id="q-input" type="text" placeholder="答えを入力してね" autocomplete="off" autocapitalize="off" />
+<button class="btn btn-primary btn-sm" id="btn-answer" style="min-height:56px">回答する</button>
+</div>
+</div>
+<div id="hw-pane" class="hidden">
+<p class="note" style="font-size:13px">✍️ 手書きは、<b>漢字を実際に書く練習になる</b>のが目的だよ。指やタッチペンで書いて「認識する」を押してね。判定はキーボードと同じで、国語などの用語は漢字でもひらがなでもOKだよ（「漢字で書いてね」の問題だけ漢字必須）。答えの言語に合わせて認識します（たとえば英語の単語の意味を答える問題は、答えが日本語なので日本語として認識します。英語のスペルを答える問題は英語として認識します）。認識できない環境では、模範解答と見比べて確認する練習モードになります（<b>その場合はポイント精算の対象外</b>です）。</p>
+<p class="note" style="font-size:11px">※「認識する」を押すと、認識のために、書いた文字の筆跡データ（線の座標の並び）を外部の手書き認識サービス（Google Input Tools）へ送信します。写真や名前などの個人情報は送りません。</p>
+<canvas id="hw-canvas" width="900" height="420" aria-label="手書き入力エリア"></canvas>
+<div class="hw-actions">
+<button class="btn btn-ghost btn-sm" id="btn-hw-clear">🗑️ 消す</button>
+<button class="btn btn-ghost btn-sm" id="btn-hw-undo">↩️ 1つ戻す</button>
+<button class="btn btn-primary btn-sm" id="btn-hw-recog">🔍 認識する</button>
+</div>
+<p class="hw-status" id="hw-status" aria-live="polite"></p>
+<div id="hw-result" class="hidden">
+<p class="note" style="font-weight:800">認識した文字（まちがっていたら直してね）。候補が複数あればタップで選べるよ：</p>
+<div class="hw-cands" id="hw-cands"></div>
+<div class="inputrow">
+<input id="hw-text" type="text" placeholder="認識結果がここに入るよ" autocomplete="off" autocapitalize="off" />
+<button class="btn btn-primary btn-sm" id="btn-hw-submit" style="min-height:56px">この内容で回答する</button>
+</div>
+</div>
+<button class="btn btn-ghost btn-sm" id="btn-hw-self" style="margin-top:10px;width:100%">認識がうまくいかないとき：見比べて確認する（練習・ポイント対象外）</button>
+<div id="hw-selfcheck" class="selfcheck hidden">
+<p style="margin:0;font-weight:800">📝 見比べて確認しよう（練習モード）</p>
+<p class="note">自分が書いた字と模範解答を見比べて、合っていたかどうかを正直に選んでね。この方法で答えた問題は<b>ポイント精算の対象外</b>です（正解数にも不正解数にも数えません）。まちがっていた場合は、まちがいリストに入れて復習できるようにします。</p>
+<p class="note" style="margin-bottom:0">模範解答</p>
+<div class="answer" id="hw-answer-text"></div>
+<div class="row">
+<button class="btn btn-primary btn-sm" id="btn-self-ok">⭕ 合っていた（練習）</button>
+<button class="btn btn-ghost btn-sm" id="btn-self-ng">❌ 違っていた（練習）</button>
+</div>
+</div>
+</div>
+<p class="note" id="q-hint"></p>
+</div>
+<div id="q-feedback" class="hidden"></div>
+<div style="height:10px"></div>
+<button class="btn btn-primary hidden" id="btn-next">次の問題へ →</button>
+</div>
+</section>
+
+<!-- ===== RESULT ===== -->
+<section id="view-result" class="hidden">
+<div class="card center">
+<p style="font-size:15px;font-weight:800;margin:0" id="r-title">結果発表！</p>
+<div class="bigscore"><span id="r-points">0</span><span style="font-size:22px"> ポイント</span></div>
+<p id="r-summary" style="font-weight:700"></p>
+<p id="r-breakdown" style="font-weight:800"></p>
+<p class="sub" id="r-sub"></p>
+<p id="r-best" style="font-weight:800;color:var(--amber)"></p>
+<p id="r-balance" style="font-weight:800"></p>
+<p class="note">ポイントは終了時に精算：正解数 − 不正解数（マイナスは0）。適当に押しても増えません。回答は1問につき1回だけ確定し、0.8秒未満の回答は無効です。5分エンドレスでは不正解で残り時間 −5秒でした。</p>
+</div>
+<button class="btn" id="btn-result-wallet" style="background:#1a2340;color:#fff">💴 たまったポイントを交換しに行く</button>
+<div style="height:10px"></div>
+<button class="btn btn-line" id="btn-line-share">💬 結果をLINEで共有する</button>
+<div style="height:10px"></div>
+<div class="row">
+<button class="btn btn-primary" id="btn-again">もう一度あそぶ</button>
+<button class="btn btn-ghost" id="btn-home2">ホームへ</button>
+</div>
+<div class="card">
+<h3 style="margin-top:0">今回の問題ふりかえり</h3>
+<ul class="list" id="r-list"></ul>
+</div>
+</section>
+
+<!-- ===== RECORDS ===== -->
+<section id="view-records" class="hidden">
+<div class="topbar"><h1 style="font-size:24px">📊 記録</h1><button class="btn btn-ghost btn-sm" id="btn-home3">← ホームへ</button></div>
+<div class="stats">
+<div class="stat"><b id="rc-balance">0</b><span>残高（円分）</span></div>
+<div class="stat"><b id="rc-points">0</b><span>総獲得ポイント</span></div>
+<div class="stat"><b id="rc-count">0/0</b><span>正解数／挑戦数</span></div>
+<div class="stat"><b id="rc-best">—</b><span>エンドレス ベスト</span></div>
+</div>
+<p class="note" id="rc-wallet-detail"></p>
+<button class="btn" id="btn-to-wallet2" style="background:#1a2340;color:#fff">💴 ポイントをお小遣いに交換する</button>
+<div style="height:10px"></div>
+<button class="btn btn-line" id="btn-parent-line2">💬 保護者へ記録をLINEで送る</button>
+<div style="height:10px"></div>
+<button class="btn btn-ghost" id="btn-copy-code">📋 記録コードをコピー</button>
+<p class="note" id="copy-code-msg" style="font-weight:700"></p>
+<p class="note">記録コードは、保護者用アプリ「中1クイズ 親用記録アプリ」に取り込むためのデータです。LINEで送ったメッセージを丸ごと貼るか、このコードだけをコピーして貼ると、記録を取り込めます。</p>
+<p class="note">記録はこの端末・このブラウザ内に保存されています。閉じても自動でリセットはされません。</p>
+
+<div class="card">
+<h3 style="margin-top:0">🕐 最近の結果</h3>
+<ul class="list" id="rc-history"></ul>
+</div>
+
+<div class="card">
+<div class="topbar"><h3 style="margin:0">❌ まちがいリスト</h3><button class="btn btn-primary btn-sm" id="btn-review-start">このリストで復習する</button></div>
+<p class="note" style="margin-top:8px">学期で絞り込み：</p>
+<div class="chips" id="wrong-term-chips" role="group" aria-label="まちがいリストの学期絞り込み">
+<button class="chip" data-wterm="all" aria-pressed="true">全部</button>
+<button class="chip" data-wterm="1" aria-pressed="false">1学期</button>
+<button class="chip" data-wterm="2" aria-pressed="false">2学期</button>
+<button class="chip" data-wterm="3" aria-pressed="false">3学期</button>
+</div>
+<ul class="list" id="rc-wronglist"></ul>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0;color:var(--red)">データのリセット</h3>
+<p class="note">ポイント残高・総獲得・交換履歴・学習履歴・まちがいリストをすべて消します。自動では消えません。このボタンを押して確認した場合だけ消去されます。</p>
+<button class="btn btn-danger" id="btn-reset">🗑️ すべての記録をリセットする</button>
+</div>
+</section>
+
+<!-- ===== WALLET / EXCHANGE ===== -->
+<section id="view-wallet" class="hidden">
+<div class="topbar"><h1 style="font-size:24px">💴 お小遣い交換</h1><button class="btn btn-ghost btn-sm" id="btn-home4">← ホームへ</button></div>
+<div class="card" style="background:linear-gradient(135deg,#fff7e0,#ffe9a8);border-color:#f5c542;color:#1a2340">
+<div style="font-weight:900">👛 いまの残高</div>
+<div style="font-size:34px;font-weight:900;line-height:1.25"><span id="w-balance">0</span><span style="font-size:17px"> ポイント ＝ </span><span id="w-balance-yen">0</span><span style="font-size:17px">円分</span></div>
+<p class="note" style="color:#6b5a1e" id="w-detail">総獲得 0 ／ 使用済み 0（申請中＋完了分）</p>
+<p class="note" style="color:#6b5a1e">1ポイント ＝ 1円。交換を申請すると、その場で残高から差し引かれます。キャンセルすると残高に戻ります。</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">いくら交換する？</h3>
+<div class="chips" id="ex-chips" role="group" aria-label="交換ポイント選択">
+<button class="chip" data-amount="50" aria-pressed="false">50 pt（50円）</button>
+<button class="chip" data-amount="100" aria-pressed="true">100 pt（100円）</button>
+<button class="chip" data-amount="300" aria-pressed="false">300 pt（300円）</button>
+<button class="chip" data-amount="500" aria-pressed="false">500 pt（500円）</button>
+<button class="chip" data-amount="all" aria-pressed="false">全額</button>
+</div>
+<div style="height:10px"></div>
+<div class="inputrow">
+<input id="ex-input" type="number" inputmode="numeric" min="1" step="1" value="100" aria-label="交換するポイント数" />
+<span style="align-self:center;font-weight:800;white-space:nowrap">ポイント</span>
+</div>
+<p class="note" id="ex-error" style="color:var(--red);font-weight:700"></p>
+<button class="btn btn-primary" id="btn-exchange">この内容で交換を申請する</button>
+<div id="ex-done" class="hidden" style="margin-top:12px">
+<div class="feedback ok"><b>✅ 申請しました！</b><br><span id="ex-done-text"></span></div>
+<div style="height:8px"></div>
+<button class="btn btn-line" id="btn-exchange-line">💬 LINEで親に知らせる</button>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">🧾 交換の履歴</h3>
+<ul class="list" id="ex-history"></ul>
+<p class="note">「申請中」は、親から実際にお小遣いをもらったら「完了にする」を押してね。まちがえた申請は「キャンセル」でポイントが残高に戻ります。</p>
+</div>
+</section>
+</div>
+
+<dialog id="dlg-reset">
+<h3 style="margin-top:0">本当にリセットしますか？</h3>
+<p>ポイント残高・総獲得・お小遣い交換履歴・正解記録・ベストスコア・まちがいリストが<b>すべて消えて、元に戻せません</b>。</p>
+<div class="row">
+<button class="btn btn-ghost" id="dlg-cancel">キャンセル</button>
+<button class="btn" id="dlg-ok" style="background:var(--red);color:#fff">消去する</button>
+</div>
+</dialog>
+
+<script>
+"use strict";
+/* ============ 問題データ（手作り606問：教科×学期で不均等配分） ============ */
+/* c: 選択肢, a: 正解の選択肢番号, t: 記述式の正解, acc: 記述でOKな別表記, e: 解説, h: 記述ヒント */
+var SUBJECTS = { kokugo:"国語", math:"数学", english:"英語", science:"理科", social:"社会"};
+var TERMS = { 1:"1学期", 2:"2学期", 3:"3学期" };
+function termLabel(t){ if(t==="all"||t==null||t===undefined) return "全部の学期"; return TERMS[t]||(""+t+"学期"); }
+function questionById(id){ for(var i=0;i<QUESTIONS.length;i++){ if(QUESTIONS[i].id===id) return QUESTIONS[i]; } return null; }
+function termOfQuestion(q){ return q && q.term ? q.term : null; }
+function termOfWrong(w){ if(w && w.term) return w.term; var q = w && w.id ? questionById(w.id) : null; return q ? q.term : null; }
+var QUESTIONS = [
+/* ---------- 国語 ---------- */
+{id:"k01",s:"kokugo",term:1,q:"「雨が降る」の「降る」の読み方は？",c:["ふる","おる","くだる","たおる"],a:0,t:"ふる",acc:["降る"],e:"「雨が降る」は「あめが ふる」と読むよ。",h:"ひらがなで答えてね"},
+{id:"k02",s:"kokugo",term:1,q:"次の文の主語はどれ？「犬が元気に走る。」",c:["犬が","元気に","走る","元気に走る"],a:0,t:"犬",acc:["犬が"],e:"「何が」にあたる部分が主語。「犬が」が主語だよ。",h:"動物の名前を答えてね"},
+{id:"k03",s:"kokugo",term:1,q:"「美しい」の品詞は？",c:["形容詞","動詞","名詞","副詞"],a:0,t:"形容詞",acc:[],e:"ものの様子を表し、「〜い」で終わる活用する言葉は形容詞。",h:"〜詞 という言葉だよ"},
+{id:"k04",s:"kokugo",term:1,q:"対義語の組み合わせとして正しいのは？",c:["始まる―終わる","速い―早い","大きい―巨大な","見る―眺める"],a:0,t:"始まる・終わる",acc:["始まる―終わる","始まる-終わる"],e:"意味が反対の言葉同士が対義語。「速い―早い」は類義語だよ。",h:"「始まる」の反対は？"},
+{id:"k05",s:"kokugo",term:2,q:"「猫の手も借りたい」の意味は？",c:["とても忙しい","猫が好きだ","手を洗いたい","眠くてたまらない"],a:0,t:"とても忙しい",acc:["忙しい","とてもいそがしい"],e:"忙しくて誰でもいいから手伝ってほしい、という意味の慣用句。",h:"忙しさを表す言葉だよ"},
+{id:"k06",s:"kokugo",term:1,q:"漢字「図書館」の読み方は？",c:["としょかん","ずしょかん","としょうkan","としょくん"],a:0,t:"としょかん",acc:[],e:"「図書館＝としょかん」。音読みの組み合わせだよ。",h:"ひらがなで答えてね"},
+{id:"k07",s:"kokugo",term:2,q:"「走る・走らない・走ります」の活用の種類は？",c:["五段活用","上一段活用","下一段活用","カ行変格活用"],a:0,t:"五段活用",acc:[],e:"「走る」は語尾がア・イ・ウ・エ・オの五段に変わる五段活用。",h:"○段活用だよ"},
+{id:"k08",s:"kokugo",term:3,q:"敬語「先生がおっしゃる」の「おっしゃる」は何敬語？",c:["尊敬語","謙譲語","丁寧語","普通語"],a:0,t:"尊敬語",acc:[],e:"相手の動作を高める言葉は尊敬語。「おっしゃる」は「言う」の尊敬語。",h:"相手を高める言葉だよ"},
+{id:"k09",s:"kokugo",term:3,q:"「春眠暁を覚えず」は誰の漢詩の一節？",c:["孟浩然","李白","杜甫","白居易"],a:0,t:"孟浩然",acc:["もうこうねん"],e:"中国の詩人・孟浩然の「春暁」の一節だよ。",h:"「もうこうねん」とも読むよ"},
+{id:"k10",s:"kokugo",term:2,q:"文末が「〜だ・〜である」の文体を何という？",c:["常体","敬体","文語体","口語体"],a:0,t:"常体",acc:["じょうたい"],e:"「だ・である」で終わる文体は常体。「です・ます」は敬体だよ。",h:"○体だよ"},
+{id:"k11",s:"kokugo",term:1,q:"「あかるい」の漢字として正しいのは？",c:["明るい","明らい","名るい","鳴るい"],a:0,t:"明るい",acc:["明"],e:"「あかるい」は「明るい」と書くよ。",h:"「日」と「月」が入る漢字だよ"},
+{id:"k12",s:"kokugo",term:1,q:"次のうち、接続詞はどれ？",c:["しかし","美しい","走る","学校"],a:0,t:"しかし",acc:[],e:"文と文をつなぐ言葉が接続詞。「しかし」は逆接だよ。",h:"文の先頭に来る言葉だよ"},
+{id:"k13",s:"kokugo",term:1,q:"「読書」の「読」の音読みは？",c:["ドク","よむ","トク","ドグ"],a:0,t:"ドク",acc:["どく"],e:"「読書（ドクショ）」の「読」は音読みで「ドク」。訓読みは「よ（む）」。",h:"カタカナで答えてね"},
+{id:"k14",s:"kokugo",term:1,q:"俳句の基本の音数は？",c:["五・七・五","七・七・七","五・五・五","七・五・七"],a:0,t:"五・七・五",acc:["5・7・5","五七五","575"],e:"俳句は五・七・五の17音が基本だよ。",h:"数字3つの組み合わせだよ"},
+{id:"k15",s:"kokugo",term:2,q:"「石の上にも三年」の意味に近いのは？",c:["辛抱すれば成果が出る","石は冷たい","三年は短い","運がすべてだ"],a:0,t:"辛抱すれば成果が出る",acc:["辛抱すれば成果が出ること","がまんすれば成果が出る"],e:"冷たい石でも座り続ければ温まる＝辛抱の大切さを表すことわざ。",h:"がまんすることわざだよ"},
+{id:"k16",s:"kokugo",term:3,q:"「れる・られる」は何を表す助動詞として使われることがある？",c:["受け身","使役","推量","否定"],a:0,t:"受け身",acc:["受身","うけみ"],e:"「れる・られる」は受け身・尊敬・可能・自発を表すよ。",h:"「〜される」という意味だよ"},
+{id:"k17",s:"kokugo",term:2,q:"小説『走れメロス』の作者は？",c:["太宰治","夏目漱石","芥川龍之介","宮沢賢治"],a:0,t:"太宰治",acc:["だざいおさむ"],e:"『走れメロス』は太宰治の作品だよ。",h:"『人間失格』の作者だよ"},
+{id:"k18",s:"kokugo",term:1,q:"「今日は天気がよい。」の述語は？",c:["よい","天気が","今日は","天気"],a:0,t:"よい",acc:["良い"],e:"「何だ・どんなだ」にあたる部分が述語。「天気が（何だ）よい」だね。",h:"文の最後の言葉だよ"},
+{id:"k19",s:"kokugo",term:1,q:"「やさしい」の反対の意味の言葉は？",c:["きびしい","たのしい","うれしい","かなしい"],a:0,t:"きびしい",acc:["厳しい"],e:"「やさしい（易しい・優しい）」の対義語として「きびしい（厳しい）」が挙げられるよ。",h:"ひらがなでも漢字でもOK"},
+{id:"k20",s:"kokugo",term:3,q:"四字熟語「一石二鳥」の意味は？",c:["1つのことで2つの利益を得る","石を投げる遊び","鳥を2匹捕まえる","欲張ると失敗する"],a:0,t:"1つのことで2つの利益を得る",acc:["一つのことで二つの利益を得る","1つのことで2つの得をする"],e:"1つの行動で2つの利益を得ることだよ。",h:"数字がヒントだよ"},
+/* ---------- 数学 ---------- */
+{id:"m01",s:"math",term:1,q:"(-3) + (+7) =?",c:["4","-4","10","-10"],a:0,t:"4",acc:["+4"],e:"-3+7 = 4 だよ。",h:"数字だけでOK"},
+{id:"m02",s:"math",term:1,q:"(-5) × (-4) =?",c:["20","-20","9","-9"],a:0,t:"20",acc:["+20"],e:"マイナス×マイナスはプラス。5×4=20。",h:"数字だけでOK"},
+{id:"m03",s:"math",term:2,q:"3x + 5 = 20 のとき、x =?",c:["5","3","15","25"],a:0,t:"5",acc:["x=5"],e:"3x = 15 だから x = 5。",h:"数字だけでOK"},
+{id:"m04",s:"math",term:1,q:"素数はどれ？",c:["7","9","15","21"],a:0,t:"7",acc:[],e:"7は1と7でしか割れない素数。9・15・21は合成数。",h:"1とその数でしか割れない数だよ"},
+{id:"m05",s:"math",term:1,q:"(-2)³ =?",c:["-8","8","-6","6"],a:0,t:"-8",acc:[],e:"(-2)×(-2)×(-2) = -8。",h:"マイナスが3回かかると…"},
+{id:"m06",s:"math",term:1,q:"文字式：a × b × 3 を簡単にすると？",c:["3ab","3a+b","ab3","3(a+b)"],a:0,t:"3ab",acc:[],e:"数字を前に書き、×を省いて 3ab。",h:"×を省いて書いてね"},
+{id:"m07",s:"math",term:2,q:"1次方程式 2x - 6 = 10 の解は？",c:["x=8","x=2","x=4","x=16"],a:0,t:"8",acc:["x=8"],e:"2x = 16 だから x = 8。",h:"数字だけでOK"},
+{id:"m08",s:"math",term:1,q:"絶対値が3である数は？",c:["3と-3","3だけ","-3だけ","0と3"],a:0,t:"3と-3",acc:["3,-3","-3と3","±3"],e:"原点から距離3の点は 3 と -3 の2つ。",h:"2つあるよ"},
+{id:"m09",s:"math",term:1,q:"(-12) ÷ (+3) =?",c:["-4","4","-9","9"],a:0,t:"-4",acc:[],e:"符号が違うのでマイナス。12÷3=4 で -4。",h:"数字だけでOK"},
+{id:"m10",s:"math",term:2,q:"比例 y = 3x で、x = 4 のとき y =?",c:["12","7","3","1"],a:0,t:"12",acc:[],e:"y = 3×4 = 12。",h:"数字だけでOK"},
+{id:"m11",s:"math",term:1,q:"5a - 2a =?",c:["3a","7a","3","10a"],a:0,t:"3a",acc:[],e:"同類項をまとめて 5a-2a = 3a。",h:"aの係数を計算してね"},
+{id:"m12",s:"math",term:1,q:"(-1) + (-2) + (+5) =?",c:["2","-2","8","-8"],a:0,t:"2",acc:["+2"],e:"-3+5 = 2。",h:"数字だけでOK"},
+{id:"m13",s:"math",term:1,q:"最大公約数：12と18の最大公約数は？",c:["6","3","2","36"],a:0,t:"6",acc:[],e:"12の約数と18の約数で共通する最大の数は6。",h:"両方を割り切れる一番大きい数だよ"},
+{id:"m14",s:"math",term:2,q:"等式 4x = 2x + 10 の解は？",c:["x=5","x=10","x=2","x=20"],a:0,t:"5",acc:["x=5"],e:"2x = 10 だから x = 5。",h:"数字だけでOK"},
+{id:"m15",s:"math",term:1,q:"(-3)² と -3² のうち、大きいのは？",c:["(-3)²","-3²","等しい","比べられない"],a:0,t:"(-3)²",acc:["(-3)2","9"],e:"(-3)²=9、-3²=-9。だから (-3)² のほうが大きい。",h:"かっこのある方だよ"},
+{id:"m16",s:"math",term:2,q:"反比例 y = 12/x で、x = 3 のとき y =?",c:["4","36","9","15"],a:0,t:"4",acc:[],e:"y = 12÷3 = 4。",h:"数字だけでOK"},
+{id:"m17",s:"math",term:1,q:"数直線上で -2 より大きく 3 より小さい整数はいくつある？",c:["4つ","5つ","3つ","6つ"],a:0,t:"4",acc:["4つ","よん"],e:"-1, 0, 1, 2 の4つ。",h:"-1から数えてみてね"},
+{id:"m18",s:"math",term:2,q:"分配法則：3(x + 4) =?",c:["3x + 12","3x + 4","x + 12","3x + 7"],a:0,t:"3x+12",acc:["3x + 12"],e:"3を両方にかけて 3x+12。",h:"スペースなしでもOK"},
+{id:"m19",s:"math",term:1,q:"0.5 を分数にすると？",c:["1/2","1/5","5/100","2/1"],a:0,t:"1/2",acc:["2分の1","1／2"],e:"0.5 = 5/10 = 1/2。",h:"「1/2」の形で答えてね"},
+{id:"m20",s:"math",term:1,q:"正の数・負の数で、0は？",c:["どちらでもない","正の数","負の数","両方"],a:0,t:"どちらでもない",acc:["正でも負でもない","どちらでも無い"],e:"0は正の数でも負の数でもないよ。",h:"0の扱いを思い出してね"},
+/* ---------- 英語 ---------- */
+{id:"e01",s:"english",term:1,q:"「私は学生です。」を英語にすると？",c:["I am a student.","I is a student.","I are a student.","I be a student."],a:0,t:"I am a student",acc:["I am a student."],e:"I のあとは am を使うよ。",h:"I am... の形だよ"},
+{id:"e02",s:"english",term:1,q:"\"cat\" の複数形は？",c:["cats","cates","caties","cat"],a:0,t:"cats",acc:[],e:"ふつうは語尾に s をつけて cats。",h:"sをつけるだけだよ"},
+{id:"e03",s:"english",term:2,q:"「彼は毎日サッカーをします。」 He ___ soccer every day.",c:["plays","play","playing","played"],a:0,t:"plays",acc:[],e:"主語が三人称単数（He）のとき、動詞に s がつくよ。",h:"三人称単数現在の s だよ"},
+{id:"e04",s:"english",term:1,q:"\"library\" の意味は？",c:["図書館","病院","駅","公園"],a:0,t:"図書館",acc:["としょかん"],e:"library は図書館という意味。",h:"本を読む場所だよ"},
+{id:"e05",s:"english",term:1,q:"「これはペンです。」を英語にすると？",c:["This is a pen.","That is a pen.","These is a pen.","This are a pen."],a:0,t:"This is a pen",acc:["This is a pen."],e:"近くの1つのものは This is... を使うよ。",h:"This is... だよ"},
+{id:"e06",s:"english",term:3,q:"go の過去形は？",c:["went","goed","gone","goes"],a:0,t:"went",acc:[],e:"go の過去形は不規則変化で went。",h:"不規則変化だよ"},
+{id:"e07",s:"english",term:1,q:"\"Thank you.\" への返事として自然なのは？",c:["You're welcome.","Yes, I am.","Goodbye.","See you."],a:0,t:"You're welcome",acc:["You are welcome","You're welcome."],e:"「どういたしまして」は You're welcome. だよ。",h:"「どういたしまして」だよ"},
+{id:"e08",s:"english",term:1,q:"「水曜日」を英語で言うと？",c:["Wednesday","Tuesday","Thursday","Monday"],a:0,t:"Wednesday",acc:[],e:"Wednesday が水曜日。Tuesday=火曜、Thursday=木曜。",h:"Wではじまるよ"},
+{id:"e09",s:"english",term:1,q:"She ___ a teacher. （彼女は先生です）",c:["is","are","am","be"],a:0,t:"is",acc:[],e:"She のあとは is を使うよ。",h:"be動詞だよ"},
+{id:"e10",s:"english",term:1,q:"\"大きい\" の英語は？",c:["big","bag","pig","dig"],a:0,t:"big",acc:[],e:"big が「大きい」。small が「小さい」。",h:"bではじまる3文字だよ"},
+{id:"e11",s:"english",term:1,q:"疑問文：___ you like music?",c:["Do","Is","Are","Does he"],a:0,t:"Do",acc:[],e:"主語が you の一般動詞の疑問文は Do ではじめるよ。",h:"Dではじまるよ"},
+{id:"e12",s:"english",term:1,q:"\"run\" の意味は？",c:["走る","泳ぐ","読む","書く"],a:0,t:"走る",acc:["はしる"],e:"run は「走る」。swim=泳ぐ、read=読む、write=書く。",h:"足を使う動きだよ"},
+{id:"e13",s:"english",term:2,q:"複数形が不規則なのは？",c:["children","books","dogs","cars"],a:0,t:"children",acc:["child の複数形"],e:"child の複数形は children という不規則変化だよ。",h:"child の複数形だよ"},
+{id:"e14",s:"english",term:1,q:"「私の名前はタロウです。」 My name ___ Taro.",c:["is","are","am","be"],a:0,t:"is",acc:[],e:"My name は三人称単数扱いなので is。",h:"be動詞だよ"},
+{id:"e15",s:"english",term:2,q:"\"January\" は何月？",c:["1月","6月","10月","12月"],a:0,t:"1月",acc:["一月","1","1がつ"],e:"January = 1月。年の最初の月だよ。",h:"年の最初だよ"},
+{id:"e16",s:"english",term:2,q:"現在進行形：I am ___ TV now.",c:["watching","watch","watches","watched"],a:0,t:"watching",acc:[],e:"be動詞 + 〜ing が現在進行形だよ。",h:"〜ing の形だよ"},
+{id:"e17",s:"english",term:1,q:"\"happy\" の反対の意味の言葉は？",c:["sad","glad","kind","fine"],a:0,t:"sad",acc:[],e:"happy（うれしい）の反対は sad（悲しい）。",h:"sではじまるよ"},
+{id:"e18",s:"english",term:2,q:"「彼は犬を飼っています。」 He ___ a dog.",c:["has","have","having","had yesterday"],a:0,t:"has",acc:[],e:"主語 He（三人称単数）のとき have は has になるよ。",h:"have の変化形だよ"},
+{id:"e19",s:"english",term:2,q:"\"What time is it?\" は何を聞いている？",c:["今何時か","今日は何日か","天気","名前"],a:0,t:"今何時か",acc:["何時か","時刻"],e:"What time は時刻をたずねる表現だよ。",h:"time がヒントだよ"},
+{id:"e20",s:"english",term:2,q:"序数「3番目」を英語で言うと？",c:["third","three","thirteen","thirty"],a:0,t:"third",acc:[],e:"1st=first, 2nd=second, 3rd=third だよ。",h:"thではじまるよ"},
+/* ---------- 理科 ---------- */
+{id:"s01",s:"science",term:1,q:"植物が光を使って養分を作るはたらきを何という？",c:["光合成","呼吸","蒸散","発芽"],a:0,t:"光合成",acc:["こうごうせい"],e:"葉の葉緑体で光合成が行われるよ。",h:"「光」という漢字が入るよ"},
+{id:"s02",s:"science",term:1,q:"顕微鏡で観察するとき、最初に使う対物レンズは？",c:["低倍率のもの","高倍率のもの","一番大きいもの","どれでもよい"],a:0,t:"低倍率",acc:["低倍率のもの","ていばいりつ"],e:"まず低倍率で全体を見てから倍率を上げるよ。",h:"倍率が低い方だよ"},
+{id:"s03",s:"science",term:2,q:"食塩水から食塩を取り出す方法は？",c:["蒸発させる","ろ過する","磁石で取る","冷やすだけ"],a:0,t:"蒸発",acc:["蒸発させる","水を蒸発させる"],e:"水に溶けた固体は、水を蒸発させると取り出せるよ。",h:"水を飛ばす方法だよ"},
+{id:"s04",s:"science",term:2,q:"音の速さは空気中でおよそ秒速何m？",c:["約340m","約34m","約3400m","約3m"],a:0,t:"340",acc:["約340m","340m","秒速340m"],e:"空気中の音の速さはおよそ秒速340mだよ。",h:"数字だけでOK（約○○○m）"},
+{id:"s05",s:"science",term:3,q:"力の大きさの単位は？",c:["ニュートン（N）","ジュール（J）","ワット（W）","パスカル（Pa）"],a:0,t:"ニュートン",acc:["N","ニュートン（N）"],e:"力の単位はニュートン、記号は N だよ。",h:"人の名前がついた単位だよ"},
+{id:"s06",s:"science",term:2,q:"気体の集め方：水に溶けにくい気体を集める方法は？",c:["水上置換法","上方置換法","下方置換法","加熱法"],a:0,t:"水上置換法",acc:["水上置換"],e:"水に溶けにくい気体は水上置換法で集めるよ。",h:"水を使う方法だよ"},
+{id:"s07",s:"science",term:2,q:"酸素の性質として正しいのは？",c:["物を燃やすはたらきを助ける","酸素自体が燃える","水によく溶ける","においが強い"],a:0,t:"物を燃やすはたらきを助ける",acc:["助燃性","物を燃やすのを助ける"],e:"酸素は物が燃えるのを助ける（助燃性）。酸素自体は燃えないよ。",h:"燃焼を助ける性質だよ"},
+{id:"s08",s:"science",term:1,q:"双子葉類の葉脈の形は？",c:["網状脈","平行脈","放射状脈","葉脈はない"],a:0,t:"網状脈",acc:["網状","もうじょうみゃく"],e:"双子葉類は網状脈、単子葉類は平行脈だよ。",h:"網のような形だよ"},
+{id:"s09",s:"science",term:2,q:"凸レンズで、焦点距離の2倍の位置に物体を置くと、像の大きさは？",c:["物体と同じ大きさ","物体より大きい","物体より小さい","像はできない"],a:0,t:"同じ大きさ",acc:["物体と同じ大きさ","等しい","同じ"],e:"焦点距離の2倍の位置では、同じ大きさの倒立実像ができるよ。",h:"大きさは変わらないよ"},
+{id:"s10",s:"science",term:2,q:"状態変化で、液体が気体になることを何という？",c:["蒸発（気化）","凝固","融解","昇華"],a:0,t:"蒸発",acc:["気化","じょうはつ"],e:"液体→気体は蒸発（気化）。固体→液体は融解だよ。",h:"洗濯物が乾く現象だよ"},
+{id:"s11",s:"science",term:3,q:"ばねののびは、加える力の大きさに何する？",c:["比例する","反比例する","関係ない","二乗に比例する"],a:0,t:"比例する",acc:["比例","ひれいする"],e:"フックの法則：ばねののびは力の大きさに比例するよ。",h:"力が2倍ならのびも2倍だよ"},
+{id:"s12",s:"science",term:2,q:"二酸化炭素を検出する液体は？",c:["石灰水","塩酸","食塩水","ヨウ素液"],a:0,t:"石灰水",acc:["せっかいすい"],e:"二酸化炭素を通すと石灰水が白くにごるよ。",h:"白くにごる液体だよ"},
+{id:"s13",s:"science",term:1,q:"種子植物で、胚珠がむき出しなのは？",c:["裸子植物","被子植物","シダ植物","コケ植物"],a:0,t:"裸子植物",acc:["らししょくぶつ"],e:"マツなどは裸子植物。サクラなどは被子植物だよ。",h:"マツのなかまだよ"},
+{id:"s14",s:"science",term:3,q:"1気圧はおよそ何hPa？",c:["約1013hPa","約100hPa","約500hPa","約10000hPa"],a:0,t:"1013",acc:["約1013hPa","1013hPa"],e:"1気圧 ≒ 1013hPa だよ。",h:"1000より少し大きい数だよ"},
+{id:"s15",s:"science",term:2,q:"光が鏡ではね返るとき、入射角と反射角の関係は？",c:["等しい","入射角が大きい","反射角が大きい","関係はない"],a:0,t:"等しい",acc:["等しくなる","同じ"],e:"反射の法則：入射角 ＝ 反射角 だよ。",h:"2つの角はどうなる？"},
+{id:"s16",s:"science",term:2,q:"密度の単位として正しいのは？",c:["g/cm³","g/mL²","cm/g","N/g"],a:0,t:"g/cm³",acc:["g/cm3","グラム毎立方センチメートル"],e:"密度は 質量÷体積 で、単位は g/cm³ だよ。",h:"質量÷体積の単位だよ"},
+{id:"s17",s:"science",term:2,q:"アンモニアの集め方は？",c:["上方置換法","下方置換法","水上置換法","真空法"],a:0,t:"上方置換法",acc:["上方置換"],e:"アンモニアは水に溶けやすく空気より軽いので上方置換法だよ。",h:"空気より軽い気体の集め方だよ"},
+{id:"s18",s:"science",term:1,q:"花粉がめしべの柱頭につくことを何という？",c:["受粉","受精","発芽","開花"],a:0,t:"受粉",acc:["じゅふん"],e:"受粉のあと、花粉管がのびて受精が起こるよ。",h:"「受」という漢字が入るよ"},
+{id:"s19",s:"science",term:3,q:"電圧の単位は？",c:["ボルト（V）","アンペア（A）","オーム（Ω）","ワット（W）"],a:0,t:"ボルト",acc:["V","ボルト（V）"],e:"電圧はボルト（V）、電流はアンペア（A）だよ。",h:"Vという記号だよ"},
+{id:"s20",s:"science",term:3,q:"地震のゆれの大きさを表す尺度は？",c:["震度","マグニチュード","震源","波長"],a:0,t:"震度",acc:["しんど"],e:"ゆれの大きさは震度、地震そのものの規模はマグニチュードだよ。",h:"場所ごとに違う値だよ"},
+/* ---------- 社会 ---------- */
+{id:"sh01",s:"social",term:2,q:"日本の都道府県の数はいくつ？",c:["47","45","50","43"],a:0,t:"47",acc:["47都道府県","よんじゅうなな"],e:"1都1道2府43県で合計47だよ。",h:"数字だけでOK"},
+{id:"sh02",s:"social",term:1,q:"縄文時代に使われた土器の特徴は？",c:["縄目の文様がある","青銅でできている","絵が描かれている","ガラス質である"],a:0,t:"縄目の文様",acc:["縄目の文様がある","なわめのもんよう"],e:"縄を転がして文様をつけたので縄文土器と呼ばれるよ。",h:"縄がヒントだよ"},
+{id:"sh03",s:"social",term:2,q:"日本で一番長い川は？",c:["信濃川","利根川","石狩川","四万十川"],a:0,t:"信濃川",acc:["しなのがわ"],e:"信濃川は全長367kmで日本最長だよ。",h:"新潟県を流れる川だよ"},
+{id:"sh04",s:"social",term:1,q:"645年に始まった政治改革を何という？",c:["大化の改新","明治維新","享保の改革","天保の改革"],a:0,t:"大化の改新",acc:["たいかのかいしん"],e:"中大兄皇子と中臣鎌足らによる大化の改新だよ。",h:"「大化」という元号だよ"},
+{id:"sh05",s:"social",term:1,q:"オーストラリアがある半球は？",c:["南半球","北半球","東半球だけ","赤道上"],a:0,t:"南半球",acc:["南半球にある","みなみはんきゅう"],e:"オーストラリアは赤道より南、南半球にあるよ。季節が日本と逆だね。",h:"日本と季節が逆だよ"},
+{id:"sh06",s:"social",term:1,q:"弥生時代に伝わった農業は？",c:["稲作","畑作だけ","牧畜だけ","漁業だけ"],a:0,t:"稲作",acc:["いなさく","米作り"],e:"大陸から稲作が伝わり、人々の生活が大きく変わったよ。",h:"お米を作ることだよ"},
+{id:"sh07",s:"social",term:2,q:"日本の首都はどこ？",c:["東京","京都","大阪","札幌"],a:0,t:"東京",acc:["とうきょう","東京都"],e:"現在の日本の首都は東京だよ。",h:"都道府県名で答えてもOK"},
+{id:"sh08",s:"social",term:1,q:"聖徳太子が定めた、役人の心構えを示した決まりは？",c:["十七条の憲法","御成敗式目","武家諸法度","五箇条の御誓文"],a:0,t:"十七条の憲法",acc:["十七条憲法","じゅうしちじょうのけんぽう"],e:"604年に定められた十七条の憲法だよ。",h:"十七という数字が入るよ"},
+{id:"sh09",s:"social",term:1,q:"世界で一番面積が大きい国は？",c:["ロシア","カナダ","中国","アメリカ"],a:0,t:"ロシア",acc:[],e:"ロシアが世界最大の面積を持つ国だよ。",h:"ユーラシア大陸の北側の国だよ"},
+{id:"sh10",s:"social",term:2,q:"鎌倉幕府を開いた人物は？",c:["源頼朝","源義経","平清盛","足利尊氏"],a:0,t:"源頼朝",acc:["みなもとのよりとも"],e:"源頼朝が鎌倉に幕府を開いたよ。",h:"源氏的人物だよ"},
+{id:"sh11",s:"social",term:1,q:"赤道の緯度は何度？",c:["0度","90度","45度","180度"],a:0,t:"0度",acc:["0","緯度0度"],e:"赤道は緯度0度。北極・南極が90度だよ。",h:"数字だけでOK"},
+{id:"sh12",s:"social",term:2,q:"日本で一番面積が大きい都道府県は？",c:["北海道","岩手県","長野県","青森県"],a:0,t:"北海道",acc:["ほっかいどう"],e:"北海道が日本で最も面積が大きいよ。",h:"一番北の地域だよ"},
+{id:"sh13",s:"social",term:1,q:"奈良時代に作られた、日本最古の歴史書は？",c:["古事記","日本書紀","万葉集","風土記"],a:0,t:"古事記",acc:["こじき"],e:"712年に完成した古事記が最古の歴史書だよ。",h:"712年にできた本だよ"},
+{id:"sh14",s:"social",term:1,q:"時差が生まれる理由は？",c:["地球が自転しているから","月が回るから","季節が変わるから","雲があるから"],a:0,t:"地球の自転",acc:["地球が自転しているから","自転"],e:"地球が自転し、場所によって太陽の当たり方が違うため時差ができるよ。",h:"地球の動きが理由だよ"},
+{id:"sh15",s:"social",term:1,q:"飛鳥時代に建てられた、世界最古級の木造建築がある寺は？",c:["法隆寺","東大寺","清水寺","金閣寺"],a:0,t:"法隆寺",acc:["ほうりゅうじ"],e:"法隆寺は聖徳太子ゆかりの寺で、世界最古級の木造建築があるよ。",h:"奈良県の寺だよ"},
+{id:"sh16",s:"social",term:3,q:"日本の通貨の単位は？",c:["円","ドル","ユーロ","ウォン"],a:0,t:"円",acc:["えん"],e:"日本の通貨単位は「円」だよ。",h:"漢字1文字だよ"},
+{id:"sh17",s:"social",term:2,q:"平安京に都を移した天皇は？",c:["桓武天皇","聖武天皇","天智天皇","推古天皇"],a:0,t:"桓武天皇",acc:["かんむてんのう"],e:"794年に桓武天皇が平安京へ遷都したよ。",h:"794年がヒントだよ"},
+{id:"sh18",s:"social",term:2,q:"本州と九州を結ぶ海峡は？",c:["関門海峡","津軽海峡","鳴門海峡","対馬海峡"],a:0,t:"関門海峡",acc:["かんもんかいきょう"],e:"山口県と福岡県の間の関門海峡だよ。",h:"下関と門司の間だよ"},
+{id:"sh19",s:"social",term:3,q:"産業革命が最初に起こった国は？",c:["イギリス","フランス","ドイツ","日本"],a:0,t:"イギリス",acc:[],e:"18世紀後半、イギリスで産業革命が始まったよ。",h:"ヨーロッパの島国だよ"},
+{id:"sh20",s:"social",term:3,q:"国の政治の仕組みで、立法・行政・司法に分ける考え方は？",c:["三権分立","地方分権","議院内閣制","直接民主制"],a:0,t:"三権分立",acc:["さんけんぶんりつ"],e:"権力の集中を防ぐため三つに分ける仕組みが三権分立だよ。",h:"三つの権力に分けるよ"},
+{id:"k21",s:"kokugo",term:1,q:"漢字「環境」の読み方は？",c:["かんきょう","かんけい","くわんきょう","かんぎょう"],a:0,t:"かんきょう",acc:[],e:"「環境＝かんきょう」と読むよ。",h:"ひらがなで答えてね"},
+{id:"k22",s:"kokugo",term:1,q:"漢字「影響」の読み方は？",c:["えいきょう","えいごう","ようきょう","えいきゅう"],a:0,t:"えいきょう",acc:[],e:"「影響＝えいきょう」。音読みの組み合わせだよ。",h:"ひらがなで答えてね"},
+{id:"k23",s:"kokugo",term:1,q:"「うつくしい」の漢字は？",c:["美しい","美い","実しい","味しい"],a:0,t:"美しい",acc:[],e:"「うつくしい」は「美しい」と書くよ。",h:"「美」という字を使うよ"},
+{id:"k24",s:"kokugo",term:1,q:"文「鳥が空を飛ぶ。」の述語は？",c:["飛ぶ","鳥が","空を","空"],a:0,t:"飛ぶ",acc:[],e:"「何をする」にあたる「飛ぶ」が述語だよ。",h:"文の最後の言葉だよ"},
+{id:"k25",s:"kokugo",term:1,q:"文「大きな声で歌う。」で「大きな」は何を修飾している？",c:["声","歌う","大きな","で"],a:0,t:"声",acc:[],e:"「大きな」は名詞「声」を修飾する連体詞だよ。",h:"名詞を修飾しているよ"},
+{id:"k26",s:"kokugo",term:1,q:"「ゆっくり歩く」の「ゆっくり」の品詞は？",c:["副詞","名詞","形容詞","連体詞"],a:0,t:"副詞",acc:[],e:"様子を表し動詞を修飾する言葉は副詞だよ。",h:"動詞を修飾するよ"},
+{id:"k27",s:"kokugo",term:1,q:"「あっ、雨だ。」の「あっ」の品詞は？",c:["感動詞","副詞","接続詞","助詞"],a:0,t:"感動詞",acc:[],e:"感動を表し単独で文になれる言葉は感動詞だよ。",h:"驚きを表す言葉だよ"},
+{id:"k28",s:"kokugo",term:1,q:"「本」という言葉の分類は？",c:["名詞","動詞","副詞","形容詞"],a:0,t:"名詞",acc:[],e:"ものの名前を表す言葉は名詞だよ。",h:"物の名前だよ"},
+{id:"k29",s:"kokugo",term:1,q:"自立語にあたるのはどれ？",c:["走る","が","の","た"],a:0,t:"走る",acc:[],e:"意味が分かり単独で文節になれる言葉が自立語だよ。",h:"「が・の」は付属語だよ"},
+{id:"k30",s:"kokugo",term:1,q:"付属語にあたるのはどれ？",c:["助詞","名詞","動詞","形容詞"],a:0,t:"助詞",acc:[],e:"自立語に付いて意味を添える言葉が付属語だよ。",h:"「は・が・を」などだよ"},
+{id:"k31",s:"kokugo",term:1,q:"「山」という言葉は和語・漢語・外来語のどれ？",c:["和語","漢語","外来語","混種語"],a:0,t:"和語",acc:[],e:"訓読みされる日本古来の言葉は和語だよ。",h:"「やま」と読むよ"},
+{id:"k32",s:"kokugo",term:1,q:"「学校」という言葉は和語・漢語・外来語のどれ？",c:["漢語","和語","外来語","混種語"],a:0,t:"漢語",acc:[],e:"音読みする漢字の言葉は漢語だよ。",h:"音読みがヒントだよ"},
+{id:"k33",s:"kokugo",term:1,q:"「ノート」という言葉は和語・漢語・外来語のどれ？",c:["外来語","和語","漢語","混種語"],a:0,t:"外来語",acc:[],e:"外国語から入った言葉は外来語だよ。",h:"カタカナで書くよ"},
+{id:"k34",s:"kokugo",term:1,q:"同音異義語「はし」のうち、食事に使うものは？",c:["箸","橋","端","階"],a:0,t:"箸",acc:[],e:"食事に使うのは「箸」。渡るのは「橋」だよ。",h:"食べるときに使うよ"},
+{id:"k35",s:"kokugo",term:1,q:"「聞く」と意味が近い言葉は？",c:["尋ねる","走る","見る","書く"],a:0,t:"尋ねる",acc:[],e:"「尋ねる」は「聞く」と近い意味を持つよ。",h:"たずねることだよ"},
+{id:"k36",s:"kokugo",term:1,q:"「高い」の対義語は？",c:["低い","広い","重い","早い"],a:0,t:"低い",acc:[],e:"高さの反対は「低い」だよ。",h:"ひらがなでもOK"},
+{id:"k37",s:"kokugo",term:1,q:"慣用句「耳にタコができる」の意味は？",c:["同じ話を聞き飽きる","耳が痛くなる","聞き上手になる","秘密を聞く"],a:0,t:"同じ話を聞き飽きる",acc:[],e:"何度も聞いて飽きる様子を表す慣用句だよ。",h:"聞き飽きる様子だよ"},
+{id:"k38",s:"kokugo",term:1,q:"慣用句「目がない」の意味は？",c:["大好きで夢中になる","目が見えない","眠い","注意が足りない"],a:0,t:"大好きで夢中になる",acc:[],e:"「甘い物に目がない」のように夢中になる意味だよ。",h:"大好きという意味だよ"},
+{id:"k39",s:"kokugo",term:1,q:"ことわざ「ちりも積もれば山となる」の意味は？",c:["小さなことも積み重なれば大きくなる","ちりは捨てるべきだ","山は高い","急ぐと失敗する"],a:0,t:"小さなことも積み重なれば大きくなる",acc:[],e:"少しずつの努力が大きな成果になるたとえだよ。",h:"積み重ねが大切だよ"},
+{id:"k40",s:"kokugo",term:1,q:"俳句で、季節を表す言葉を何という？",c:["季語","切れ字","枕詞","序詞"],a:0,t:"季語",acc:[],e:"俳句に入れる季節の言葉は季語だよ。",h:"「雪」「桜」などだよ"},
+{id:"k41",s:"kokugo",term:1,q:"短歌の基本の音数は？",c:["五・七・五・七・七","五・七・五","七・七・七・七","五・五・五・五・五"],a:0,t:"五・七・五・七・七",acc:[],e:"短歌は五・七・五・七・七の31音だよ。",h:"全部で31音だよ"},
+{id:"k42",s:"kokugo",term:1,q:"漢字「森」の部首は？",c:["木","林","日","土"],a:0,t:"木",acc:[],e:"「森」は「木」が集まった字で部首は木だよ。",h:"木が3つあるよ"},
+{id:"k43",s:"kokugo",term:1,q:"「明らか」の送り仮名として正しい形は？",c:["明らか","明らかなか","明か","明らかあ"],a:0,t:"明らか",acc:[],e:"「あきらか」は「明らか」と書くよ。",h:"「明」に続く仮名だよ"},
+{id:"k44",s:"kokugo",term:1,q:"説明文で、例を挙げるときに使う接続語は？",c:["たとえば","しかし","だから","ところで"],a:0,t:"たとえば",acc:[],e:"例示には「たとえば」を使うよ。",h:"例の前に置くよ"},
+{id:"k45",s:"kokugo",term:1,q:"文節の区切りで「僕は｜本を｜読む。」の文節の数は？",c:["3つ","2つ","4つ","5つ"],a:0,t:"3つ",acc:[],e:"「僕は・本を・読む」で3文節だよ。",h:"「ね」を入れて区切るよ"},
+{id:"k46",s:"kokugo",term:1,q:"「速い」と「早い」の使い分けで「新幹線は___」に入るのは？",c:["速い","早い","速いも早いも同じ","どちらも入らない"],a:0,t:"速い",acc:[],e:"速度を表すときは「速い」を使うよ。",h:"スピードのことだよ"},
+{id:"k47",s:"kokugo",term:1,q:"ローマ字で「ち」をヘボン式で書くと？",c:["chi","ti","tsi","ch"],a:0,t:"chi",acc:[],e:"ヘボン式では「ち＝chi」と書くよ。",h:"cではじまるよ"},
+{id:"k48",s:"kokugo",term:1,q:"漢字「読書」の「書」の訓読みは？",c:["か（く）","ショ","よ（む）","ドク"],a:0,t:"か（く）",acc:[],e:"「書く」の「か」が訓読みだよ。",h:"「かく」の最初だよ"},
+{id:"k49",s:"kokugo",term:1,q:"「走る」の活用語尾はどれの列に入る？",c:["ラ行","カ行","サ行","マ行"],a:0,t:"ラ行",acc:[],e:"「走る」はラ行の音で活用する動詞だよ。",h:"「走ら・走り・走る」だよ"},
+{id:"k50",s:"kokugo",term:1,q:"物語文で、登場人物の気持ちを表す言葉を何という？",c:["心情語","接続語","季語","枕詞"],a:0,t:"心情語",acc:[],e:"人物の心の様子を表す言葉は心情語だよ。",h:"「うれしい」「不安」などだよ"},
+{id:"k51",s:"kokugo",term:1,q:"「図書館へ行く。」の「へ」の読み方は？",c:["え","へ","べ","ぺ"],a:0,t:"え",acc:[],e:"助詞の「へ」は「え」と読むよ。",h:"助詞のときの読みだよ"},
+{id:"k52",s:"kokugo",term:1,q:"「私の本」の「の」が表す働きは？",c:["所有・所属を示す","動作を示す","否定を示す","命令を示す"],a:0,t:"所有・所属を示す",acc:[],e:"「私の本」の「の」は持ち主を示すよ。",h:"誰のものかを示すよ"},
+{id:"k53",s:"kokugo",term:1,q:"漢字の構成で「休」は何と何の組み合わせ？",c:["人と木","日と月","山と川","口と目"],a:0,t:"人と木",acc:[],e:"人が木にもたれる様子からできた字だよ。",h:"へんとつくりを見てね"},
+{id:"k54",s:"kokugo",term:1,q:"「感動詞」の例として正しいのは？",c:["わあ","走る","美しい","学校"],a:0,t:"わあ",acc:[],e:"「わあ・ああ」など感動を表す言葉が感動詞だよ。",h:"驚いたときの言葉だよ"},
+{id:"k55",s:"kokugo",term:2,q:"「書く・書かない・書きます」の活用の種類は？",c:["五段活用","上一段活用","下一段活用","サ行変格活用"],a:0,t:"五段活用",acc:[],e:"語尾がカ行の五段に変わるので五段活用だよ。",h:"カ行がヒントだよ"},
+{id:"k56",s:"kokugo",term:2,q:"「見る・見ない・見ます」の活用の種類は？",c:["上一段活用","五段活用","下一段活用","カ行変格活用"],a:0,t:"上一段活用",acc:[],e:"「見」はイ段で終わり上一段活用だよ。",h:"イ段がヒントだよ"},
+{id:"k57",s:"kokugo",term:2,q:"「受ける・受けない」の活用の種類は？",c:["下一段活用","五段活用","上一段活用","サ行変格活用"],a:0,t:"下一段活用",acc:[],e:"「受け」はエ段で終わり下一段活用だよ。",h:"エ段がヒントだよ"},
+{id:"k58",s:"kokugo",term:2,q:"「来る・来ない・来ます」の活用の種類は？",c:["カ行変格活用","五段活用","上一段活用","下一段活用"],a:0,t:"カ行変格活用",acc:[],e:"「来る」はカ行変格活用だよ。",h:"不規則な活用だよ"},
+{id:"k59",s:"kokugo",term:2,q:"「する・しない・します」の活用の種類は？",c:["サ行変格活用","五段活用","カ行変格活用","下一段活用"],a:0,t:"サ行変格活用",acc:[],e:"「する」はサ行変格活用だよ。",h:"「勉強する」などだよ"},
+{id:"k60",s:"kokugo",term:2,q:"形容詞「高い」の活用で「高かっ（た）」の「かっ」は何形？",c:["連用形","終止形","連体形","仮定形"],a:0,t:"連用形",acc:[],e:"「た」に続く形は連用形だよ。",h:"過去の「た」だよ"},
+{id:"k61",s:"kokugo",term:2,q:"形容動詞「静かだ」の語幹は？",c:["静か","静かだ","静","かだ"],a:0,t:"静か",acc:[],e:"形容動詞の語幹は「静か」の部分だよ。",h:"「だ」を除いた部分だよ"},
+{id:"k62",s:"kokugo",term:2,q:"助動詞「ない」が表す意味は？",c:["否定","推量","過去","希望"],a:0,t:"否定",acc:[],e:"「行かない」の「ない」は打消し＝否定だよ。",h:"打ち消す意味だよ"},
+{id:"k63",s:"kokugo",term:2,q:"助動詞「た」が表す意味として代表的なのは？",c:["過去","否定","推量","命令"],a:0,t:"過去",acc:[],e:"「行った」の「た」は過去を表すよ。",h:"終わったことだよ"},
+{id:"k64",s:"kokugo",term:2,q:"助動詞「う・よう」が表す意味は？",c:["推量・意志","過去","否定","受身"],a:0,t:"推量・意志",acc:[],e:"「行こう」の「う」は意志や推量を表すよ。",h:"「〜だろう」に近いよ"},
+{id:"k65",s:"kokugo",term:2,q:"「先生がお帰りになる」の敬語の種類は？",c:["尊敬語","謙譲語","丁寧語","普通語"],a:0,t:"尊敬語",acc:[],e:"相手の動作を高めるのは尊敬語だよ。",h:"相手を高めるよ"},
+{id:"k66",s:"kokugo",term:2,q:"「私が伺う」の「伺う」は何敬語？",c:["謙譲語","尊敬語","丁寧語","普通語"],a:0,t:"謙譲語",acc:[],e:"自分の動作をへりくだるのは謙譲語だよ。",h:"自分を下げるよ"},
+{id:"k67",s:"kokugo",term:2,q:"「です・ます」は何敬語？",c:["丁寧語","尊敬語","謙譲語","普通語"],a:0,t:"丁寧語",acc:[],e:"聞き手へ丁寧に述べる言葉は丁寧語だよ。",h:"文末に付くよ"},
+{id:"k68",s:"kokugo",term:2,q:"文末が「〜です・〜ます」の文体は？",c:["敬体","常体","文語体","古体"],a:0,t:"敬体",acc:[],e:"「です・ます」で終わる文体は敬体だよ。",h:"丁寧な文体だよ"},
+{id:"k69",s:"kokugo",term:2,q:"接続詞「だから」が表す関係は？",c:["原因・理由と結果","逆接","並立","転換"],a:0,t:"原因・理由と結果",acc:[],e:"理由から結果へつなぐ接続詞だよ。",h:"「ので」に近いよ"},
+{id:"k70",s:"kokugo",term:2,q:"接続詞「ところで」が表す働きは？",c:["話題を変える","理由を示す","逆接","例示"],a:0,t:"話題を変える",acc:[],e:"話題転換には「ところで」を使うよ。",h:"話を変えるときだよ"},
+{id:"k71",s:"kokugo",term:2,q:"指示語「それ」が指す対象の場所は？",c:["聞き手の近く","話し手の近く","遠く","どこでもない"],a:0,t:"聞き手の近く",acc:[],e:"「それ」は聞き手の近くのものを指すよ。",h:"こそあど言葉だよ"},
+{id:"k72",s:"kokugo",term:2,q:"歴史的仮名遣い「ゐ」の現代の読みは？",c:["い","え","を","わ"],a:0,t:"い",acc:[],e:"「ゐ」は現代では「い」と読むよ。",h:"ワ行の字だよ"},
+{id:"k73",s:"kokugo",term:2,q:"歴史的仮名遣い「けふ」の現代仮名遣いは？",c:["きょう","けふのまま","きょ","けう"],a:0,t:"きょう",acc:[],e:"「けふ」は「きょう」と読むよ。",h:"今日という意味だよ"},
+{id:"k74",s:"kokugo",term:2,q:"古文で「いと」の意味は？",c:["とても","決して","少しも","すぐに"],a:0,t:"とても",acc:[],e:"「いと」は「とても」という意味の副詞だよ。",h:"程度が大きいよ"},
+{id:"k75",s:"kokugo",term:2,q:"古文で「をかし」の意味は？",c:["趣がある・面白い","悲しい","恐ろしい","眠い"],a:0,t:"趣がある・面白い",acc:[],e:"「をかし」は趣がある、という意味だよ。",h:"清少納言が使ったよ"},
+{id:"k76",s:"kokugo",term:2,q:"『枕草子』の作者は？",c:["清少納言","紫式部","紀貫之","吉田兼好"],a:0,t:"清少納言",acc:[],e:"『枕草子』は清少納言の随筆だよ。",h:"「春はあけぼの」だよ"},
+{id:"k77",s:"kokugo",term:2,q:"『徒然草』の作者は？",c:["吉田兼好","清少納言","紫式部","松尾芭蕉"],a:0,t:"吉田兼好",acc:[],e:"『徒然草』は吉田兼好の随筆だよ。",h:"「つれづれなるままに」だよ"},
+{id:"k78",s:"kokugo",term:2,q:"小説『人間失格』の作者は？",c:["太宰治","夏目漱石","芥川龍之介","森鴎外"],a:0,t:"太宰治",acc:[],e:"太宰治の代表作だよ。",h:"『走れメロス』と同じ作者だよ"},
+{id:"k79",s:"kokugo",term:2,q:"『羅生門』の作者は？",c:["芥川龍之介","太宰治","夏目漱石","宮沢賢治"],a:0,t:"芥川龍之介",acc:[],e:"芥川龍之介の短編だよ。",h:"『鼻』の作者だよ"},
+{id:"k80",s:"kokugo",term:2,q:"『注文の多い料理店』の作者は？",c:["宮沢賢治","太宰治","芥川龍之介","新美南吉"],a:0,t:"宮沢賢治",acc:[],e:"宮沢賢治の童話だよ。",h:"『銀河鉄道の夜』も同じだよ"},
+{id:"k81",s:"kokugo",term:2,q:"四字熟語「試行錯誤」の意味は？",c:["試みと失敗を繰り返して解決を探る","一度で成功する","何もしない","他人の真似をする"],a:0,t:"試みと失敗を繰り返して解決を探る",acc:[],e:"試しては直すことを繰り返す意味だよ。",h:"失敗を重ねることだよ"},
+{id:"k82",s:"kokugo",term:2,q:"四字熟語「温故知新」の意味は？",c:["昔のことを学び新しい知識を得る","新しいものだけを追う","昔を忘れる","故郷を思う"],a:0,t:"昔のことを学び新しい知識を得る",acc:[],e:"論語の言葉だよ。",h:"「ふるきをたずねて」だよ"},
+{id:"k83",s:"kokugo",term:2,q:"熟語「読書」の構成は？",c:["動詞＋目的語の関係","主語＋述語","修飾＋被修飾","並列"],a:0,t:"動詞＋目的語の関係",acc:[],e:"「本を読む」という関係の熟語だよ。",h:"下の字が目的語だよ"},
+{id:"k84",s:"kokugo",term:2,q:"漢字「働」の部首は？",c:["にんべん","ぎょうにんべん","きへん","こころ"],a:0,t:"にんべん",acc:[],e:"人が働く字で、部首はにんべんだよ。",h:"人の形が入るよ"},
+{id:"k85",s:"kokugo",term:2,q:"説明文で筆者の主張が書かれている段落を何段落ということが多い？",c:["結論の段落","序論の段落","具体例の段落","体験の段落"],a:0,t:"結論の段落",acc:[],e:"主張はまとめの結論部分に置かれることが多いよ。",h:"最後の方だよ"},
+{id:"k86",s:"kokugo",term:2,q:"比喩「雪のように白い」は何という表現技法？",c:["直喩","隠喩","擬人法","体言止め"],a:0,t:"直喩",acc:[],e:"「よう・みたい」を使う比喩は直喩だよ。",h:"「ように」が目印だよ"},
+{id:"k87",s:"kokugo",term:2,q:"比喩「彼女は花だ」のように「よう」を使わない比喩は？",c:["隠喩","直喩","擬人法","倒置法"],a:0,t:"隠喩",acc:[],e:"たとえる言葉を隠した比喩は隠喩だよ。",h:"直接たとえるよ"},
+{id:"k88",s:"kokugo",term:2,q:"人でないものを人のように表す技法は？",c:["擬人法","直喩","隠喩","反復法"],a:0,t:"擬人法",acc:[],e:"「風が歌う」などが擬人法だよ。",h:"人のように表すよ"},
+{id:"k89",s:"kokugo",term:2,q:"文末を名詞で止める技法は？",c:["体言止め","倒置法","反復法","省略法"],a:0,t:"体言止め",acc:[],e:"余韻を出すために名詞で止める技法だよ。",h:"名詞で終わるよ"},
+{id:"k90",s:"kokugo",term:3,q:"助動詞「れる・られる」が表す意味として正しい組み合わせは？",c:["受け身・尊敬・可能・自発","使役・推量・過去・否定","命令・禁止・希望・断定","過去・完了・推量・否定"],a:0,t:"受け身・尊敬・可能・自発",acc:[],e:"「れる・られる」は四つの意味を持つよ。",h:"四つあるよ"},
+{id:"k91",s:"kokugo",term:3,q:"助動詞「せる・させる」が表す意味は？",c:["使役","受け身","推量","否定"],a:0,t:"使役",acc:[],e:"相手に動作をさせる意味は使役だよ。",h:"「〜させる」だよ"},
+{id:"k92",s:"kokugo",term:3,q:"「読まない」の「ない」の活用の種類は？",c:["形容詞型","動詞型","形容動詞型","活用しない"],a:0,t:"形容詞型",acc:[],e:"助動詞「ない」は形容詞のように活用するよ。",h:"「なかっ・なく・ない」だよ"},
+{id:"k93",s:"kokugo",term:3,q:"「行きたい」の「たい」が表す意味は？",c:["希望","過去","否定","推量"],a:0,t:"希望",acc:[],e:"自分の希望を表す助動詞だよ。",h:"「〜したい」だよ"},
+{id:"k94",s:"kokugo",term:3,q:"「行った」の「た」の活用で「行ったら」は何形に付いている？",c:["仮定形につながる用法もあるが「た」は連用形に付く","終止形に付く","連体形に付く","命令形に付く"],a:0,t:"仮定形につながる用法もあるが「た」は連用形に付く",acc:[],e:"助動詞「た」は連用形に接続するよ。",h:"接続を見てね"},
+{id:"k95",s:"kokugo",term:3,q:"「美しい」の連用形は？",c:["美しく","美しい","美しさ","美しけれ"],a:0,t:"美しく",acc:[],e:"「美しく（なる）」が連用形だよ。",h:"「く」が目印だよ"},
+{id:"k96",s:"kokugo",term:3,q:"「静かだ」の仮定形は？",c:["静かなら","静かだ","静かに","静かな"],a:0,t:"静かなら",acc:[],e:"「なら」に続く形が仮定形だよ。",h:"条件を表すよ"},
+{id:"k97",s:"kokugo",term:3,q:"『竹取物語』で、かぐや姫が育てられたものは？",c:["竹","松","桜","桃"],a:0,t:"竹",acc:[],e:"竹の中から見つかった姫の物語だよ。",h:"題名がヒントだよ"},
+{id:"k98",s:"kokugo",term:3,q:"『竹取物語』の別名は？",c:["竹取翁物語","源氏物語","平家物語","伊勢物語"],a:0,t:"竹取翁物語",acc:[],e:"翁が竹を取る物語とも呼ばれるよ。",h:"「翁」という字が入るよ"},
+{id:"k99",s:"kokugo",term:3,q:"古文「ありがたし」の意味は？",c:["めったにない・貴重だ","感謝する","簡単だ","悲しい"],a:0,t:"めったにない・貴重だ",acc:[],e:"「有り難し＝存在しにくい」が元の意味だよ。",h:"貴重という意味だよ"},
+{id:"k100",s:"kokugo",term:3,q:"古文「やむごとなし」の意味は？",c:["この上なく大切だ・尊い","やむを得ない","病気がちだ","静かだ"],a:0,t:"この上なく大切だ・尊い",acc:[],e:"尊く大切だという意味だよ。",h:"皇族などに使うよ"},
+{id:"k101",s:"kokugo",term:3,q:"古文「あはれ」の意味として近いのは？",c:["しみじみと心が動く","笑える","恐ろしい","眠い"],a:0,t:"しみじみと心が動く",acc:[],e:"感動を表す言葉だよ。",h:"『源氏物語』の美意識だよ"},
+{id:"k102",s:"kokugo",term:3,q:"漢詩「春暁」で詠まれている季節は？",c:["春","夏","秋","冬"],a:0,t:"春",acc:[],e:"題名の「春」がヒントだよ。",h:"題名を見てね"},
+{id:"k103",s:"kokugo",term:3,q:"漢詩の形式で、五言絶句の句の数は？",c:["4句","2句","6句","8句"],a:0,t:"4句",acc:[],e:"絶句は4句でできているよ。",h:"絶句は短い形だよ"},
+{id:"k104",s:"kokugo",term:3,q:"李白の有名な漢詩の題名は？",c:["静夜思","春暁","登鸛鵲楼","江雪"],a:0,t:"静夜思",acc:[],e:"月を見て故郷を思う詩だよ。",h:"夜の月が題材だよ"},
+{id:"k105",s:"kokugo",term:3,q:"和歌で、上の句と下の句に分けたとき上の句の音数は？",c:["五・七・五","五・七","七・七","五・五・五"],a:0,t:"五・七・五",acc:[],e:"上の句は五・七・五の17音だよ。",h:"短歌の前半だよ"},
+{id:"k106",s:"kokugo",term:3,q:"俳句で、句を区切る言葉を何という？",c:["切れ字","季語","枕詞","掛詞"],a:0,t:"切れ字",acc:[],e:"「や・かな・けり」などが切れ字だよ。",h:"「けり」などだよ"},
+{id:"k107",s:"kokugo",term:3,q:"枕詞「あしひきの」が導く言葉は？",c:["山","川","海","空"],a:0,t:"山",acc:[],e:"「あしひきの山」が決まり文句だよ。",h:"山にかかるよ"},
+{id:"k108",s:"kokugo",term:3,q:"掛詞の説明として正しいのは？",c:["同じ音の言葉に二つの意味を重ねる","季節の言葉","文末を止める","順序を変える"],a:0,t:"同じ音の言葉に二つの意味を重ねる",acc:[],e:"同音を利用して意味を重ねる技法だよ。",h:"「松」と「待つ」などだよ"},
+{id:"k109",s:"kokugo",term:3,q:"倒置法の説明として正しいのは？",c:["語順を逆にして強調する","同じ言葉を繰り返す","名詞で止める","人を物にたとえる"],a:0,t:"語順を逆にして強調する",acc:[],e:"「美しい、その花は」のように逆にするよ。",h:"順序を変えるよ"},
+{id:"k110",s:"kokugo",term:3,q:"反復法の説明として正しいのは？",c:["同じ言葉や表現を繰り返して強調する","語順を変える","意味を隠す","季節を表す"],a:0,t:"同じ言葉や表現を繰り返して強調する",acc:[],e:"繰り返しで印象を強める技法だよ。",h:"繰り返すことだよ"},
+{id:"k111",s:"kokugo",term:3,q:"省略法の説明として正しいのは？",c:["言葉の一部を省いて余韻を持たせる","付け加える","繰り返す","逆にする"],a:0,t:"言葉の一部を省いて余韻を持たせる",acc:[],e:"言い切らないことで想像させるよ。",h:"省くことだよ"},
+{id:"k112",s:"kokugo",term:3,q:"論説文で、事実と意見の違いとして正しいのは？",c:["事実は確かめられるが意見は考えである","両方同じだ","意見は確かめられる","事実は考えである"],a:0,t:"事実は確かめられるが意見は考えである",acc:[],e:"事実は検証でき、意見は筆者の考えだよ。",h:"確かめられるかが違いだよ"},
+{id:"k113",s:"kokugo",term:3,q:"漢字「曖昧」の読み方は？",c:["あいまい","あいばい","おうまい","あいめい"],a:0,t:"あいまい",acc:[],e:"「曖昧＝あいまい」と読むよ。",h:"ひらがなで答えてね"},
+{id:"k114",s:"kokugo",term:3,q:"漢字「相殺」の読み方は？",c:["そうさい","そうさつ","あいさい","そうせつ"],a:0,t:"そうさい",acc:[],e:"「相殺＝そうさい」。差し引きして消す意味だよ。",h:"ひらがなで答えてね"},
+{id:"k115",s:"kokugo",term:3,q:"「代替」の読み方として一般的なのは？",c:["だいたい","だいがえ","たいがえ","だいよう"],a:0,t:"だいたい",acc:[],e:"「代替＝だいたい」と読むよ。",h:"「だいがえ」は慣用読みだよ"},
+{id:"k116",s:"kokugo",term:3,q:"四字熟語「切磋琢磨」の意味は？",c:["互いに励まし合い向上する","切り刻む","競って争う","休みなく働く"],a:0,t:"互いに励まし合い向上する",acc:[],e:"学問や技を磨き合う意味だよ。",h:"磨き合うことだよ"},
+{id:"k117",s:"kokugo",term:3,q:"四字熟語「試行錯誤」の反対に近い姿勢は？",c:["一発で決めて直さない","何度も試す","記録を取る","相談する"],a:0,t:"一発で決めて直さない",acc:[],e:"試行錯誤は繰り返し試す姿勢だよ。",h:"繰り返しが鍵だよ"},
+{id:"k118",s:"kokugo",term:3,q:"敬語「ご覧になる」は何の尊敬表現？",c:["「見る」の尊敬語","「見る」の謙譲語","「言う」の尊敬語","「行く」の謙譲語"],a:0,t:"「見る」の尊敬語",acc:[],e:"「ご覧になる」は「見る」の尊敬語だよ。",h:"相手が見るときだよ"},
+{id:"k119",s:"kokugo",term:3,q:"敬語「申し上げる」は何の謙譲表現？",c:["「言う」の謙譲語","「聞く」の尊敬語","「見る」の謙譲語","「来る」の尊敬語"],a:0,t:"「言う」の謙譲語",acc:[],e:"「申し上げる」は「言う」の謙譲語だよ。",h:"自分が言うときだよ"},
+{id:"k120",s:"kokugo",term:3,q:"二重敬語として誤っている使い方は？",c:["おっしゃられる","おっしゃる","ご覧になる","いらっしゃる"],a:0,t:"おっしゃられる",acc:[],e:"「おっしゃる」に「れる」を重ねるのは二重敬語だよ。",h:"敬語の重ねすぎだよ"},
+{id:"k121",s:"kokugo",term:3,q:"作文で「ら抜き言葉」にあたるのは？",c:["食べれる","食べられる","食べさせる","食べたい"],a:0,t:"食べれる",acc:[],e:"正しくは「食べられる」。「ら抜き」は誤用とされるよ。",h:"「られる」が正しいよ"},
+{id:"k122",s:"kokugo",term:3,q:"文「本を読んだ。」を可能の意味にすると？",c:["本が読めた。","本を読ませた。","本を読まない。","本を読むな。"],a:0,t:"本が読めた。",acc:["本が読めた"],e:"「読めた」が可能を表すよ。",h:"「〜できる」だよ"},
+{id:"k123",s:"kokugo",term:3,q:"受身文「先生に褒められた。」のもとの文は？",c:["先生が（私を）褒めた。","私が先生を褒めた。","先生は褒めるな。","褒めさせた。"],a:0,t:"先生が（私を）褒めた。",acc:["先生が（私を）褒めた"],e:"受身は動作を受ける側を主語にする文だよ。",h:"誰が褒めたか見てね"},
+{id:"k124",s:"kokugo",term:3,q:"使役文「母は子に部屋を掃除させた。」で掃除する人は？",c:["子","母","両方","誰もしない"],a:0,t:"子",acc:[],e:"させられる側の子が掃除するよ。",h:"「〜させた」の対象だよ"},
+{id:"k125",s:"kokugo",term:3,q:"推量の助動詞「だろう」の丁寧な形は？",c:["でしょう","ました","ください","なさい"],a:0,t:"でしょう",acc:[],e:"「でしょう」が丁寧な推量表現だよ。",h:"丁寧に言うと？"},
+{id:"m21",s:"math",term:1,q:"(+8) + (-3) =?",c:["5","11","-5","-11"],a:0,t:"5",acc:[],e:"8-3=5だよ。",h:"数字だけでOK"},
+{id:"m22",s:"math",term:1,q:"(-7) - (-2) =?",c:["-5","-9","5","9"],a:0,t:"-5",acc:[],e:"-7+2=-5だよ。",h:"ひく数の符号が変わるよ"},
+{id:"m23",s:"math",term:1,q:"(+4) × (-6) =?",c:["-24","24","-10","10"],a:0,t:"-24",acc:[],e:"符号が違うのでマイナス。4×6=24で-24。",h:"数字だけでOK"},
+{id:"m24",s:"math",term:1,q:"(-18) ÷ (-3) =?",c:["6","-6","-15","15"],a:0,t:"6",acc:[],e:"マイナス同士の割り算はプラス。18÷3=6。",h:"数字だけでOK"},
+{id:"m25",s:"math",term:1,q:"(-2) + (+9) - (+4) =?",c:["3","-3","7","11"],a:0,t:"3",acc:[],e:"-2+9-4=3だよ。",h:"左から計算してね"},
+{id:"m26",s:"math",term:1,q:"2² × 3 =?",c:["12","18","36","9"],a:0,t:"12",acc:[],e:"2²=4、4×3=12だよ。",h:"累乗を先に計算するよ"},
+{id:"m27",s:"math",term:1,q:"素因数分解：30を素因数分解すると？",c:["2×3×5","2×15","3×10","5×6"],a:0,t:"2×3×5",acc:[],e:"30=2×3×5と素数の積で表せるよ。",h:"素数だけの積だよ"},
+{id:"m28",s:"math",term:1,q:"素因数分解：12を素因数分解すると？",c:["2²×3","2×6","3×4","12×1"],a:0,t:"2²×3",acc:[],e:"12=2×2×3=2²×3だよ。",h:"2が2回出るよ"},
+{id:"m29",s:"math",term:1,q:"-5, +2, 0, -1 を小さい順に並べたとき最初は？",c:["-5","0","-1","+2"],a:0,t:"-5",acc:[],e:"負の数で絶対値が大きい方が小さいよ。",h:"一番小さい数だよ"},
+{id:"m30",s:"math",term:1,q:"絶対値が5より小さい整数のうち最大のものは？",c:["4","5","-4","0"],a:0,t:"4",acc:[],e:"絶対値が5未満で一番大きい整数は4だよ。",h:"5は含まないよ"},
+{id:"m31",s:"math",term:1,q:"文字式：x円のノートを3冊買った代金は？",c:["3x円","x+3円","3+x円","x円"],a:0,t:"3x円",acc:[],e:"1冊x円の3冊分は3x円だよ。",h:"かけ算で表すよ"},
+{id:"m32",s:"math",term:1,q:"文字式：a m のロープを4人で等しく分けた1人分は？",c:["a/4 m","4a m","a-4 m","a+4 m"],a:0,t:"a/4 m",acc:[],e:"全体を4で割るよ。",h:"割り算だよ"},
+{id:"m33",s:"math",term:1,q:"式の値：x=3 のとき 2x+1 =?",c:["7","6","5","9"],a:0,t:"7",acc:[],e:"2×3+1=7だよ。",h:"代入して計算するよ"},
+{id:"m34",s:"math",term:1,q:"式の値：a=-2 のとき a² =?",c:["4","-4","2","-2"],a:0,t:"4",acc:[],e:"(-2)²=4だよ。",h:"かっこに注意だよ"},
+{id:"m35",s:"math",term:1,q:"1次式の計算：4x + 3x =?",c:["7x","12x","7","x"],a:0,t:"7x",acc:[],e:"係数を足して7xだよ。",h:"xの係数だけ計算するよ"},
+{id:"m36",s:"math",term:1,q:"1次式の計算：6a - 9a =?",c:["-3a","3a","-15a","15a"],a:0,t:"-3a",acc:[],e:"6-9=-3で-3aだよ。",h:"数字だけでOK"},
+{id:"m37",s:"math",term:1,q:"分配法則：-2(x - 3) =?",c:["-2x + 6","-2x - 6","-2x + 3","2x - 6"],a:0,t:"-2x + 6",acc:[],e:"-2を両方にかける。-2×(-3)=+6だよ。",h:"符号に注意だよ"},
+{id:"m38",s:"math",term:1,q:"数量の関係：時速4kmでx時間歩いた道のりは？",c:["4x km","x/4 km","4+x km","x-4 km"],a:0,t:"4x km",acc:[],e:"道のり＝速さ×時間だよ。",h:"公式を思い出してね"},
+{id:"m39",s:"math",term:1,q:"正負の数：平均気温より3度低いことを -3 と表すとき、5度高いことは？",c:["+5","-5","0","+3"],a:0,t:"+5",acc:[],e:"反対の性質は符号を変えて表すよ。",h:"高いはプラスだよ"},
+{id:"m40",s:"math",term:1,q:"(-3) × (+2) × (-1) =?",c:["6","-6","5","-5"],a:0,t:"6",acc:[],e:"マイナスが2つでプラス。3×2×1=6。",h:"マイナスの個数を数えるよ"},
+{id:"m41",s:"math",term:1,q:"四則混合：5 + (-2) × 3 =?",c:["-1","9","3","-9"],a:0,t:"-1",acc:[],e:"かけ算を先に計算。5-6=-1だよ。",h:"かけ算が先だよ"},
+{id:"m42",s:"math",term:2,q:"方程式：x + 7 = 12 の解は？",c:["x=5","x=19","x=7","x=12"],a:0,t:"x=5",acc:["5"],e:"移項してx=12-7=5だよ。",h:"x=の形で答えてね"},
+{id:"m43",s:"math",term:2,q:"方程式：x - 4 = -1 の解は？",c:["x=3","x=-5","x=5","x=-3"],a:0,t:"x=3",acc:["3"],e:"x=-1+4=3だよ。",h:"x=の形だよ"},
+{id:"m44",s:"math",term:2,q:"方程式：-3x = 15 の解は？",c:["x=-5","x=5","x=12","x=-12"],a:0,t:"x=-5",acc:["-5"],e:"-3で割ってx=-5だよ。",h:"符号に注意だよ"},
+{id:"m45",s:"math",term:2,q:"方程式：x/2 = 6 の解は？",c:["x=12","x=3","x=8","x=4"],a:0,t:"x=12",acc:["12"],e:"両辺に2をかけてx=12だよ。",h:"x=の形だよ"},
+{id:"m46",s:"math",term:2,q:"方程式：5x - 3 = 2x + 9 の解は？",c:["x=4","x=2","x=6","x=12"],a:0,t:"x=4",acc:["4"],e:"3x=12だからx=4だよ。",h:"文字は左、数は右へ"},
+{id:"m47",s:"math",term:2,q:"方程式：2(x + 3) = 14 の解は？",c:["x=4","x=7","x=5","x=11"],a:0,t:"x=4",acc:["4"],e:"x+3=7だからx=4だよ。",h:"かっこを先に外してもOK"},
+{id:"m48",s:"math",term:2,q:"方程式：0.3x = 6 の解は？",c:["x=20","x=2","x=18","x=200"],a:0,t:"x=20",acc:["20"],e:"両辺を0.3で割ってx=20だよ。",h:"小数で割るよ"},
+{id:"m49",s:"math",term:2,q:"方程式の文章題：鉛筆を5本買って500円を払ったら、おつりが100円だった。鉛筆1本の値段を x 円として、x を求めなさい。",c:["80円","100円","60円","120円"],a:0,t:"80円",acc:["80","x=80"],e:"鉛筆1本をx円とすると 5x+100=500。移項して 5x=400 だから x=80（円）だよ。",h:"おつりを引いて考えるよ",steps:[{label:"ステップ1：分かっていることを式にする",formula:"5x + 100 = 500",note:"鉛筆5本の代金（5x円）とおつり100円を合わせると、払った500円になるよ。いきなり「500 ÷ 5 = 100」としないこと。おつりを引くのが先だよ。"},{label:"ステップ2：おつりの100を移項する",formula:"5x = 500 [[− 100]]",note:"左辺の +100 を右辺へ移すと、符号が変わって −100 になるよ（移項）。"},{label:"ステップ3：右辺を計算する",formula:"5x = [[400]]",note:"500 − 100 = 400。鉛筆5本分の代金が400円だと分かったよ。"},{label:"ステップ4：両辺を5でわる",formula:"x = 400 ÷ 5",note:"x の係数5を1にするために、両辺を5でわるよ。"},{label:"ステップ5：答え",formula:"[[x = 80]]",note:"鉛筆1本の値段は80円だよ。"},{label:"検算：答えを式に当てはめる",formula:"5 × 80 + 100 = 500",note:"5本で 5×80 = 400円、おつり100円を足すと 400 + 100 = 500円。払ったお金と一致したので、x = 80 で正しいことが確かめられたよ。"}]},
+{id:"m50",s:"math",term:2,q:"方程式の文章題：兄は弟より4歳年上、二人の年齢の合計は20歳。弟の年齢は？",c:["8歳","12歳","10歳","6歳"],a:0,t:"8歳",acc:[],e:"弟をxとするとx+(x+4)=20、x=8だよ。",h:"弟をxと置くよ"},
+{id:"m51",s:"math",term:2,q:"等式の性質：a=b ならば a+3 と b+3 の関係は？",c:["等しい","a+3が大きい","b+3が大きい","比べられない"],a:0,t:"等しい",acc:[],e:"両辺に同じ数を足しても等式は成り立つよ。",h:"等式の性質だよ"},
+{id:"m52",s:"math",term:2,q:"移項の説明として正しいのは？",c:["符号を変えて反対側へ移す","そのまま移す","かけ算にする","消してよい"],a:0,t:"符号を変えて反対側へ移す",acc:[],e:"移項では符号が変わるよ。",h:"プラスはマイナスになるよ"},
+{id:"m53",s:"math",term:2,q:"比例：yはxに比例し x=2 のとき y=6。比例定数は？",c:["3","12","4","6"],a:0,t:"3",acc:[],e:"y=axに代入してa=3だよ。",h:"y÷xだよ"},
+{id:"m54",s:"math",term:2,q:"比例 y=-2x で x=5 のとき y=?",c:["-10","10","-3","3"],a:0,t:"-10",acc:[],e:"y=-2×5=-10だよ。",h:"数字だけでOK"},
+{id:"m55",s:"math",term:2,q:"比例のグラフはどんな形？",c:["原点を通る直線","曲線","原点を通らない直線","点だけ"],a:0,t:"原点を通る直線",acc:[],e:"比例のグラフは原点を通る直線だよ。",h:"原点がポイントだよ"},
+{id:"m56",s:"math",term:2,q:"反比例：yはxに反比例し x=2 のとき y=8。x=4 のとき y=?",c:["4","16","2","8"],a:0,t:"4",acc:[],e:"xy=16だからy=16÷4=4だよ。",h:"積xyが一定だよ"},
+{id:"m57",s:"math",term:2,q:"反比例 y=6/x のグラフは？",c:["双曲線","直線","放物線","円"],a:0,t:"双曲線",acc:[],e:"反比例のグラフは双曲線だよ。",h:"2つに分かれた曲線だよ"},
+{id:"m58",s:"math",term:2,q:"座標：点(3, -2) のx座標は？",c:["3","-2","0","5"],a:0,t:"3",acc:[],e:"座標は(x, y)の順で書くよ。",h:"最初の数だよ"},
+{id:"m59",s:"math",term:2,q:"座標平面で原点の座標は？",c:["(0, 0)","(1, 1)","(0, 1)","(1, 0)"],a:0,t:"(0, 0)",acc:[],e:"原点は(0,0)だよ。",h:"両方0だよ"},
+{id:"m60",s:"math",term:2,q:"比例の利用：分速80mで歩くとき、x分で進む道のりy mの式は？",c:["y=80x","y=x/80","y=80+x","y=80-x"],a:0,t:"y=80x",acc:[],e:"道のり＝速さ×時間だよ。",h:"y=の形だよ"},
+{id:"m61",s:"math",term:2,q:"方程式：3x + 1 = x + 7 の解は？",c:["x=3","x=4","x=6","x=2"],a:0,t:"x=3",acc:["3"],e:"2x=6だからx=3だよ。",h:"x=の形だよ"},
+{id:"m62",s:"math",term:2,q:"方程式：7x = 5x - 8 の解は？",c:["x=-4","x=4","x=-2","x=2"],a:0,t:"x=-4",acc:["-4"],e:"2x=-8だからx=-4だよ。",h:"符号に注意だよ"},
+{id:"m63",s:"math",term:2,q:"分数の方程式：x/3 + 1 = 3 の解は？",c:["x=6","x=3","x=12","x=9"],a:0,t:"x=6",acc:["6"],e:"x/3=2だからx=6だよ。",h:"両辺に3をかけるよ"},
+{id:"m64",s:"math",term:2,q:"比例：y=4x のグラフが通る点は？",c:["(2, 8)","(2, 6)","(1, 3)","(3, 7)"],a:0,t:"(2, 8)",acc:[],e:"x=2を代入するとy=8だよ。",h:"代入して確かめるよ"},
+{id:"m65",s:"math",term:2,q:"反比例で x が2倍になると y はどうなる？",c:["1/2倍になる","2倍になる","4倍になる","変わらない"],a:0,t:"1/2倍になる",acc:[],e:"反比例では積が一定だから逆になるよ。",h:"逆の関係だよ"},
+{id:"m66",s:"math",term:2,q:"関数とは何か、正しい説明は？",c:["xの値を決めるとyの値が1つに決まる関係","常にyが増える関係","xとyが等しい関係","グラフが直線の関係"],a:0,t:"xの値を決めるとyの値が1つに決まる関係",acc:[],e:"関数は対応の決まりだよ。",h:"1つに決まることが大事だよ"},
+{id:"m67",s:"math",term:2,q:"方程式の解を元の式に代入するとどうなる？",c:["左辺と右辺が等しくなる","左辺が大きくなる","右辺が大きくなる","0になる"],a:0,t:"左辺と右辺が等しくなる",acc:[],e:"解は等式を成り立たせる値だよ。",h:"検算の考え方だよ"},
+{id:"m68",s:"math",term:2,q:"比例定数が負の比例のグラフは？",c:["右下がりの直線","右上がりの直線","曲線","水平な直線"],a:0,t:"右下がりの直線",acc:[],e:"aが負なら右下がりだよ。",h:"傾きが負だよ"},
+{id:"m69",s:"math",term:2,q:"文章題：1個120円の品をx個買った代金y円の式は？",c:["y=120x","y=x/120","y=120+x","y=120x+120"],a:0,t:"y=120x",acc:[],e:"代金＝単価×個数だよ。",h:"y=の形だよ"},
+{id:"m70",s:"math",term:2,q:"方程式：-x + 5 = 2 の解は？",c:["x=3","x=-3","x=7","x=-7"],a:0,t:"x=3",acc:["3"],e:"-x=-3だからx=3だよ。",h:"符号を反対にするよ"},
+{id:"m71",s:"math",term:2,q:"等式 2x=y で x が3増えると y はどうなる？",c:["6増える","3増える","2増える","変わらない"],a:0,t:"6増える",acc:[],e:"y=2xだからxの増え方の2倍だよ。",h:"比例定数を見るよ"},
+{id:"m72",s:"math",term:2,q:"比例 y=1/2 x で x=8 のとき y=?",c:["4","16","8","2"],a:0,t:"4",acc:[],e:"y=8÷2=4だよ。",h:"数字だけでOK"},
+{id:"m73",s:"math",term:2,q:"座標：点(-1, 4) は第何象限？",c:["第2象限","第1象限","第3象限","第4象限"],a:0,t:"第2象限",acc:[],e:"xが負、yが正なら第2象限だよ。",h:"符号の組み合わせだよ"},
+{id:"m74",s:"math",term:2,q:"方程式の文章題：長さ30cmのひもを2つに切ったら、一方が x cm、もう一方が18cmになった。x は何cm？",c:["12cm","18cm","48cm","15cm"],a:0,t:"12cm",acc:[],e:"x+18=30だからx=12だよ。",h:"合計が30だよ"},
+{id:"m75",s:"math",term:2,q:"比例と反比例の違い：xが増えるとyも増えるのは？",c:["比例","反比例","どちらも","どちらでもない"],a:0,t:"比例",acc:[],e:"比例は一緒に増える関係だよ。",h:"反比例は減るよ"},
+{id:"m76",s:"math",term:3,q:"正方形は線対称な図形である。正方形の対称の軸は何本ある？",c:["4本","2本","1本","8本"],a:0,t:"4本",acc:[],e:"正方形の対称軸は4本だよ。",h:"対角線も含むよ"},
+{id:"m77",s:"math",term:3,q:"点対称な図形の例は？",c:["平行四辺形","正三角形","二等辺三角形","台形"],a:0,t:"平行四辺形",acc:[],e:"平行四辺形は点対称な図形だよ。",h:"180度回転で重なるよ"},
+{id:"m78",s:"math",term:3,q:"作図：線分の垂直二等分線を引くときに使う道具の組み合わせは？",c:["コンパスと定規","分度器と定規","三角定規だけ","コンパスだけ"],a:0,t:"コンパスと定規",acc:[],e:"作図はコンパスと定規（目盛りなし）が基本だよ。",h:"2つの道具だよ"},
+{id:"m79",s:"math",term:3,q:"作図で角の二等分線が利用できる場面は？",c:["角を正確に半分に分けるとき","長さを測るとき","面積を求めるとき","重さを求めるとき"],a:0,t:"角を正確に半分に分けるとき",acc:[],e:"角の二等分線は角を等しく分けるよ。",h:"角を半分だよ"},
+{id:"m80",s:"math",term:3,q:"円で、中心を通る弦を何という？",c:["直径","半径","弧","接線"],a:0,t:"直径",acc:[],e:"中心を通る一番長い弦が直径だよ。",h:"半径の2倍だよ"},
+{id:"m81",s:"math",term:3,q:"円で、円周の一部を何という？",c:["弧","弦","直径","中心角"],a:0,t:"弧",acc:[],e:"円周の一部分を弧というよ。",h:"「こ」と読むよ"},
+{id:"m82",s:"math",term:3,q:"おうぎ形の中心角が90度なら、円全体の何分の1？",c:["1/4","1/2","1/3","1/6"],a:0,t:"1/4",acc:[],e:"90/360=1/4だよ。",h:"360度で割るよ"},
+{id:"m83",s:"math",term:3,q:"おうぎ形の弧の長さ：半径6cm、中心角60度の弧の長さは？（πを使う）",c:["2π cm","6π cm","π cm","12π cm"],a:0,t:"2π cm",acc:[],e:"2π×6×(60/360)=2πだよ。",h:"円周の1/6だよ"},
+{id:"m84",s:"math",term:3,q:"平行移動の説明として正しいのは？",c:["図形を一定の方向に一定の距離だけずらす","回転させる","裏返す","拡大する"],a:0,t:"図形を一定の方向に一定の距離だけずらす",acc:[],e:"平行移動はずらす移動だよ。",h:"向きは変わらないよ"},
+{id:"m85",s:"math",term:3,q:"回転移動で、回転の中心を何という？",c:["回転の中心そのものを「回転中心」という","対称軸","頂点","辺"],a:0,t:"回転の中心そのものを「回転中心」という",acc:[],e:"そのまま回転中心と呼ぶよ。",h:"中心が大事だよ"},
+{id:"m86",s:"math",term:3,q:"対称移動（線対称移動）で、図形はどうなる？",c:["軸を折り目として裏返した位置に移る","そのまま縮む","消える","回る"],a:0,t:"軸を折り目として裏返した位置に移る",acc:[],e:"鏡に映したように移るよ。",h:"折り返すイメージだよ"},
+{id:"m87",s:"math",term:3,q:"立体：角柱の側面の形は？",c:["長方形","三角形","円","正方形だけ"],a:0,t:"長方形",acc:[],e:"角柱の側面は長方形だよ。",h:"底面は多角形だよ"},
+{id:"m88",s:"math",term:3,q:"立体：円錐の底面の形は？",c:["円","三角形","長方形","扇形"],a:0,t:"円",acc:[],e:"円錐の底面は円、側面はおうぎ形だよ。",h:"底を見てね"},
+{id:"m89",s:"math",term:3,q:"立体：三角錐の面の数は？",c:["4つ","3つ","5つ","6つ"],a:0,t:"4つ",acc:[],e:"底面1つと側面3つで4面だよ。",h:"数えてみてね"},
+{id:"m90",s:"math",term:3,q:"立体：立方体の展開図で、面の数は？",c:["6面","4面","8面","12面"],a:0,t:"6面",acc:[],e:"立方体は6つの正方形からできるよ。",h:"サイコロを思い出すよ"},
+{id:"m91",s:"math",term:3,q:"回転体：長方形を一辺のまわりに回転させるとできる立体は？",c:["円柱","円錐","球","角柱"],a:0,t:"円柱",acc:[],e:"長方形の回転で円柱ができるよ。",h:"回すイメージだよ"},
+{id:"m92",s:"math",term:3,q:"回転体：直角三角形を回転させるとできる立体は？",c:["円錐","円柱","球","角錐"],a:0,t:"円錐",acc:[],e:"直角三角形の回転体は円錐だよ。",h:"とんがった立体だよ"},
+{id:"m93",s:"math",term:3,q:"投影図で、正面から見た図を何という？",c:["立面図","平面図","展開図","断面図"],a:0,t:"立面図",acc:[],e:"正面図は立面図、真上は平面図だよ。",h:"正面だよ"},
+{id:"m94",s:"math",term:3,q:"体積：底面が半径3cmの円、高さ5cmの円柱の体積は？（πを使う）",c:["45π cm³","15π cm³","30π cm³","90π cm³"],a:0,t:"45π cm³",acc:[],e:"π×3²×5=45πだよ。",h:"底面積×高さだよ"},
+{id:"m95",s:"math",term:3,q:"体積：1辺4cmの立方体の体積は？",c:["64 cm³","16 cm³","48 cm³","24 cm³"],a:0,t:"64 cm³",acc:[],e:"4×4×4=64だよ。",h:"3回かけるよ"},
+{id:"m96",s:"math",term:3,q:"表面積：1辺3cmの立方体の表面積は？",c:["54 cm²","27 cm²","36 cm²","18 cm²"],a:0,t:"54 cm²",acc:[],e:"1面9cm²が6面で54cm²だよ。",h:"面の数を数えるよ"},
+{id:"m97",s:"math",term:3,q:"球の体積の公式は？",c:["(4/3)πr³","4πr²","πr²h","(1/3)πr²h"],a:0,t:"(4/3)πr³",acc:[],e:"球の体積は(4/3)πr³だよ。",h:"4/3がつくよ"},
+{id:"m98",s:"math",term:3,q:"球の表面積の公式は？",c:["4πr²","(4/3)πr³","2πr","πr²"],a:0,t:"4πr²",acc:[],e:"球の表面積は4πr²だよ。",h:"円の面積の4倍だよ"},
+{id:"m99",s:"math",term:3,q:"円錐の体積は、同じ底面・高さの円柱の何分の1？",c:["1/3","1/2","1/4","同じ"],a:0,t:"1/3",acc:[],e:"錐の体積は柱の1/3だよ。",h:"1/3をかけるよ"},
+{id:"m100",s:"math",term:3,q:"角錐の体積の公式は？",c:["底面積×高さ÷3","底面積×高さ","底面積×高さ÷2","底面積÷3"],a:0,t:"底面積×高さ÷3",acc:[],e:"錐は柱の1/3だよ。",h:"÷3がポイントだよ"},
+{id:"m101",s:"math",term:3,q:"データの範囲（レンジ）は何で求める？",c:["最大値−最小値","最大値＋最小値","平均値","中央値"],a:0,t:"最大値−最小値",acc:[],e:"範囲＝最大−最小だよ。",h:"散らばりの指標だよ"},
+{id:"m102",s:"math",term:3,q:"データの中央値（メジアン）の説明は？",c:["データを大きさ順に並べたとき中央の値","合計を個数で割った値","最も多く出る値","最大値"],a:0,t:"データを大きさ順に並べたとき中央の値",acc:[],e:"真ん中の値が中央値だよ。",h:"並べ替えが大事だよ"},
+{id:"m103",s:"math",term:3,q:"データの最頻値（モード）の説明は？",c:["最も多く現れる値","中央の値","平均の値","最小の値"],a:0,t:"最も多く現れる値",acc:[],e:"一番頻度が高い値だよ。",h:"回数を数えるよ"},
+{id:"m104",s:"math",term:3,q:"データの平均値の求め方は？",c:["合計÷データの個数","最大÷最小","中央の値","最も多い値"],a:0,t:"合計÷データの個数",acc:[],e:"平均＝合計÷個数だよ。",h:"公式だよ"},
+{id:"m105",s:"math",term:3,q:"ヒストグラムで、横軸に取るものは？",c:["階級","度数","相対度数","平均値"],a:0,t:"階級",acc:[],e:"横軸は階級、縦軸は度数だよ。",h:"区間が横軸だよ"},
+{id:"m106",s:"math",term:3,q:"度数分布表で「以上・未満」を使う理由は？",c:["階級の区切りを明確にするため","計算を速くするため","数を増やすため","グラフをきれいにするため"],a:0,t:"階級の区切りを明確にするため",acc:[],e:"境界が重ならないようにするよ。",h:"区切りのルールだよ"},
+{id:"m107",s:"math",term:3,q:"相対度数の求め方は？",c:["その階級の度数÷度数の合計","度数×合計","合計÷度数","度数÷階級の幅だけ"],a:0,t:"その階級の度数÷度数の合計",acc:[],e:"相対度数は割合だよ。",h:"合計で割るよ"},
+{id:"m108",s:"math",term:3,q:"相対度数の合計は必ずいくつになる？",c:["1","100","10","0"],a:0,t:"1",acc:[],e:"割合の合計は1になるよ。",h:"全部足すと？"},
+{id:"m109",s:"math",term:3,q:"近似値：測定値 12.3 cm の真の値の範囲で、下限は？",c:["12.25 cm","12.35 cm","12.3 cm","12.0 cm"],a:0,t:"12.25 cm",acc:[],e:"四捨五入の単位の半分が誤差の目安だよ。",h:"0.05を引くよ"},
+{id:"m110",s:"math",term:3,q:"有効数字：測定値 2500 で有効数字が3桁のときの表し方は？",c:["2.50×10³","2.5×10³","25×10²","250×10"],a:0,t:"2.50×10³",acc:[],e:"有効数字3桁は2.50と表すよ。",h:"0も意味を持つよ"},
+{id:"m111",s:"math",term:3,q:"円の面積：半径5cmの円の面積は？（πを使う）",c:["25π cm²","10π cm²","5π cm²","50π cm²"],a:0,t:"25π cm²",acc:[],e:"π×5²=25πだよ。",h:"半径の2乗だよ"},
+{id:"m112",s:"math",term:3,q:"円周：直径8cmの円の円周は？（πを使う）",c:["8π cm","16π cm","4π cm","64π cm"],a:0,t:"8π cm",acc:[],e:"円周＝直径×πだよ。",h:"直径にかけるよ"},
+{id:"m113",s:"math",term:3,q:"おうぎ形の面積：半径4cm、中心角90度のおうぎ形の面積は？（πを使う）",c:["4π cm²","16π cm²","8π cm²","2π cm²"],a:0,t:"4π cm²",acc:[],e:"π×4²×(90/360)=4πだよ。",h:"円の1/4だよ"},
+{id:"m114",s:"math",term:3,q:"立体：円柱の側面積を求めるのに必要なのは？",c:["底面の円周と高さ","底面の面積だけ","半径だけ","体積"],a:0,t:"底面の円周と高さ",acc:[],e:"側面積＝円周×高さだよ。",h:"展開すると長方形だよ"},
+{id:"m115",s:"math",term:3,q:"空間図形：2つの平面が交わらない関係を何という？",c:["平行","垂直","ねじれ","一致"],a:0,t:"平行",acc:[],e:"平面同士が交わらないのは平行だよ。",h:"直線とは違うよ"},
+{id:"m116",s:"math",term:3,q:"空間図形：直線と平面が交わらない・含まれない関係は？",c:["平行","垂直","ねじれの位置","交わる"],a:0,t:"平行",acc:[],e:"直線と平面の平行だよ。",h:"面との関係だよ"},
+{id:"m117",s:"math",term:3,q:"ねじれの位置にある2直線の特徴は？",c:["交わらず、平行でもない","交わる","重なる","平行である"],a:0,t:"交わらず、平行でもない",acc:[],e:"空間特有の位置関係だよ。",h:"同じ平面にないよ"},
+{id:"m118",s:"math",term:3,q:"立面図と平面図を合わせて何図という？",c:["投影図","展開図","見取り図","断面図"],a:0,t:"投影図",acc:[],e:"2方向から見た図が投影図だよ。",h:"正面と真上だよ"},
+{id:"m119",s:"math",term:3,q:"柱体と錐体の違いは？",c:["錐体は頂点が1つで先がとがっている","柱体は丸い","錐体は底が2つ","違いはない"],a:0,t:"錐体は頂点が1つで先がとがっている",acc:[],e:"錐はとがっているのが特徴だよ。",h:"形を見てね"},
+{id:"m120",s:"math",term:3,q:"データの度数分布表で、階級の幅が10、度数が5の階級の相対度数（度数の合計40）の値は？",c:["0.125","0.5","0.25","0.05"],a:0,t:"0.125",acc:[],e:"5÷40=0.125だよ。",h:"割合で出すよ"},
+{id:"e21",s:"english",term:1,q:"「私は忙しい。」を英語にすると？",c:["I am busy.","I is busy.","I are busy.","I be busy."],a:0,t:"I am busy.",acc:["I am busy"],e:"I のあとは am だよ。",h:"I am... だよ"},
+{id:"e22",s:"english",term:1,q:"「彼は医者です。」 He is ___ doctor. 空所に入るのは？",c:["a","an","the only","some"],a:0,t:"a",acc:[],e:"職業の前には a をつけるよ。",h:"a か an だよ"},
+{id:"e23",s:"english",term:1,q:"\"apple\" の意味は？",c:["りんご","みかん","ぶどう","もも"],a:0,t:"りんご",acc:[],e:"apple はりんごだよ。",h:"赤い果物だよ"},
+{id:"e24",s:"english",term:1,q:"\"book\" の意味は？",c:["本","机","椅子","窓"],a:0,t:"本",acc:[],e:"book は本だよ。",h:"読むものだよ"},
+{id:"e25",s:"english",term:1,q:"「あなたは先生ですか？」 ___ you a teacher?",c:["Are","Is","Am","Do"],a:0,t:"Are",acc:[],e:"you の疑問文は Are ではじめるよ。",h:"be動詞だよ"},
+{id:"e26",s:"english",term:1,q:"I ___ from Japan. （私は日本出身です）",c:["am","is","are","be"],a:0,t:"am",acc:[],e:"I のあとは am だよ。",h:"be動詞だよ"},
+{id:"e27",s:"english",term:1,q:"\"dog\" の複数形は？",c:["dogs","doges","dogies","dog"],a:0,t:"dogs",acc:[],e:"ふつうは s をつけて dogs だよ。",h:"sをつけるよ"},
+{id:"e28",s:"english",term:1,q:"「これは私のペンです。」 This is ___ pen.",c:["my","me","I","mine"],a:0,t:"my",acc:[],e:"「私の」は my だよ。",h:"所有を表すよ"},
+{id:"e29",s:"english",term:1,q:"\"Monday\" は何曜日？",c:["月曜日","火曜日","水曜日","日曜日"],a:0,t:"月曜日",acc:[],e:"Monday は月曜日だよ。",h:"週のはじめだよ"},
+{id:"e30",s:"english",term:1,q:"\"summer\" の意味は？",c:["夏","春","秋","冬"],a:0,t:"夏",acc:[],e:"summer は夏だよ。",h:"暑い季節だよ"},
+{id:"e31",s:"english",term:1,q:"数字「15」を英語で言うと？",c:["fifteen","fifty","five","fifteen hundred"],a:0,t:"fifteen",acc:[],e:"15 は fifteen だよ。",h:"-teen がつくよ"},
+{id:"e32",s:"english",term:1,q:"「座ってください。」 ___ down, please.",c:["Sit","Stand","Run","Jump"],a:0,t:"Sit",acc:[],e:"Sit down で「座る」だよ。",h:"命令文だよ"},
+{id:"e33",s:"english",term:1,q:"\"in front of\" の意味は？",c:["〜の前に","〜の後ろに","〜の中に","〜の上に"],a:0,t:"〜の前に",acc:[],e:"in front of は「〜の前に」だよ。",h:"位置を表すよ"},
+{id:"e34",s:"english",term:1,q:"She ___ to school by bus. （彼女はバスで学校へ行きます）※goes の形を選ぶ",c:["goes","go","going","gone"],a:0,t:"goes",acc:[],e:"三人称単数では goes になるよ。",h:"go の変化だよ"},
+{id:"e35",s:"english",term:1,q:"\"between\" の意味は？",c:["〜の間に","〜の上に","〜の下に","〜の隣に"],a:0,t:"〜の間に",acc:[],e:"between は「〜の間に」だよ。",h:"2つの間だよ"},
+{id:"e36",s:"english",term:1,q:"「何歳ですか？」 ___ old are you?",c:["How","What","When","Where"],a:0,t:"How",acc:[],e:"年齢を聞くときは How old だよ。",h:"How ではじまるよ"},
+{id:"e37",s:"english",term:1,q:"\"new\" の反対は？",c:["old","big","hot","easy"],a:0,t:"old",acc:[],e:"new（新しい）の反対は old だよ。",h:"古いという意味だよ"},
+{id:"e38",s:"english",term:1,q:"I like ___ . （私は音楽が好きです）",c:["music","musics","a music only","many music"],a:0,t:"music",acc:[],e:"music は数えられない名詞だよ。",h:"そのまま使うよ"},
+{id:"e39",s:"english",term:1,q:"\"Let's ___ soccer.\" （サッカーをしよう）",c:["play","plays","playing yesterday","played tomorrow"],a:0,t:"play",acc:[],e:"Let's のあとは動詞の原形だよ。",h:"原形だよ"},
+{id:"e40",s:"english",term:1,q:"天気を聞く表現は？",c:["How is the weather?","What time is it?","How are you?","Who are you?"],a:0,t:"How is the weather?",acc:[],e:"天気が How is the weather? だよ。",h:"weather がヒントだよ"},
+{id:"e41",s:"english",term:1,q:"\"every morning\" の意味は？",c:["毎朝","今朝","明日の朝","昨日の朝"],a:0,t:"毎朝",acc:[],e:"every は「毎〜」という意味だよ。",h:"繰り返しだよ"},
+{id:"e42",s:"english",term:1,q:"You ___ my friend. （あなたは私の友達です）",c:["are","is","am","be"],a:0,t:"are",acc:[],e:"You のあとは are だよ。",h:"be動詞だよ"},
+{id:"e43",s:"english",term:1,q:"\"This is a book.\" の複数形にすると？",c:["These are books.","This are books.","These is book.","That are books."],a:0,t:"These are books.",acc:["These are books"],e:"This→These、is→are に変わるよ。",h:"複数に変えるよ"},
+{id:"e44",s:"english",term:1,q:"疑問詞「Who」の意味は？",c:["誰","何","いつ","どこ"],a:0,t:"誰",acc:[],e:"Who は人を聞く疑問詞だよ。",h:"人だよ"},
+{id:"e45",s:"english",term:1,q:"疑問詞「When」の意味は？",c:["いつ","どこ","誰","なぜ"],a:0,t:"いつ",acc:[],e:"When は時を聞くよ。",h:"時だよ"},
+{id:"e46",s:"english",term:1,q:"疑問詞「Where」の意味は？",c:["どこ","いつ","何","誰"],a:0,t:"どこ",acc:[],e:"Where は場所を聞くよ。",h:"場所だよ"},
+{id:"e47",s:"english",term:1,q:"\"I have a pen.\" の疑問文は？",c:["Do you have a pen?","Are you have a pen?","Is you have a pen?","Have you a pen now only"],a:0,t:"Do you have a pen?",acc:[],e:"一般動詞の疑問文は Do you... だよ。",h:"Do ではじめるよ"},
+{id:"e48",s:"english",term:1,q:"前置詞：鳥が空を飛ぶ \"in the sky\" の in は何を表す？",c:["場所","時間","道具","理由"],a:0,t:"場所",acc:[],e:"in は場所を表す前置詞だよ。",h:"場所だよ"},
+{id:"e49",s:"english",term:1,q:"\"at seven\" の at は何を表す？",c:["時刻","場所の広さ","道具","原因"],a:0,t:"時刻",acc:[],e:"at は時刻の前に使うよ。",h:"時刻だよ"},
+{id:"e50",s:"english",term:1,q:"「私を助けてください。」 Help ___ , please.",c:["me","I","my","mine"],a:0,t:"me",acc:[],e:"動詞のあとは目的格 me だよ。",h:"目的格だよ"},
+{id:"e51",s:"english",term:1,q:"代名詞：彼ら は英語で？",c:["they","he","she","we"],a:0,t:"they",acc:[],e:"「彼ら・彼女ら」は they だよ。",h:"複数だよ"},
+{id:"e52",s:"english",term:1,q:"\"sunny\" の意味は？",c:["晴れた","雨の","雪の","曇った"],a:0,t:"晴れた",acc:[],e:"sunny は晴れたという意味だよ。",h:"太陽だよ"},
+{id:"e53",s:"english",term:1,q:"色「緑」は英語で？",c:["green","blue","red","yellow"],a:0,t:"green",acc:[],e:"green は緑だよ。",h:"葉の色だよ"},
+{id:"e54",s:"english",term:1,q:"動物「馬」は英語で？",c:["horse","house","mouse","nose"],a:0,t:"horse",acc:[],e:"horse は馬だよ。",h:"hではじまるよ"},
+{id:"e55",s:"english",term:1,q:"\"Speak English.\" はどんな文？",c:["命令文","疑問文","感嘆文","否定文"],a:0,t:"命令文",acc:[],e:"動詞の原形ではじまる文は命令文だよ。",h:"〜しなさい だよ"},
+{id:"e56",s:"english",term:1,q:"否定文：I ___ play tennis. （私はテニスをしません）",c:["don't","isn't","aren't","not"],a:0,t:"don't",acc:[],e:"一般動詞の否定は don't を使うよ。",h:"do の否定だよ"},
+{id:"e57",s:"english",term:1,q:"\"Thank you very much.\" への返事は？",c:["You're welcome.","Yes, I do.","No, thank you only.","Good night."],a:0,t:"You're welcome.",acc:["You're welcome"],e:"どういたしまして、だよ。",h:"welcome だよ"},
+{id:"e58",s:"english",term:1,q:"あいさつ「Good afternoon.」はいつのあいさつ？",c:["午後","朝","夜","深夜"],a:0,t:"午後",acc:[],e:"afternoon は午後だよ。",h:"昼過ぎだよ"},
+{id:"e59",s:"english",term:2,q:"現在進行形：She is ___ a letter now.",c:["writing","write","writes","wrote"],a:0,t:"writing",acc:[],e:"be動詞＋〜ing が進行形だよ。",h:"〜ing だよ"},
+{id:"e60",s:"english",term:2,q:"現在進行形の否定文：He is ___ running.",c:["not","no","don't","doesn't"],a:0,t:"not",acc:[],e:"be動詞の否定は後ろに not だよ。",h:"is not だよ"},
+{id:"e61",s:"english",term:2,q:"\"can\" の意味は？",c:["〜できる","〜しなければならない","〜したい","〜した"],a:0,t:"〜できる",acc:[],e:"can は能力・可能を表すよ。",h:"助動詞だよ"},
+{id:"e62",s:"english",term:2,q:"「私は泳ぐことができます。」 I ___ swim.",c:["can","cans","am can","do can"],a:0,t:"can",acc:[],e:"can のあとは動詞の原形だよ。",h:"助動詞だよ"},
+{id:"e63",s:"english",term:2,q:"can の疑問文：___ you ride a bike?",c:["Can","Do can","Are","Is"],a:0,t:"Can",acc:[],e:"Can you...? で聞くよ。",h:"Can ではじめるよ"},
+{id:"e64",s:"english",term:2,q:"「何本のペンを持っていますか？」 How ___ pens do you have?",c:["many","much","old","long"],a:0,t:"many",acc:[],e:"数えられる名詞には many だよ。",h:"数だよ"},
+{id:"e65",s:"english",term:2,q:"「どのくらいのお金」 How ___ money?",c:["much","many","old","often"],a:0,t:"much",acc:[],e:"数えられない名詞には much だよ。",h:"量だよ"},
+{id:"e66",s:"english",term:2,q:"頻度「いつも」は英語で？",c:["always","never","sometimes only","rarely only"],a:0,t:"always",acc:[],e:"always は100%いつも、だよ。",h:"頻度が高いよ"},
+{id:"e67",s:"english",term:2,q:"頻度「決して〜ない」は英語で？",c:["never","always","usually","often"],a:0,t:"never",acc:[],e:"never は0%だよ。",h:"否定の意味を含むよ"},
+{id:"e68",s:"english",term:2,q:"「何時に」 ___ time do you get up?",c:["What","How","When only","Who"],a:0,t:"What",acc:[],e:"時刻を聞くときは What time だよ。",h:"time だよ"},
+{id:"e69",s:"english",term:2,q:"三人称単数：My father ___ TV at night.",c:["watches","watch","watching yesterday","watchs"],a:0,t:"watches",acc:[],e:"father は三人称単数で watches だよ。",h:"-es がつくよ"},
+{id:"e70",s:"english",term:2,q:"三人称単数：She ___ English every day.",c:["studies","study","studys","studying yesterday"],a:0,t:"studies",acc:[],e:"study は studies に変わるよ。",h:"y が i になるよ"},
+{id:"e71",s:"english",term:2,q:"場所を聞く答えとして自然なのは？ \"Where is the station?\"",c:["It's near the park.","It's seven o'clock.","I'm fine.","Yes, I do."],a:0,t:"It's near the park.",acc:["It's near the park"],e:"場所の質問には場所で答えるよ。",h:"near だよ"},
+{id:"e72",s:"english",term:2,q:"\"Why\" への答えに使う言葉は？",c:["Because","When","Where","Who"],a:0,t:"Because",acc:[],e:"理由には Because で答えるよ。",h:"理由だよ"},
+{id:"e73",s:"english",term:2,q:"前置詞：テーブルの上に \"___ the table\"",c:["on","in","at only","by yesterday"],a:0,t:"on",acc:[],e:"表面に接しているときは on だよ。",h:"上だよ"},
+{id:"e74",s:"english",term:2,q:"前置詞：箱の中に \"___ the box\"",c:["in","on","at","under only"],a:0,t:"in",acc:[],e:"中に入っているときは in だよ。",h:"中だよ"},
+{id:"e75",s:"english",term:2,q:"前置詞：駅の近くに \"___ the station\"",c:["near","between only","on only","in only"],a:0,t:"near",acc:[],e:"近い場所は near だよ。",h:"近く だよ"},
+{id:"e76",s:"english",term:2,q:"目的格：私は彼を知っています。 I know ___ .",c:["him","he","his","he's"],a:0,t:"him",acc:[],e:"動詞のあとは him だよ。",h:"目的格だよ"},
+{id:"e77",s:"english",term:2,q:"所有格：これは彼女の本です。 This is ___ book.",c:["her","she","hers only","her's"],a:0,t:"her",acc:[],e:"「彼女の」は her だよ。",h:"所有格だよ"},
+{id:"e78",s:"english",term:2,q:"独立所有格：そのペンは私のものです。 That pen is ___ .",c:["mine","my","me","I"],a:0,t:"mine",acc:[],e:"「私のもの」は mine だよ。",h:"mine だよ"},
+{id:"e79",s:"english",term:2,q:"進行形の疑問文：___ you studying now?",c:["Are","Do","Is","Does"],a:0,t:"Are",acc:[],e:"you の進行形の疑問は Are you... だよ。",h:"be動詞だよ"},
+{id:"e80",s:"english",term:2,q:"「窓を開けてもいいですか？」の丁寧な依頼に近いのは？",c:["Can I open the window?","I open window yesterday.","Open window is.","You open must."],a:0,t:"Can I open the window?",acc:[],e:"Can I...? で許可を求めるよ。",h:"Can I だよ"},
+{id:"e81",s:"english",term:2,q:"命令文の否定：___ run here. （ここで走るな）",c:["Don't","Not","No","Isn't"],a:0,t:"Don't",acc:[],e:"Don't＋原形で禁止を表すよ。",h:"Don't だよ"},
+{id:"e82",s:"english",term:2,q:"「一緒に行きましょう。」 ___ go together.",c:["Let's","Let","Lets only","Letting"],a:0,t:"Let's",acc:[],e:"Let's＋原形で誘う表現だよ。",h:"Let's だよ"},
+{id:"e83",s:"english",term:2,q:"時刻の答え方：7時10分は？ \"It's ___ .\"",c:["seven ten","seven and ten","ten seven only","seven o'clock ten"],a:0,t:"seven ten",acc:[],e:"時刻は数字を並べて言うよ。",h:"seven の次だよ"},
+{id:"e84",s:"english",term:2,q:"曜日の答え：今日は何曜日？ \"What day is it today?\" への答え方は？",c:["It's Monday.","It's sunny.","It's May.","I'm Monday."],a:0,t:"It's Monday.",acc:["It's Monday"],e:"曜日には It's＋曜日で答えるよ。",h:"day だよ"},
+{id:"e85",s:"english",term:2,q:"季節：花見の季節は英語でどの季節？",c:["spring","summer","fall","winter"],a:0,t:"spring",acc:[],e:"春は spring だよ。",h:"桜の季節だよ"},
+{id:"e86",s:"english",term:2,q:"\"How often\" は何を聞く？",c:["頻度","長さ","値段","年齢"],a:0,t:"頻度",acc:[],e:"often は頻度を聞くよ。",h:"何回くらい？だよ"},
+{id:"e87",s:"english",term:2,q:"\"How long\" は何を聞く？",c:["長さ・期間","値段","年齢","天気"],a:0,t:"長さ・期間",acc:[],e:"long は長さを聞くよ。",h:"期間だよ"},
+{id:"e88",s:"english",term:2,q:"三人称単数で s がつかない動詞の文はどれ？",c:["She can swim.","She plays tennis.","She likes music.","She watches TV."],a:0,t:"She can swim.",acc:["She can swim"],e:"助動詞 can のあとは原形で s はつかないよ。",h:"can の文だよ"},
+{id:"e89",s:"english",term:2,q:"現在形で習慣を表す文は？",c:["I get up at six every day.","I am getting up now.","I got up yesterday.","I will get up tomorrow."],a:0,t:"I get up at six every day.",acc:["I get up at six every day"],e:"every day が習慣の目印だよ。",h:"毎日のことだよ"},
+{id:"e90",s:"english",term:2,q:"\"play the piano\" の the が必要な楽器の例として正しい考え方は？",c:["楽器の前には the をつけることが多い","楽器には何もつけない","スポーツと同じ","a を必ずつける"],a:0,t:"楽器の前には the をつけることが多い",acc:[],e:"ピアノなど楽器には the が多いよ。",h:"the piano だよ"},
+{id:"e91",s:"english",term:2,q:"\"play soccer\" のように言うとき、スポーツ名（soccer）の前に冠詞はつける？",c:["つけない","the を必ずつける","a を必ずつける","an をつける"],a:0,t:"つけない",acc:[],e:"スポーツには冠詞をつけないのが基本だよ。",h:"play soccer だよ"},
+{id:"e92",s:"english",term:3,q:"過去形：I ___ to Kyoto last year.",c:["went","go","goes","going"],a:0,t:"went",acc:[],e:"go の過去形は went だよ。",h:"不規則変化だよ"},
+{id:"e93",s:"english",term:3,q:"過去形：She ___ TV last night.",c:["watched","watch","watches","watching"],a:0,t:"watched",acc:[],e:"規則動詞の過去は -ed だよ。",h:"-ed だよ"},
+{id:"e94",s:"english",term:3,q:"過去形：We ___ happy yesterday.",c:["were","was","are","is"],a:0,t:"were",acc:[],e:"We の過去は were だよ。",h:"複数だよ"},
+{id:"e95",s:"english",term:3,q:"過去形：He ___ a student last year.",c:["was","were","are","am"],a:0,t:"was",acc:[],e:"He の過去は was だよ。",h:"単数だよ"},
+{id:"e96",s:"english",term:3,q:"did の疑問文：___ you see the movie?",c:["Did","Do yesterday","Are","Was"],a:0,t:"Did",acc:[],e:"過去の一般動詞の疑問は Did だよ。",h:"Did だよ"},
+{id:"e97",s:"english",term:3,q:"過去の否定文：I ___ go there yesterday.",c:["didn't","don't yesterday","wasn't go","not"],a:0,t:"didn't",acc:[],e:"didn't＋原形だよ。",h:"didn't だよ"},
+{id:"e98",s:"english",term:3,q:"buy の過去形は？",c:["bought","buyed","buys","buying"],a:0,t:"bought",acc:[],e:"不規則変化で bought だよ。",h:"不規則だよ"},
+{id:"e99",s:"english",term:3,q:"eat の過去形は？",c:["ate","eated","eats","eat"],a:0,t:"ate",acc:[],e:"eat の過去は ate だよ。",h:"不規則だよ"},
+{id:"e100",s:"english",term:3,q:"see の過去形は？",c:["saw","seed","sees","seeing"],a:0,t:"saw",acc:[],e:"see の過去は saw だよ。",h:"不規則だよ"},
+{id:"e101",s:"english",term:3,q:"make の過去形は？",c:["made","maked","makes","making"],a:0,t:"made",acc:[],e:"make の過去は made だよ。",h:"不規則だよ"},
+{id:"e102",s:"english",term:3,q:"come の過去形は？",c:["came","comed","comes","coming"],a:0,t:"came",acc:[],e:"come の過去は came だよ。",h:"不規則だよ"},
+{id:"e103",s:"english",term:3,q:"take の過去形は？",c:["took","taked","takes","taking"],a:0,t:"took",acc:[],e:"take の過去は took だよ。",h:"不規則だよ"},
+{id:"e104",s:"english",term:3,q:"have の過去形は？",c:["had","haved","has","having"],a:0,t:"had",acc:[],e:"have の過去は had だよ。",h:"不規則だよ"},
+{id:"e105",s:"english",term:3,q:"未来：I ___ visit Tokyo tomorrow. （be going to を使う）",c:["am going to","goes to yesterday","went to","is go to"],a:0,t:"am going to",acc:[],e:"be going to で未来を表すよ。",h:"going to だよ"},
+{id:"e106",s:"english",term:3,q:"未来：It ___ rain tomorrow. （will を使う）",c:["will","wills","would yesterday only","is will"],a:0,t:"will",acc:[],e:"will のあとは原形だよ。",h:"will だよ"},
+{id:"e107",s:"english",term:3,q:"過去進行形に近い形：I was ___ TV at eight last night.",c:["watching","watch","watches","watched"],a:0,t:"watching",acc:[],e:"was＋〜ing だよ。",h:"〜ing だよ"},
+{id:"e108",s:"english",term:3,q:"「昨日は雨でした。」 It ___ rainy yesterday.",c:["was","is","are","am"],a:0,t:"was",acc:[],e:"過去の天気は was だよ。",h:"過去だよ"},
+{id:"e109",s:"english",term:3,q:"感嘆文：なんて美しい花でしょう！ ___ beautiful flowers!",c:["What","How only","Who","When"],a:0,t:"What",acc:[],e:"What＋形容詞＋名詞！の形だよ。",h:"What だよ"},
+{id:"e110",s:"english",term:3,q:"感嘆文：なんて速く走るのでしょう！ ___ fast he runs!",c:["How","What","Who","Where"],a:0,t:"How",acc:[],e:"How＋形容詞/副詞！の形だよ。",h:"How だよ"},
+{id:"e111",s:"english",term:3,q:"must の意味は？",c:["〜しなければならない","〜できる","〜したい","〜した"],a:0,t:"〜しなければならない",acc:[],e:"must は義務を表すよ。",h:"助動詞だよ"},
+{id:"e112",s:"english",term:3,q:"must not の意味は？",c:["〜してはいけない","〜しなくてよい","〜できる","〜したい"],a:0,t:"〜してはいけない",acc:[],e:"must not は禁止だよ。",h:"禁止だよ"},
+{id:"e113",s:"english",term:3,q:"「〜しなくてよい」は英語で？",c:["don't have to","must not","can't","won't"],a:0,t:"don't have to",acc:[],e:"don't have to は不要を表すよ。",h:"have to だよ"},
+{id:"e114",s:"english",term:3,q:"過去の疑問詞文：___ did you go yesterday?",c:["Where","Who is","What time is now","How is weather"],a:0,t:"Where",acc:[],e:"場所を聞く過去の文だよ。",h:"Where だよ"},
+{id:"e115",s:"english",term:3,q:"「私は昨夜宿題をしました。」 I ___ my homework last night.",c:["did","do","does","am"],a:0,t:"did",acc:[],e:"do の過去は did だよ。",h:"宿題をする、だよ"},
+{id:"e116",s:"english",term:3,q:"規則動詞 study の過去形は？",c:["studied","studyed","studies","studying"],a:0,t:"studied",acc:[],e:"y を i に変えて -ed だよ。",h:"studied だよ"},
+{id:"e117",s:"english",term:3,q:"規則動詞 stop の過去形は？",c:["stopped","stoped","stops","stopping"],a:0,t:"stopped",acc:[],e:"短母音＋子音は重ねて -ed だよ。",h:"p を重ねるよ"},
+{id:"e118",s:"english",term:3,q:"「楽しかった！」 It was ___ .",c:["fun","funs","funny only","a fun only"],a:0,t:"fun",acc:[],e:"It was fun. で楽しかった、だよ。",h:"fun だよ"},
+{id:"e119",s:"english",term:3,q:"時刻の過去表現：昨日の今頃、私は寝ていました。に使う形は？",c:["was sleeping","sleep yesterday only","sleeps","sleeped now"],a:0,t:"was sleeping",acc:[],e:"was＋〜ing の過去進行形だよ。",h:"was だよ"},
+{id:"e120",s:"english",term:3,q:"未来の疑問文：___ you come tomorrow?",c:["Will","Did tomorrow","Was","Do yesterday"],a:0,t:"Will",acc:[],e:"未来は Will you...? だよ。",h:"Will だよ"},
+{id:"s21",s:"science",term:1,q:"花のつくりで、めしべの先端を何という？",c:["柱頭","子房","花粉","がく"],a:0,t:"柱頭",acc:[],e:"花粉がつく部分が柱頭だよ。",h:"めしべの先だよ"},
+{id:"s22",s:"science",term:1,q:"花のつくりで、種子になる部分は？",c:["胚珠","柱頭","花弁","茎"],a:0,t:"胚珠",acc:[],e:"胚珠が種子になるよ。",h:"子房の中だよ"},
+{id:"s23",s:"science",term:1,q:"子房が成長すると何になる？",c:["果実","種子","花粉","葉"],a:0,t:"果実",acc:[],e:"子房は果実になるよ。",h:"実だよ"},
+{id:"s24",s:"science",term:1,q:"被子植物の例は？",c:["サクラ","マツ","スギ","イチョウ"],a:0,t:"サクラ",acc:[],e:"サクラは胚珠が子房に包まれているよ。",h:"花が咲くよ"},
+{id:"s25",s:"science",term:1,q:"単子葉類の根の形は？",c:["ひげ根","主根","太い根だけ","根はない"],a:0,t:"ひげ根",acc:[],e:"単子葉類はひげ根だよ。",h:"イネなどだよ"},
+{id:"s26",s:"science",term:1,q:"単子葉類の茎の維管束の並び方は？",c:["散らばっている","輪の形","十字","平行な線だけ"],a:0,t:"散らばっている",acc:[],e:"単子葉類の維管束は散在するよ。",h:"散らばるよ"},
+{id:"s27",s:"science",term:1,q:"双子葉類の根の形は？",c:["主根と側根","ひげ根","根はない","気根だけ"],a:0,t:"主根と側根",acc:[],e:"双子葉類は主根と側根だよ。",h:"太い根があるよ"},
+{id:"s28",s:"science",term:1,q:"発芽に必要な条件の組み合わせは？",c:["水・空気・適当な温度","光・肥料・土","光だけ","肥料だけ"],a:0,t:"水・空気・適当な温度",acc:[],e:"発芽には光は必須ではないよ。",h:"3条件だよ"},
+{id:"s29",s:"science",term:1,q:"光合成で出てくる気体は？",c:["酸素","二酸化炭素","窒素","水素"],a:0,t:"酸素",acc:[],e:"光合成では酸素が出るよ。",h:"吸うのは二酸化炭素だよ"},
+{id:"s30",s:"science",term:1,q:"光合成で使われる気体は？",c:["二酸化炭素","酸素","窒素","アルゴン"],a:0,t:"二酸化炭素",acc:[],e:"材料は二酸化炭素と水だよ。",h:"CO2だよ"},
+{id:"s31",s:"science",term:1,q:"蒸散が主に行われる場所は？",c:["葉の気孔","根の先","茎の中心","花弁"],a:0,t:"葉の気孔",acc:[],e:"気孔から水蒸気が出るよ。",h:"葉だよ"},
+{id:"s32",s:"science",term:1,q:"顕微鏡で、標本を置く台を何という？",c:["ステージ","レボルバー","鏡","接眼レンズ"],a:0,t:"ステージ",acc:[],e:"ステージにプレパラートを置くよ。",h:"台だよ"},
+{id:"s33",s:"science",term:1,q:"顕微鏡の倍率：接眼10倍、対物40倍のとき総合倍率は？",c:["400倍","50倍","40倍","100倍"],a:0,t:"400倍",acc:[],e:"倍率はかけ算で400倍だよ。",h:"かけ算だよ"},
+{id:"s34",s:"science",term:1,q:"ルーペで観察するとき、動かすのはどちら？",c:["ルーペを前後に動かす","目を動かす","対象を素早く動かす","両目を閉じる"],a:0,t:"ルーペを前後に動かす",acc:[],e:"ルーペを動かしてピントを合わせるよ。",h:"ルーペだよ"},
+{id:"s35",s:"science",term:1,q:"セキツイ動物にあたるのは？",c:["イヌ","ミミズ","クラゲ","イカ"],a:0,t:"イヌ",acc:[],e:"背骨がある動物だよ。",h:"背骨だよ"},
+{id:"s36",s:"science",term:1,q:"無セキツイ動物にあたるのは？",c:["イカ","カエル","スズメ","イヌ"],a:0,t:"イカ",acc:[],e:"背骨がない動物だよ。",h:"軟体動物だよ"},
+{id:"s37",s:"science",term:1,q:"魚類の呼吸方法は？",c:["えら呼吸","肺呼吸","皮膚呼吸だけ","呼吸しない"],a:0,t:"えら呼吸",acc:[],e:"魚はえらで呼吸するよ。",h:"水中だよ"},
+{id:"s38",s:"science",term:1,q:"両生類の幼生は？",c:["オタマジャクシ","イモムシ","ボウフラ","ミジンコ"],a:0,t:"オタマジャクシ",acc:[],e:"カエルの幼生だよ。",h:"カエルだよ"},
+{id:"s39",s:"science",term:1,q:"ハチュウ類の例は？",c:["ヘビ","カエル","イヌ","クジラ"],a:0,t:"ヘビ",acc:[],e:"ヘビはハチュウ類だよ。",h:"うろこがあるよ"},
+{id:"s40",s:"science",term:1,q:"ホニュウ類の特徴は？",c:["母乳で子を育てる","卵を産むだけ","えら呼吸","変温動物"],a:0,t:"母乳で子を育てる",acc:[],e:"ホニュウ類は乳で育てるよ。",h:"恒温でもあるよ"},
+{id:"s41",s:"science",term:1,q:"鳥類の特徴として正しいのは？",c:["恒温動物で卵を産む","変温動物","母乳で育てる","えら呼吸"],a:0,t:"恒温動物で卵を産む",acc:[],e:"鳥は恒温で卵生だよ。",h:"体温が一定だよ"},
+{id:"s42",s:"science",term:1,q:"昆虫の体のつくり：あしは何本？",c:["6本","8本","4本","10本"],a:0,t:"6本",acc:[],e:"昆虫はあし6本だよ。",h:"頭・胸・腹だよ"},
+{id:"s43",s:"science",term:1,q:"植物の呼吸で吸う気体は？",c:["酸素","二酸化炭素だけ","窒素","水素"],a:0,t:"酸素",acc:[],e:"呼吸では酸素を吸って二酸化炭素を出すよ。",h:"光合成と逆だよ"},
+{id:"s44",s:"science",term:1,q:"デンプンがあるか調べる薬品は？",c:["ヨウ素液","石灰水","BTB液","塩酸"],a:0,t:"ヨウ素液",acc:[],e:"ヨウ素液で青紫色になるよ。",h:"ヨウ素だよ"},
+{id:"s45",s:"science",term:1,q:"葉が光合成を行う細胞の部分は？",c:["葉緑体","細胞壁","核","液胞"],a:0,t:"葉緑体",acc:[],e:"葉緑体で光合成するよ。",h:"緑の粒だよ"},
+{id:"s46",s:"science",term:2,q:"密度の計算：質量24g、体積8cm³の密度は？",c:["3 g/cm³","2 g/cm³","4 g/cm³","192 g/cm³"],a:0,t:"3 g/cm³",acc:[],e:"24÷8=3だよ。",h:"質量÷体積だよ"},
+{id:"s47",s:"science",term:2,q:"金属の共通の性質として正しいのは？",c:["電気を通す","磁石に必ずつく","水に溶ける","燃える"],a:0,t:"電気を通す",acc:[],e:"金属は電気・熱を通し光沢があるよ。",h:"みがくと光るよ"},
+{id:"s48",s:"science",term:2,q:"有機物にあたるのは？",c:["砂糖","食塩","鉄","酸素"],a:0,t:"砂糖",acc:[],e:"炭素を含む物質が有機物だよ。",h:"燃やすと二酸化炭素が出るよ"},
+{id:"s49",s:"science",term:2,q:"無機物にあたるのは？",c:["食塩","紙","木","プラスチック"],a:0,t:"食塩",acc:[],e:"食塩は無機物だよ。",h:"炭素を含まないよ"},
+{id:"s50",s:"science",term:2,q:"物質が固体のまま直接気体になる変化は？",c:["昇華","融解","凝固","蒸発"],a:0,t:"昇華",acc:[],e:"ドライアイスなどが昇華だよ。",h:"液体にならないよ"},
+{id:"s51",s:"science",term:2,q:"固体が液体になる変化は？",c:["融解","凝固","蒸発","昇華"],a:0,t:"融解",acc:[],e:"氷が水になるのが融解だよ。",h:"とけるよ"},
+{id:"s52",s:"science",term:2,q:"液体が固体になる変化は？",c:["凝固","融解","気化","昇華"],a:0,t:"凝固",acc:[],e:"水が氷になるのが凝固だよ。",h:"固まるよ"},
+{id:"s53",s:"science",term:2,q:"水の沸点は？（1気圧）",c:["100℃","0℃","50℃","80℃"],a:0,t:"100℃",acc:[],e:"水は100℃で沸騰するよ。",h:"沸騰だよ"},
+{id:"s54",s:"science",term:2,q:"水の融点は？",c:["0℃","100℃","-10℃","10℃"],a:0,t:"0℃",acc:[],e:"氷がとけるのは0℃だよ。",h:"融点だよ"},
+{id:"s55",s:"science",term:2,q:"エタノールの沸点は水より？",c:["低い","高い","同じ","測れない"],a:0,t:"低い",acc:[],e:"エタノールは約78℃で沸騰するよ。",h:"78℃だよ"},
+{id:"s56",s:"science",term:2,q:"混合物の沸騰で、温度計の先を置く位置の工夫が必要な分離方法は？",c:["蒸留","ろ過","再結晶","昇華"],a:0,t:"蒸留",acc:[],e:"蒸留では枝つきフラスコを使うよ。",h:"蒸留だよ"},
+{id:"s57",s:"science",term:2,q:"ろ過で使う器具の組み合わせは？",c:["ろ紙とろうと","ビーカーだけ","試験管だけ","ガスバーナーだけ"],a:0,t:"ろ紙とろうと",acc:[],e:"ろ過はろ紙とろうとを使うよ。",h:"紙でこすよ"},
+{id:"s58",s:"science",term:2,q:"水に溶ける量の限度を何という？",c:["溶解度","濃度","密度","沸点"],a:0,t:"溶解度",acc:[],e:"溶ける限度が溶解度だよ。",h:"飽和だよ"},
+{id:"s59",s:"science",term:2,q:"飽和水溶液とは？",c:["もうそれ以上溶けない水溶液","薄い水溶液","熱い水溶液","色のついた水溶液"],a:0,t:"もうそれ以上溶けない水溶液",acc:[],e:"溶解度まで溶けた状態だよ。",h:"限界だよ"},
+{id:"s60",s:"science",term:2,q:"再結晶とはどんな方法？",c:["温度による溶解度の差を利用して結晶を取り出す","燃やして分ける","磁石で分ける","色で分ける"],a:0,t:"温度による溶解度の差を利用して結晶を取り出す",acc:[],e:"冷やすと結晶が出てくるよ。",h:"ミョウバンなどだよ"},
+{id:"s61",s:"science",term:2,q:"質量パーセント濃度：食塩5gを水95gに溶かした濃度は？",c:["5%","95%","10%","50%"],a:0,t:"5%",acc:[],e:"5÷100×100=5%だよ。",h:"全体は100gだよ"},
+{id:"s62",s:"science",term:2,q:"酸素の発生方法：何を加熱する？",c:["塩素酸カリウムと二酸化マンガン","食塩","石灰石","亜鉛"],a:0,t:"塩素酸カリウムと二酸化マンガン",acc:[],e:"塩素酸カリウムの分解だよ。",h:"実験室の方法だよ"},
+{id:"s63",s:"science",term:2,q:"二酸化炭素の発生：石灰石に何を加える？",c:["うすい塩酸","水","食塩水","石灰水"],a:0,t:"うすい塩酸",acc:[],e:"石灰石＋塩酸で発生するよ。",h:"泡が出るよ"},
+{id:"s64",s:"science",term:2,q:"水素の発生：亜鉛に何を加える？",c:["うすい塩酸","石灰水","水だけ","酸素"],a:0,t:"うすい塩酸",acc:[],e:"金属＋酸で水素が出るよ。",h:"亜鉛だよ"},
+{id:"s65",s:"science",term:2,q:"酸素の集め方で、水上置換が使える理由は？",c:["水に溶けにくいから","水に溶けやすいから","重いから","燃えるから"],a:0,t:"水に溶けにくいから",acc:[],e:"性質に合った集め方を選ぶよ。",h:"溶けにくいよ"},
+{id:"s66",s:"science",term:2,q:"二酸化炭素の性質は？",c:["空気より重い","空気より軽い","燃える","水に全く溶けない"],a:0,t:"空気より重い",acc:[],e:"二酸化炭素は下方置換でも集められるよ。",h:"重いよ"},
+{id:"s67",s:"science",term:2,q:"光の進み方：まっすぐ進む性質を何という？",c:["直進","反射","屈折","拡散"],a:0,t:"直進",acc:[],e:"光は直進するよ。",h:"影ができる理由だよ"},
+{id:"s68",s:"science",term:2,q:"光が物体の表面ではね返る現象は？",c:["反射","屈折","直進","吸収だけ"],a:0,t:"反射",acc:[],e:"鏡で見えるのは反射だよ。",h:"はね返るよ"},
+{id:"s69",s:"science",term:2,q:"光が水に入るとき曲がる現象は？",c:["屈折","反射","直進","燃焼"],a:0,t:"屈折",acc:[],e:"境目で曲がるのが屈折だよ。",h:"ストローが曲がって見えるよ"},
+{id:"s70",s:"science",term:2,q:"全反射が起こるのはどんなとき？",c:["水中から空気へ角度が大きいとき","空気から水へ常に","鏡のときだけ","暗いときだけ"],a:0,t:"水中から空気へ角度が大きいとき",acc:[],e:"光ファイバーに使われるよ。",h:"水中からだよ"},
+{id:"s71",s:"science",term:2,q:"凸レンズで平行な光が集まる点を何という？",c:["焦点","中心","頂点","像"],a:0,t:"焦点",acc:[],e:"焦点に光が集まるよ。",h:"焦点だよ"},
+{id:"s72",s:"science",term:2,q:"凸レンズで、物体が焦点より遠いときにできる像は？",c:["実像","虚像","像はできない","影だけ"],a:0,t:"実像",acc:[],e:"スクリーンに映るのが実像だよ。",h:"倒立だよ"},
+{id:"s73",s:"science",term:2,q:"音の大小は何で決まる？",c:["振幅の大きさ","振動数","速さ","色"],a:0,t:"振幅の大きさ",acc:[],e:"振幅が大きいと音も大きいよ。",h:"揺れ幅だよ"},
+{id:"s74",s:"science",term:2,q:"音の高低は何で決まる？",c:["振動数","振幅","速さだけ","温度だけ"],a:0,t:"振動数",acc:[],e:"振動数が多いと高い音だよ。",h:"Hzだよ"},
+{id:"s75",s:"science",term:2,q:"振動数の単位は？",c:["ヘルツ（Hz）","ニュートン","ボルト","ワット"],a:0,t:"ヘルツ（Hz）",acc:[],e:"1秒あたりの振動回数だよ。",h:"Hzだよ"},
+{id:"s76",s:"science",term:2,q:"音は真空中を伝わる？",c:["伝わらない","伝わる","速くなる","大きくなる"],a:0,t:"伝わらない",acc:[],e:"音には伝える物質が必要だよ。",h:"真空では無音だよ"},
+{id:"s77",s:"science",term:2,q:"オシロスコープで分かることは？",c:["音の波形（振幅と振動数）","音の色","音の重さ","気温"],a:0,t:"音の波形（振幅と振動数）",acc:[],e:"波の形が見えるよ。",h:"波形だよ"},
+{id:"s78",s:"science",term:2,q:"光の速さは音より？",c:["はるかに速い","遅い","同じ","測れない"],a:0,t:"はるかに速い",acc:[],e:"光は秒速約30万kmだよ。",h:"雷で比べられるよ"},
+{id:"s79",s:"science",term:2,q:"白い光がプリズムで色に分かれる現象は？",c:["分散","反射だけ","屈折だけではない色の分離","燃焼"],a:0,t:"分散",acc:[],e:"虹ができる仕組みだよ。",h:"色に分かれるよ"},
+{id:"s80",s:"science",term:3,q:"力の表し方で、力を表す矢印の始点を何という？",c:["作用点","支点","力点の終点","重心だけ"],a:0,t:"作用点",acc:[],e:"力がはたらく点が作用点だよ。",h:"始点だよ"},
+{id:"s81",s:"science",term:3,q:"重力と質量の関係：質量が2倍になると重力は？",c:["2倍になる","変わらない","半分になる","4倍になる"],a:0,t:"2倍になる",acc:[],e:"重力は質量に比例するよ。",h:"比例だよ"},
+{id:"s82",s:"science",term:3,q:"質量の単位は？",c:["グラム・キログラム","ニュートン","ボルト","パスカル"],a:0,t:"グラム・キログラム",acc:[],e:"質量はgやkgだよ。",h:"場所で変わらないよ"},
+{id:"s83",s:"science",term:3,q:"ばねの計算：10Nで2cmのびるばねに30Nかけるとのびは？",c:["6cm","3cm","20cm","30cm"],a:0,t:"6cm",acc:[],e:"フックの法則で比例するよ。",h:"3倍だよ"},
+{id:"s84",s:"science",term:3,q:"摩擦力の向きは？",c:["運動を妨げる向き","運動と同じ向き","常に下向き","決まっていない"],a:0,t:"運動を妨げる向き",acc:[],e:"摩擦は動きを妨げるよ。",h:"反対向きだよ"},
+{id:"s85",s:"science",term:3,q:"圧力の単位は？",c:["パスカル（Pa）","ニュートン","ジュール","ボルト"],a:0,t:"パスカル（Pa）",acc:[],e:"圧力はPaだよ。",h:"N/m²だよ"},
+{id:"s86",s:"science",term:3,q:"圧力の計算：10Nの力を2m²の面にかけた圧力は？",c:["5 Pa","20 Pa","12 Pa","8 Pa"],a:0,t:"5 Pa",acc:[],e:"10÷2=5だよ。",h:"力÷面積だよ"},
+{id:"s87",s:"science",term:3,q:"水圧の特徴として正しいのは？",c:["深いほど大きく、あらゆる向きにはたらく","浅いほど大きい","下向きだけ","向きは一定"],a:0,t:"深いほど大きく、あらゆる向きにはたらく",acc:[],e:"水圧は深さで決まるよ。",h:"全方向だよ"},
+{id:"s88",s:"science",term:3,q:"大気圧がはたらく証拠の実験で使うのは？",c:["吸盤やマグデブルグ半球","磁石","ばねばかりだけ","温度計"],a:0,t:"吸盤やマグデブルグ半球",acc:[],e:"空気の圧力でくっつくよ。",h:"吸盤だよ"},
+{id:"s89",s:"science",term:3,q:"浮力の大きさは何に関係する？",c:["水中にある物体の体積","物体の色","物体の重さだけ","水の温度だけ"],a:0,t:"水中にある物体の体積",acc:[],e:"押しのけた水の体積に関係するよ。",h:"体積だよ"},
+{id:"s90",s:"science",term:3,q:"火山で、マグマが冷えて固まった岩石を何という？",c:["火成岩","堆積岩","変成岩","化石"],a:0,t:"火成岩",acc:[],e:"火成岩には火山岩と深成岩があるよ。",h:"マグマだよ"},
+{id:"s91",s:"science",term:3,q:"深成岩の特徴は？",c:["大きな結晶がそろっている","小さな結晶と石基","化石を含む","層になっている"],a:0,t:"大きな結晶がそろっている",acc:[],e:"ゆっくり冷えると結晶が大きくなるよ。",h:"等粒状組織だよ"},
+{id:"s92",s:"science",term:3,q:"火山岩の組織は？",c:["斑状組織","等粒状組織","層状組織","葉状組織"],a:0,t:"斑状組織",acc:[],e:"急に冷えると斑状組織になるよ。",h:"斑晶と石基だよ"},
+{id:"s93",s:"science",term:3,q:"深成岩の例は？",c:["花こう岩","玄武岩","安山岩","流紋岩"],a:0,t:"花こう岩",acc:[],e:"花こう岩は深成岩だよ。",h:"御影石だよ"},
+{id:"s94",s:"science",term:3,q:"火山岩の例は？",c:["安山岩","花こう岩","閃緑岩","斑れい岩"],a:0,t:"安山岩",acc:[],e:"安山岩は火山岩だよ。",h:"地表近くで固まるよ"},
+{id:"s95",s:"science",term:3,q:"マグマの粘りけが大きい火山の噴火の様子は？",c:["激しく爆発的になりやすい","静かに流れるだけ","噴火しない","溶岩が遠くまで流れる"],a:0,t:"激しく爆発的になりやすい",acc:[],e:"粘りけで噴火の様子が変わるよ。",h:"ドーム状になりやすいよ"},
+{id:"s96",s:"science",term:3,q:"地震で、最初に来る小さいゆれを何という？",c:["初期微動","主要動","震度","余震"],a:0,t:"初期微動",acc:[],e:"P波によるゆれだよ。",h:"小さいゆれが先だよ"},
+{id:"s97",s:"science",term:3,q:"初期微動継続時間から分かることは？",c:["震源までの距離の目安","天気","気温","マグニチュードだけ"],a:0,t:"震源までの距離の目安",acc:[],e:"時間が長いほど遠いよ。",h:"緊急地震速報に使われるよ"},
+{id:"s98",s:"science",term:3,q:"P波とS波で速いのは？",c:["P波","S波","同じ","場所による"],a:0,t:"P波",acc:[],e:"P波が先に届くよ。",h:"初期微動だよ"},
+{id:"s99",s:"science",term:3,q:"震源の真上の地点を何という？",c:["震央","震源そのもの","断層","焦点だけ"],a:0,t:"震央",acc:[],e:"地表の点が震央だよ。",h:"真上だよ"},
+{id:"s100",s:"science",term:3,q:"マグニチュードの説明は？",c:["地震そのものの規模を表す","場所ごとのゆれ","津波の高さ","被害の金額"],a:0,t:"地震そのものの規模を表す",acc:[],e:"規模はMで表すよ。",h:"震度と区別するよ"},
+{id:"s101",s:"science",term:3,q:"地層が重なる順序：特別なことがなければ下の層ほど？",c:["古い","新しい","同じ年代","分からない"],a:0,t:"古い",acc:[],e:"堆積は下から積み重なるよ。",h:"下が古いよ"},
+{id:"s102",s:"science",term:3,q:"示準化石の条件は？",c:["短い期間に広く栄えた生物","長い期間生きた生物","狭い範囲だけの生物","現代の生物だけ"],a:0,t:"短い期間に広く栄えた生物",acc:[],e:"年代を知る手がかりだよ。",h:"アンモナイトなどだよ"},
+{id:"s103",s:"science",term:3,q:"示相化石の例と環境：サンゴが示す環境は？",c:["暖かく浅い海","寒い深海","陸上","火山"],a:0,t:"暖かく浅い海",acc:[],e:"環境を知る手がかりだよ。",h:"サンゴ礁だよ"},
+{id:"s104",s:"science",term:3,q:"堆積岩の例は？",c:["石灰岩","花こう岩","玄武岩","安山岩"],a:0,t:"石灰岩",acc:[],e:"石灰岩は堆積岩だよ。",h:"サンゴなどからできるよ"},
+{id:"s105",s:"science",term:3,q:"れき岩・砂岩・泥岩の違いは何による？",c:["粒の大きさ","色","重さ","場所だけ"],a:0,t:"粒の大きさ",acc:[],e:"粒が大きい順にれき・砂・泥だよ。",h:"粒の大きさだよ"},
+{id:"s106",s:"science",term:3,q:"チャートの特徴は？",c:["硬く、うすい塩酸では反応しない","石灰岩と同じ反応","柔らかい","燃える"],a:0,t:"硬く、うすい塩酸では反応しない",acc:[],e:"放散虫の殻からできるよ。",h:"硬いよ"},
+{id:"s107",s:"science",term:3,q:"凝灰岩から分かることは？",c:["過去に火山活動があった","海だったことだけ","氷河があったこと","地震がなかったこと"],a:0,t:"過去に火山活動があった",acc:[],e:"火山灰が堆積した岩石だよ。",h:"火山灰だよ"},
+{id:"s108",s:"science",term:3,q:"断層とは何か？",c:["地層や岩石が割れてずれたもの","火山の噴出口","川の流れ","山の頂上"],a:0,t:"地層や岩石が割れてずれたもの",acc:[],e:"力でずれるよ。",h:"ずれだよ"},
+{id:"s109",s:"science",term:3,q:"しゅう曲とは何か？",c:["地層が波打つように曲がること","地層が溶けること","化石ができること","岩が燃えること"],a:0,t:"地層が波打つように曲がること",acc:[],e:"横からの力で曲がるよ。",h:"波打ちだよ"},
+{id:"s110",s:"science",term:3,q:"不整合とは何か？",c:["堆積が一時中断した境目","火山の割れ目","断層だけ","化石の集まり"],a:0,t:"堆積が一時中断した境目",acc:[],e:"時間の空白を示すよ。",h:"中断だよ"},
+{id:"s111",s:"science",term:3,q:"電流の単位は？",c:["アンペア（A）","ボルト","オーム","ワット"],a:0,t:"アンペア（A）",acc:[],e:"電流はアンペア（A）、電圧はボルト（V）だよ。",h:"Aという記号だよ"},
+{id:"s112",s:"science",term:3,q:"大地の変動：日本列島の太平洋側で地震が多い理由に関係するものは？",c:["プレートの沈み込み","月の満ち欠け","台風","季節風"],a:0,t:"プレートの沈み込み",acc:[],e:"プレート境界で地震が起こるよ。",h:"プレートだよ"},
+{id:"s113",s:"science",term:3,q:"火山噴出物に含まれないものは？",c:["化石","火山灰","溶岩","軽石"],a:0,t:"化石",acc:[],e:"噴出物は灰・弾・溶岩などだよ。",h:"化石は違うよ"},
+{id:"s114",s:"science",term:3,q:"力の合成：同じ向きに3Nと4Nがはたらく合力は？",c:["7N","1N","12N","0N"],a:0,t:"7N",acc:[],e:"同じ向きは足し算だよ。",h:"足すよ"},
+{id:"s115",s:"science",term:2,q:"気体：窒素は空気の約何%を占める？",c:["約78%","約21%","約1%","約50%"],a:0,t:"約78%",acc:[],e:"空気の主成分は窒素だよ。",h:"一番多い気体だよ"},
+{id:"s116",s:"science",term:2,q:"気体：酸素は空気の約何%？",c:["約21%","約78%","約5%","約40%"],a:0,t:"約21%",acc:[],e:"酸素は約21%だよ。",h:"2番目に多いよ"},
+{id:"s117",s:"science",term:2,q:"水溶液の性質：食塩水を蒸発させると何が残る？",c:["食塩の結晶","水だけ","何も残らない","氷"],a:0,t:"食塩の結晶",acc:[],e:"溶質が結晶として出てくるよ。",h:"白い粒だよ"},
+{id:"s118",s:"science",term:2,q:"音の利用：超音波とはどんな音？",c:["高すぎて人には聞こえない音","大きすぎる音","低すぎる音","速い音"],a:0,t:"高すぎて人には聞こえない音",acc:[],e:"振動数が大きすぎる音だよ。",h:"聞こえないよ"},
+{id:"s119",s:"science",term:2,q:"光の屈折：水中の魚が実際より浅く見えるのはなぜ？",c:["光の屈折のため","光の反射だけのため","影のため","色のため"],a:0,t:"光の屈折のため",acc:[],e:"境目で光が曲がるよ。",h:"屈折だよ"},
+{id:"s120",s:"science",term:2,q:"状態変化と体積：水が氷になると体積は？",c:["増える","減る","変わらない","半分になる"],a:0,t:"増える",acc:[],e:"水は例外的に凍ると膨らむよ。",h:"氷が浮く理由だよ"},
+{id:"sh21",s:"social",term:1,q:"世界の六大陸のうち、最も面積が大きい大陸は？",c:["ユーラシア大陸","アフリカ大陸","北アメリカ大陸","オーストラリア大陸"],a:0,t:"ユーラシア大陸",acc:[],e:"ユーラシア大陸が世界最大の大陸だよ。ヨーロッパとアジアがつながっているよ。",h:"ヨーロッパとアジアが合わさった大陸だよ"},
+{id:"sh22",s:"social",term:1,q:"三大洋に含まれないものは？",c:["北極海","太平洋","大西洋","インド洋"],a:0,t:"北極海",acc:[],e:"三大洋は太平洋・大西洋・インド洋だよ。",h:"大きい海だよ"},
+{id:"sh23",s:"social",term:1,q:"世界最大の海洋は？",c:["太平洋","大西洋","インド洋","北極海"],a:0,t:"太平洋",acc:[],e:"太平洋が最も大きいよ。",h:"日本の東だよ"},
+{id:"sh24",s:"social",term:1,q:"本初子午線が通る都市は？",c:["ロンドン","パリ","東京","ニューヨーク"],a:0,t:"ロンドン",acc:[],e:"イギリスのロンドン（グリニッジ）だよ。",h:"経度0度だよ"},
+{id:"sh25",s:"social",term:1,q:"経度の最大値は？",c:["180度","90度","360度","90度だけ"],a:0,t:"180度",acc:[],e:"経度は東経・西経180度までだよ。",h:"日付変更線付近だよ"},
+{id:"sh26",s:"social",term:1,q:"緯度の最大値は？",c:["90度","180度","45度","360度"],a:0,t:"90度",acc:[],e:"北極・南極が90度だよ。",h:"緯度だよ"},
+{id:"sh27",s:"social",term:1,q:"熱帯の気候の特徴は？",c:["一年中暑く雨が多い","冬に雪が多い","雨がほとんどない","四季がはっきり"],a:0,t:"一年中暑く雨が多い",acc:[],e:"赤道付近の気候だよ。",h:"暑いよ"},
+{id:"sh28",s:"social",term:1,q:"乾燥帯の代表的な地形は？",c:["砂漠","熱帯雨林","ツンドラ","針葉樹林"],a:0,t:"砂漠",acc:[],e:"雨が少なく砂漠が広がるよ。",h:"サハラなどだよ"},
+{id:"sh29",s:"social",term:1,q:"温帯で四季がはっきりした気候は？",c:["温帯（温暖湿潤気候）","熱帯","寒帯","乾燥帯"],a:0,t:"温帯（温暖湿潤気候）",acc:[],e:"日本も含まれるよ。",h:"四季だよ"},
+{id:"sh30",s:"social",term:1,q:"寒帯の特徴は？",c:["一年中寒く樹木が育ちにくい","一年中暑い","雨が多い","砂漠だらけ"],a:0,t:"一年中寒く樹木が育ちにくい",acc:[],e:"北極付近の気候だよ。",h:"寒いよ"},
+{id:"sh31",s:"social",term:1,q:"アジア州の大きな国で人口が多い国は？",c:["インドと中国","日本と韓国だけ","タイだけ","モンゴルだけ"],a:0,t:"インドと中国",acc:[],e:"インドと中国は人口大国だよ。",h:"アジアだよ"},
+{id:"sh32",s:"social",term:1,q:"ヨーロッパ州にある国は？",c:["フランス","ブラジル","エジプト","オーストラリア"],a:0,t:"フランス",acc:[],e:"フランスはヨーロッパだよ。",h:"大陸を見てね"},
+{id:"sh33",s:"social",term:1,q:"アフリカ州を流れる世界最長級の川は？",c:["ナイル川","アマゾン川","ミシシッピ川","ドナウ川"],a:0,t:"ナイル川",acc:[],e:"ナイル川はアフリカだよ。",h:"エジプトだよ"},
+{id:"sh34",s:"social",term:1,q:"南アメリカ州を流れる大河は？",c:["アマゾン川","ナイル川","長江","ガンジス川"],a:0,t:"アマゾン川",acc:[],e:"アマゾン川は南アメリカだよ。",h:"熱帯雨林だよ"},
+{id:"sh35",s:"social",term:1,q:"オセアニア州の代表的な国は？",c:["オーストラリア","カナダ","ドイツ","インド"],a:0,t:"オーストラリア",acc:[],e:"オセアニアの中心だよ。",h:"南半球だよ"},
+{id:"sh36",s:"social",term:1,q:"四大文明に含まれないものは？",c:["インカ文明","エジプト文明","メソポタミア文明","インダス文明"],a:0,t:"インカ文明",acc:[],e:"四大文明は黄河も含むよ。",h:"古代文明だよ"},
+{id:"sh37",s:"social",term:1,q:"エジプト文明が栄えた川は？",c:["ナイル川","黄河","インダス川","チグリス川"],a:0,t:"ナイル川",acc:[],e:"ナイル川流域だよ。",h:"ピラミッドだよ"},
+{id:"sh38",s:"social",term:1,q:"黄河文明が栄えた国は現在のどこ？",c:["中国","インド","エジプト","イラク"],a:0,t:"中国",acc:[],e:"黄河は中国だよ。",h:"漢字が生まれたよ"},
+{id:"sh39",s:"social",term:1,q:"旧石器時代の道具は？",c:["打製石器","磨製石器","鉄器","青銅器だけ"],a:0,t:"打製石器",acc:[],e:"石を打って作った道具だよ。",h:"打つよ"},
+{id:"sh40",s:"social",term:1,q:"新石器時代に使われ始めた石器は？",c:["磨製石器","打製石器だけ","鉄剣","火縄銃"],a:0,t:"磨製石器",acc:[],e:"磨いて作る石器だよ。",h:"磨くよ"},
+{id:"sh41",s:"social",term:1,q:"縄文時代の住居は？",c:["竪穴住居","高床住居","天守","寝殿"],a:0,t:"竪穴住居",acc:[],e:"地面を掘った住居だよ。",h:"竪穴だよ"},
+{id:"sh42",s:"social",term:1,q:"縄文時代の人々の食料の取り方は？",c:["狩り・漁・採集","稲作だけ","牧畜だけ","貿易だけ"],a:0,t:"狩り・漁・採集",acc:[],e:"自然の恵みを利用したよ。",h:"ドングリなどだよ"},
+{id:"sh43",s:"social",term:1,q:"土偶は何時代のもの？",c:["縄文時代","弥生時代","古墳時代","奈良時代"],a:0,t:"縄文時代",acc:[],e:"土で作った人形だよ。",h:"縄文だよ"},
+{id:"sh44",s:"social",term:1,q:"弥生時代の代表的な遺跡（佐賀県）は？",c:["吉野ヶ里遺跡","三内丸山遺跡","登呂遺跡は静岡","大仙古墳"],a:0,t:"吉野ヶ里遺跡",acc:[],e:"佐賀の弥生遺跡だよ。",h:"環濠集落だよ"},
+{id:"sh45",s:"social",term:1,q:"三内丸山遺跡は何時代・何県？",c:["縄文時代・青森県","弥生時代・佐賀県","古墳時代・大阪府","奈良時代・奈良県"],a:0,t:"縄文時代・青森県",acc:[],e:"青森の縄文遺跡だよ。",h:"縄文だよ"},
+{id:"sh46",s:"social",term:1,q:"卑弥呼が治めた国は？",c:["邪馬台国","倭国だけ","出雲国","薩摩国"],a:0,t:"邪馬台国",acc:[],e:"魏志倭人伝に出てくるよ。",h:"女王だよ"},
+{id:"sh47",s:"social",term:1,q:"卑弥呼が使いを送った中国の国は？",c:["魏","漢だけ","唐","宋"],a:0,t:"魏",acc:[],e:"魏に使いを送ったよ。",h:"三国時代だよ"},
+{id:"sh48",s:"social",term:1,q:"古墳時代の代表的な古墳の形は？",c:["前方後円墳","円墳だけ","方墳だけ","横穴だけ"],a:0,t:"前方後円墳",acc:[],e:"前が四角、後ろが丸いよ。",h:"大仙古墳だよ"},
+{id:"sh49",s:"social",term:1,q:"日本最大の古墳は？",c:["大仙古墳（仁徳天皇陵）","箸墓古墳","石舞台古墳","高松塚古墳"],a:0,t:"大仙古墳（仁徳天皇陵）",acc:[],e:"大阪府にあるよ。",h:"仁徳だよ"},
+{id:"sh50",s:"social",term:1,q:"大陸から伝わった金属器：硬くて農具や武器に使われたのは？",c:["鉄器","青銅器だけ","金","銀だけ"],a:0,t:"鉄器",acc:[],e:"鉄は実用的だったよ。",h:"鉄だよ"},
+{id:"sh51",s:"social",term:1,q:"祭りの道具として使われた金属器は？",c:["青銅器","鉄器","石器","土器"],a:0,t:"青銅器",acc:[],e:"銅鏡や銅剣は祭祀用だよ。",h:"青銅だよ"},
+{id:"sh52",s:"social",term:1,q:"高床倉庫は何時代の代表的建物？",c:["弥生時代","縄文時代","平安時代","江戸時代"],a:0,t:"弥生時代",acc:[],e:"米を貯蔵したよ。",h:"ねずみ返しだよ"},
+{id:"sh53",s:"social",term:1,q:"稲作の広がりで生まれた身分の差や争いの原因となったものは？",c:["土地と水の奪い合い","文字の違い","宗教だけ","貿易だけ"],a:0,t:"土地と水の奪い合い",acc:[],e:"豊かさの差が生まれたよ。",h:"争いが増えたよ"},
+{id:"sh54",s:"social",term:1,q:"日本列島が大陸と陸続きだった時代の人々の移動で正しいのは？",c:["動物や人が陸を歩いて移動できた","船でしか移動できない","移動はなかった","飛行機を使った"],a:0,t:"動物や人が陸を歩いて移動できた",acc:[],e:"氷期には海面が下がっていたよ。",h:"陸続きだよ"},
+{id:"sh55",s:"social",term:1,q:"「倭」の読み方は？",c:["わ","やまとだけ","にほん","ひのもと"],a:0,t:"わ",acc:[],e:"古代の日本は倭と呼ばれたよ。",h:"わ だよ"},
+{id:"sh56",s:"social",term:2,q:"日本の地方区分で、北海道地方を除く本州の東北部は？",c:["東北地方","関東地方","中部地方","近畿地方"],a:0,t:"東北地方",acc:[],e:"青森や宮城などだよ。",h:"東北だよ"},
+{id:"sh57",s:"social",term:2,q:"県庁所在地が県名と違う県の例は？",c:["愛知県―名古屋市","千葉県―千葉市","福岡県―福岡市","広島県―広島市"],a:0,t:"愛知県―名古屋市",acc:[],e:"愛知県の県庁所在地は名古屋市だよ。",h:"名古屋だよ"},
+{id:"sh58",s:"social",term:2,q:"日本で一番小さい県は？",c:["香川県","大阪府","東京都","沖縄県"],a:0,t:"香川県",acc:[],e:"面積最小は香川県だよ。",h:"うどん県だよ"},
+{id:"sh59",s:"social",term:2,q:"日本の最高峰は？",c:["富士山","北岳","槍ヶ岳","白馬岳"],a:0,t:"富士山",acc:[],e:"富士山は3776mだよ。",h:"3776mだよ"},
+{id:"sh60",s:"social",term:2,q:"日本アルプスがある地方は？",c:["中部地方","東北地方","九州地方","北海道地方"],a:0,t:"中部地方",acc:[],e:"飛騨・木曽・赤石山脈だよ。",h:"中部だよ"},
+{id:"sh61",s:"social",term:2,q:"日本最長の河川・信濃川が流れる先の海は？",c:["日本海","太平洋","瀬戸内海","東シナ海"],a:0,t:"日本海",acc:[],e:"新潟から日本海へ出るよ。",h:"日本海だよ"},
+{id:"sh62",s:"social",term:2,q:"利根川が流れる平野は？",c:["関東平野","濃尾平野","大阪平野","石狩平野"],a:0,t:"関東平野",acc:[],e:"日本最大の平野だよ。",h:"関東だよ"},
+{id:"sh63",s:"social",term:2,q:"日本最大の湖は？",c:["琵琶湖","霞ヶ浦","サロマ湖","猪苗代湖"],a:0,t:"琵琶湖",acc:[],e:"滋賀県の琵琶湖だよ。",h:"滋賀だよ"},
+{id:"sh64",s:"social",term:2,q:"太平洋側の気候の特徴は？",c:["夏に雨が多く冬に乾燥した晴れが多い","冬に雪が多い","一年中雪","雨が全くない"],a:0,t:"夏に雨が多く冬に乾燥した晴れが多い",acc:[],e:"太平洋側は夏型だよ。",h:"季節風だよ"},
+{id:"sh65",s:"social",term:2,q:"日本海側の気候の特徴は？",c:["冬に雪が多い","夏だけ雨","一年中乾燥","雪は降らない"],a:0,t:"冬に雪が多い",acc:[],e:"冬の季節風で雪が降るよ。",h:"雪国だよ"},
+{id:"sh66",s:"social",term:2,q:"瀬戸内の気候の特徴は？",c:["一年を通して雨が少ない","雨が日本一多い","雪が多い","台風だけ"],a:0,t:"一年を通して雨が少ない",acc:[],e:"雨が少ない地域だよ。",h:"瀬戸内だよ"},
+{id:"sh67",s:"social",term:2,q:"中央高地の気候の特徴は？",c:["内陸性で寒暖の差が大きい","海の影響で温暖","一年中暑い","雨が多い"],a:0,t:"内陸性で寒暖の差が大きい",acc:[],e:"山に囲まれた気候だよ。",h:"内陸だよ"},
+{id:"sh68",s:"social",term:2,q:"南西諸島の気候は？",c:["亜熱帯で温暖","寒帯","乾燥帯","高山気候"],a:0,t:"亜熱帯で温暖",acc:[],e:"沖縄などは亜熱帯だよ。",h:"暖かいよ"},
+{id:"sh69",s:"social",term:2,q:"日本の人口が多い地域が集まる帯を何という？",c:["太平洋ベルト","日本海ベルト","山岳ベルト","内陸ベルト"],a:0,t:"太平洋ベルト",acc:[],e:"工業地帯が連なるよ。",h:"太平洋側だよ"},
+{id:"sh70",s:"social",term:2,q:"京浜工業地帯があるのは？",c:["東京・神奈川周辺","愛知周辺","大阪周辺","福岡周辺"],a:0,t:"東京・神奈川周辺",acc:[],e:"京浜は東京と横浜だよ。",h:"京浜だよ"},
+{id:"sh71",s:"social",term:2,q:"中京工業地帯の中心都市は？",c:["名古屋","横浜","神戸","仙台"],a:0,t:"名古屋",acc:[],e:"自動車工業が盛んだよ。",h:"愛知だよ"},
+{id:"sh72",s:"social",term:2,q:"阪神工業地帯の中心は？",c:["大阪・神戸","東京・横浜","名古屋・豊田","北九州"],a:0,t:"大阪・神戸",acc:[],e:"阪神は大阪と神戸だよ。",h:"阪神だよ"},
+{id:"sh73",s:"social",term:2,q:"平安時代に藤原氏が権力を握った政治を何という？",c:["摂関政治","院政","執権政治","大老政治"],a:0,t:"摂関政治",acc:[],e:"摂政・関白による政治だよ。",h:"藤原氏だよ"},
+{id:"sh74",s:"social",term:2,q:"平安時代の代表的な文化（貴族中心）は？",c:["国風文化","天平文化","東山文化","元禄文化"],a:0,t:"国風文化",acc:[],e:"日本の風土に合った文化だよ。",h:"かな文字だよ"},
+{id:"sh75",s:"social",term:2,q:"ひらがなが生まれたのは主に何時代？",c:["平安時代","奈良時代","鎌倉時代","江戸時代"],a:0,t:"平安時代",acc:[],e:"漢字を崩して生まれたよ。",h:"かなだよ"},
+{id:"sh76",s:"social",term:2,q:"『源氏物語』の作者は？",c:["紫式部","清少納言","藤原道長","紀貫之"],a:0,t:"紫式部",acc:[],e:"平安時代の長編物語だよ。",h:"紫式部だよ"},
+{id:"sh77",s:"social",term:2,q:"院政を始めた天皇は？",c:["白河天皇","桓武天皇","聖武天皇","後醍醐天皇"],a:0,t:"白河天皇",acc:[],e:"上皇になって権力を握ったよ。",h:"白河だよ"},
+{id:"sh78",s:"social",term:2,q:"平清盛が就いた役職で、武士として初めてなったものは？",c:["太政大臣","征夷大将軍","関白","執権"],a:0,t:"太政大臣",acc:[],e:"武士の政権への道を開いたよ。",h:"太政大臣だよ"},
+{id:"sh79",s:"social",term:2,q:"源平の合戦の最後の戦いは？",c:["壇ノ浦の戦い","一ノ谷の戦い","屋島の戦い","富士川の戦い"],a:0,t:"壇ノ浦の戦い",acc:[],e:"山口の壇ノ浦だよ。",h:"平氏が滅びたよ"},
+{id:"sh80",s:"social",term:2,q:"鎌倉幕府の将軍を補佐した役職は？",c:["執権","管領","大老","老中"],a:0,t:"執権",acc:[],e:"北条氏が就いたよ。",h:"執権だよ"},
+{id:"sh81",s:"social",term:2,q:"御成敗式目の目的は？",c:["武士の社会の基準となる法律を作ること","農民の法律","商人の規則","寺の規則だけ"],a:0,t:"武士の社会の基準となる法律を作ること",acc:[],e:"武家法の基本だよ。",h:"1232年だよ"},
+{id:"sh82",s:"social",term:2,q:"元寇が起こったのは何時代？",c:["鎌倉時代","平安時代","室町時代","江戸時代"],a:0,t:"鎌倉時代",acc:[],e:"モンゴル帝国が攻めてきたよ。",h:"文永・弘安の役だよ"},
+{id:"sh83",s:"social",term:2,q:"元寇のときに幕府の執権だった人物は？",c:["北条時宗","北条泰時","源頼朝","足利尊氏"],a:0,t:"北条時宗",acc:[],e:"時宗が防衛を指揮したよ。",h:"時宗だよ"},
+{id:"sh84",s:"social",term:2,q:"室町幕府を開いた人物は？",c:["足利尊氏","源頼朝","徳川家康","織田信長"],a:0,t:"足利尊氏",acc:[],e:"京都に幕府を開いたよ。",h:"足利だよ"},
+{id:"sh85",s:"social",term:2,q:"室町時代の代表文化：金閣を建てた将軍は？",c:["足利義満","足利尊氏","足利義政","徳川家康"],a:0,t:"足利義満",acc:[],e:"北山文化の象徴だよ。",h:"義満だよ"},
+{id:"sh86",s:"social",term:2,q:"銀閣を建てた将軍は？",c:["足利義政","足利義満","足利尊氏","源義経"],a:0,t:"足利義政",acc:[],e:"東山文化の象徴だよ。",h:"義政だよ"},
+{id:"sh87",s:"social",term:2,q:"室町時代に広がった、座敷に書院や床の間を備えた様式は？",c:["書院造","寝殿造","数寄屋だけ","城郭だけ"],a:0,t:"書院造",acc:[],e:"現在の和室の元だよ。",h:"書院造だよ"},
+{id:"sh88",s:"social",term:2,q:"応仁の乱の結果として始まった時代を何という？",c:["戦国時代","平安時代","安土桃山時代","明治時代"],a:0,t:"戦国時代",acc:[],e:"下剋上が広がったよ。",h:"戦国だよ"},
+{id:"sh89",s:"social",term:2,q:"守護大名が力をつけて何に成長した？",c:["戦国大名","公家","商人","農民"],a:0,t:"戦国大名",acc:[],e:"領国を支配したよ。",h:"大名だよ"},
+{id:"sh90",s:"social",term:3,q:"織田信長が今川義元を破った戦いは？",c:["桶狭間の戦い","長篠の戦い","姉川の戦い","川中島の戦い"],a:0,t:"桶狭間の戦い",acc:[],e:"1560年の奇襲だよ。",h:"桶狭間だよ"},
+{id:"sh91",s:"social",term:3,q:"織田信長が鉄砲を組織的に使って武田氏を破った戦いは？",c:["長篠の戦い","桶狭間の戦い","本能寺の変","関ヶ原の戦い"],a:0,t:"長篠の戦い",acc:[],e:"鉄砲隊が活躍したよ。",h:"長篠だよ"},
+{id:"sh92",s:"social",term:3,q:"本能寺の変で信長を討った人物は？",c:["明智光秀","豊臣秀吉","徳川家康","武田信玄"],a:0,t:"明智光秀",acc:[],e:"家臣の裏切りだよ。",h:"光秀だよ"},
+{id:"sh93",s:"social",term:3,q:"豊臣秀吉が行った、武士と農民の身分を分けた政策は？",c:["刀狩と太閤検地のうち身分統制は兵農分離","参勤交代","鎖国","楽市楽座だけ"],a:0,t:"刀狩と太閤検地のうち身分統制は兵農分離",acc:[],e:"兵農分離が進んだよ。",h:"身分だよ"},
+{id:"sh94",s:"social",term:3,q:"太閤検地の目的は？",c:["土地の面積と収穫量を統一的に測ること","城を建てること","貿易を増やすこと","文字を広めること"],a:0,t:"土地の面積と収穫量を統一的に測ること",acc:[],e:"石高制の基礎だよ。",h:"検地だよ"},
+{id:"sh95",s:"social",term:3,q:"徳川家康が幕府を開いた年と場所の組み合わせは？",c:["1603年・江戸","1600年・大阪","1615年・京都","1590年・小田原"],a:0,t:"1603年・江戸",acc:[],e:"1603年に征夷大将軍になったよ。",h:"江戸だよ"},
+{id:"sh96",s:"social",term:3,q:"関ヶ原の戦いが起こった年は？",c:["1600年","1603年","1615年","1582年"],a:0,t:"1600年",acc:[],e:"天下分け目の戦いだよ。",h:"1600年だよ"},
+{id:"sh97",s:"social",term:3,q:"江戸幕府が大名を統制するために定めた法は？",c:["武家諸法度","御成敗式目","十七条の憲法","五箇条の御誓文"],a:0,t:"武家諸法度",acc:[],e:"大名への決まりだよ。",h:"武家だよ"},
+{id:"sh98",s:"social",term:3,q:"参勤交代の目的として正しいのは？",c:["大名の経済力を弱め反乱を防ぐ","貿易を増やす","農民を救う","城を増やす"],a:0,t:"大名の経済力を弱め反乱を防ぐ",acc:[],e:"江戸と領地を往復させたよ。",h:"交代勤務だよ"},
+{id:"sh99",s:"social",term:3,q:"江戸時代の身分制度で、士農工商の「士」は誰？",c:["武士","商人","農民","職人"],a:0,t:"武士",acc:[],e:"支配身分は武士だよ。",h:"士だよ"},
+{id:"sh100",s:"social",term:3,q:"鎖国の完成に関わる出来事は？",c:["島原・天草一揆の後の対外政策の強化とポルトガル船来航禁止","開国","日米和親条約","大政奉還"],a:0,t:"島原・天草一揆の後の対外政策の強化とポルトガル船来航禁止",acc:[],e:"1639年にポルトガル船が禁止されたよ。",h:"鎖国だよ"},
+{id:"sh101",s:"social",term:3,q:"鎖国中も貿易を行った相手（オランダ・中国）と窓口となった場所は？",c:["長崎","横浜","神戸","函館"],a:0,t:"長崎",acc:[],e:"出島が窓口だよ。",h:"長崎だよ"},
+{id:"sh102",s:"social",term:3,q:"江戸時代の代表的な学問で、オランダを通じて入った学問は？",c:["蘭学","朱子学だけ","国学だけ","仏教学だけ"],a:0,t:"蘭学",acc:[],e:"西洋の学問だよ。",h:"オランダだよ"},
+{id:"sh103",s:"social",term:3,q:"『解体新書』を翻訳した人物は？",c:["杉田玄白","本居宣長","伊能忠敬","平賀源内"],a:0,t:"杉田玄白",acc:[],e:"医学書の翻訳だよ。",h:"玄白だよ"},
+{id:"sh104",s:"social",term:3,q:"日本列島の測量地図を作った人物は？",c:["伊能忠敬","杉田玄白","徳川家康","松尾芭蕉"],a:0,t:"伊能忠敬",acc:[],e:"歩いて測量したよ。",h:"地図だよ"},
+{id:"sh105",s:"social",term:3,q:"国学を大成した人物は？",c:["本居宣長","平賀源内","杉田玄白","上杉鷹山"],a:0,t:"本居宣長",acc:[],e:"『古事記伝』を著したよ。",h:"宣長だよ"},
+{id:"sh106",s:"social",term:3,q:"江戸時代の庶民文化（元禄文化）が栄えた中心は？",c:["上方（京都・大坂）","江戸だけ","長崎だけ","仙台"],a:0,t:"上方（京都・大坂）",acc:[],e:"元禄は上方が中心だよ。",h:"上方だよ"},
+{id:"sh107",s:"social",term:3,q:"浮世絵の代表的な絵師は？",c:["歌川広重","狩野永徳","雪舟","俵屋宗達"],a:0,t:"歌川広重",acc:[],e:"『東海道五十三次』だよ。",h:"広重だよ"},
+{id:"sh108",s:"social",term:3,q:"俳諧を芸術に高めた人物は？",c:["松尾芭蕉","与謝蕪村","小林一茶","紫式部"],a:0,t:"松尾芭蕉",acc:[],e:"『おくのほそ道』だよ。",h:"芭蕉だよ"},
+{id:"sh109",s:"social",term:3,q:"人形浄瑠璃や歌舞伎が栄えたのは主に何時代？",c:["江戸時代","奈良時代","平安時代","鎌倉時代"],a:0,t:"江戸時代",acc:[],e:"庶民の娯楽だよ。",h:"江戸だよ"},
+{id:"sh110",s:"social",term:3,q:"大航海時代にアメリカ大陸に到達した人物は？",c:["コロンブス","マゼラン","バスコ・ダ・ガマ","マルコ・ポーロ"],a:0,t:"コロンブス",acc:[],e:"1492年の航海だよ。",h:"コロンブスだよ"},
+{id:"sh111",s:"social",term:3,q:"世界一周を成し遂げた船隊の指揮官は？",c:["マゼラン","コロンブス","ガマ","クック"],a:0,t:"マゼラン",acc:[],e:"マゼランの船隊だよ。",h:"一周だよ"},
+{id:"sh112",s:"social",term:3,q:"ルネサンスの説明として正しいのは？",c:["古代ギリシャ・ローマ文化の復興運動","産業の機械化","宗教改革だけ","大航海だけ"],a:0,t:"古代ギリシャ・ローマ文化の復興運動",acc:[],e:"人間性の解放も含むよ。",h:"復興だよ"},
+{id:"sh113",s:"social",term:3,q:"宗教改革を始めた人物は？",c:["ルター","コロンブス","ニュートン","ガリレオ"],a:0,t:"ルター",acc:[],e:"ドイツのルターだよ。",h:"95か条だよ"},
+{id:"sh114",s:"social",term:3,q:"産業革命で発明・改良が進んだ代表的な動力は？",c:["蒸気機関","水車だけ","風力だけ","人力"],a:0,t:"蒸気機関",acc:[],e:"ワットの蒸気機関だよ。",h:"蒸気だよ"},
+{id:"sh115",s:"social",term:3,q:"江戸幕府の政治で、将軍を補佐した最高職は？",c:["大老・老中","執権","管領","摂政"],a:0,t:"大老・老中",acc:[],e:"老中が中心だよ。",h:"老中だよ"},
+{id:"sh116",s:"social",term:3,q:"五街道の中心（起点）はどこ？",c:["日本橋（江戸）","京都","大阪","長崎"],a:0,t:"日本橋（江戸）",acc:[],e:"五街道は日本橋から始まるよ。",h:"日本橋だよ"},
+{id:"sh117",s:"social",term:3,q:"江戸時代の三大改革に含まれないものは？",c:["大化の改新","享保の改革","寛政の改革","天保の改革"],a:0,t:"大化の改新",acc:[],e:"大化の改新は古代だよ。",h:"改革だよ"},
+{id:"sh118",s:"social",term:3,q:"享保の改革を行った将軍は？",c:["徳川吉宗","徳川家康","徳川慶喜","徳川綱吉"],a:0,t:"徳川吉宗",acc:[],e:"8代将軍吉宗だよ。",h:"吉宗だよ"},
+{id:"sh119",s:"social",term:3,q:"寛政の改革の中心人物は？",c:["松平定信","徳川吉宗","水野忠邦","田沼意次"],a:0,t:"松平定信",acc:[],e:"老中定信だよ。",h:"定信だよ"},
+{id:"sh120",s:"social",term:3,q:"天保の改革の中心人物は？",c:["水野忠邦","松平定信","徳川吉宗","井伊直弼"],a:0,t:"水野忠邦",acc:[],e:"老中忠邦だよ。",h:"忠邦だよ"},
+{id:"sh121",s:"social",term:3,q:"憲法の基本原則：主権が国民にあることを何という？",c:["国民主権","立憲主義だけ","地方自治だけ","三権分立だけ"],a:0,t:"国民主権",acc:[],e:"日本国憲法の原則だよ。",h:"国民だよ"}
+];
+/* ============ 記述式の読みデータ（漢字 ⇔ ひらがな両対応） ============ */
+/* 各問題の模範解答 t に対して、読み（ひらがな）と別解をここに持たせる。
+   日本語の用語が答えの問題では、漢字表記でもひらがな表記でも正解にする。
+   逆に t がひらがな（読み）の問題では、対応する漢字表記でも正解にする（acceptableForms で逆引き）。
+   問題文が「漢字で書け」等と明示している場合のみ requiresKanji() で漢字必須にする。
+   英語の単語・数学の数値など英数字だけの答えには、この読み展開は効かない。 */
+var YOMI = {"形容詞": "けいようし", "動詞": "どうし", "名詞": "めいし", "副詞": "ふくし", "感動詞": "かんどうし", "助詞": "じょし", "接続詞": "せつぞくし", "五段活用": "ごだんかつよう", "上一段活用": "かみいちだんかつよう", "下一段活用": "しもいちだんかつよう", "カ行変格活用": "かぎょうへんかくかつよう", "サ行変格活用": "さぎょうへんかくかつよう", "尊敬語": "そんけいご", "謙譲語": "けんじょうご", "丁寧語": "ていねいご", "常体": "じょうたい", "敬体": "けいたい", "受け身": "うけみ", "受身": "うけみ", "使役": "しえき", "推量": "すいりょう", "否定": "ひてい", "過去": "かこ", "希望": "きぼう", "連用形": "れんようけい", "終止形": "しゅうしけい", "連体形": "れんたいけい", "仮定形": "かていけい", "形容詞型": "けいようしがた", "太宰治": "だざいおさむ", "芥川龍之介": "あくたがわりゅうのすけ", "宮沢賢治": "みやざわけんじ", "清少納言": "せいしょうなごん", "吉田兼好": "よしだけんこう", "孟浩然": "もうこうねん", "静夜思": "せいやし", "竹取翁物語": "たけとりのおきなものがたり", "切れ字": "きれじ", "季語": "きご", "枕詞": "まくらことば", "掛詞": "かけことば", "直喩": "ちょくゆ", "隠喩": "いんゆ", "擬人法": "ぎじんほう", "体言止め": "たいげんどめ", "倒置法": "とうちほう", "反復法": "はんぷくほう", "省略法": "しょうりゃくほう", "心情語": "しんじょうご", "和語": "わご", "漢語": "かんご", "外来語": "がいらいご", "箸": "はし", "尋ねる": "たずねる", "明るい": "あかるい", "美しい": "うつくしい", "美しく": "うつくしく", "低い": "ひくい", "速い": "はやい", "厳しい": "きびしい", "明らか": "あきらか", "静か": "しずか", "静かなら": "しずかなら", "飛ぶ": "とぶ", "走る": "はしる", "犬": "いぬ", "声": "こえ", "竹": "たけ", "山": "やま", "春": "はる", "木": "き", "子": "こ", "人と木": "ひととき", "始まる・終わる": "はじまる・おわる", "とても忙しい": "とてもいそがしい", "辛抱すれば成果が出る": "しんぼうすればせいかがでる", "同じ話を聞き飽きる": "おなじはなしをききあきる", "大好きで夢中になる": "だいすきでむちゅうになる", "小さなことも積み重なれば大きくなる": "ちいさなこともつみかさなればおおきくなる", "試みと失敗を繰り返して解決を探る": "こころみとしっぱいをくりかえしてかいけつをさぐる", "昔のことを学び新しい知識を得る": "むかしのことをまなびあたらしいちしきをえる", "互いに励まし合い向上する": "たがいにはげましあいこうじょうする", "一発で決めて直さない": "いっぱつできめてなおさない", "動詞＋目的語の関係": "どうし＋もくてきごのかんけい", "所有・所属を示す": "しょゆう・しょぞくをしめす", "原因・理由と結果": "げんいん・りゆうとけっか", "推量・意志": "すいりょう・いし", "受け身・尊敬・可能・自発": "うけみ・そんけい・かのう・じはつ", "めったにない・貴重だ": "めったにない・きちょうだ", "この上なく大切だ・尊い": "このうえなくたいせつだ・とうとい", "しみじみと心が動く": "しみじみとこころがうごく", "趣がある・面白い": "おもむきがある・おもしろい", "同じ音の言葉に二つの意味を重ねる": "おなじおとのことばにふたつのいみをかさねる", "語順を逆にして強調する": "ごじゅんをぎゃくにしてきょうちょうする", "同じ言葉や表現を繰り返して強調する": "おなじことばやひょうげんをくりかえしてきょうちょうする", "言葉の一部を省いて余韻を持たせる": "ことばのいちぶをはぶいてよいんをもたせる", "事実は確かめられるが意見は考えである": "じじつはたしかめられるがいけんはかんがえである", "結論の段落": "けつろんのだんらく", "話題を変える": "わだいをかえる", "聞き手の近く": "ききてのちかく", "食べれる": "たべれる", "本が読めた。": "ほんがよめた", "先生が（私を）褒めた。": "せんせいがわたしをほめた", "「見る」の尊敬語": "みるのそんけいご", "「言う」の謙譲語": "いうのけんじょうご", "仮定形につながる用法もあるが「た」は連用形に付く": "かていけいにつながるようほうもあるがたはれんようけいにつく", "光合成": "こうごうせい", "低倍率": "ていばいりつ", "蒸発": "じょうはつ", "気化": "きか", "ニュートン": "にゅーとん", "水上置換法": "すいじょうちかんほう", "上方置換法": "じょうほうちかんほう", "下方置換法": "かほうちかんほう", "網状脈": "もうじょうみゃく", "石灰水": "せっかいすい", "裸子植物": "らししょくぶつ", "被子植物": "ひししょくぶつ", "受粉": "じゅふん", "ボルト": "ぼると", "震度": "しんど", "柱頭": "ちゅうとう", "胚珠": "はいしゅ", "果実": "かじつ", "酸素": "さんそ", "二酸化炭素": "にさんかたんそ", "葉緑体": "ようりょくたい", "昇華": "しょうか", "融解": "ゆうかい", "凝固": "ぎょうこ", "蒸留": "じょうりゅう", "溶解度": "ようかいど", "直進": "ちょくしん", "反射": "はんしゃ", "屈折": "くっせつ", "焦点": "しょうてん", "実像": "じつぞう", "振動数": "しんどうすう", "分散": "ぶんさん", "作用点": "さようてん", "火成岩": "かせいがん", "深成岩": "しんせいがん", "火山岩": "かざんがん", "花こう岩": "かこうがん", "安山岩": "あんざんがん", "石灰岩": "せっかいがん", "堆積岩": "たいせきがん", "断層": "だんそう", "化石": "かせき", "震央": "しんおう", "初期微動": "しょきびどう", "比例する": "ひれいする", "等しい": "ひとしい", "同じ大きさ": "おなじおおきさ", "物を燃やすはたらきを助ける": "ものをもやすはたらきをたすける", "母乳で子を育てる": "ぼにゅうでこをそだてる", "恒温動物で卵を産む": "こうおんどうぶつでたまごをうむ", "えら呼吸": "えらこきゅう", "主根と側根": "しゅこんとそくこん", "ひげ根": "ひげね", "葉の気孔": "はのきこう", "水・空気・適当な温度": "みず・くうき・てきとうなおんど", "砂糖": "さとう", "食塩": "しょくえん", "電気を通す": "でんきをとおす", "ろ紙とろうと": "ろしとろうと", "もうそれ以上溶けない水溶液": "もうそれいじょうとけないすいようえき", "温度による溶解度の差を利用して結晶を取り出す": "おんどによるようかいどのさをりようしてけっしょうをとりだす", "塩素酸カリウムと二酸化マンガン": "えんそさんかりうむとにさんかまんがん", "うすい塩酸": "うすいえんさん", "水に溶けにくいから": "みずにとけにくいから", "空気より重い": "くうきよりおもい", "振幅の大きさ": "しんぷくのおおきさ", "音の波形（振幅と振動数）": "おとのはけいしんぷくとしんどうすう", "はるかに速い": "はるかにはやい", "運動を妨げる向き": "うんどうをさまたげるむき", "深いほど大きく、あらゆる向きにはたらく": "ふかいほどおおきく、あらゆるむきにはたらく", "吸盤やマグデブルグ半球": "きゅうばんやまぐでぶるぐはんきゅう", "水中にある物体の体積": "すいちゅうにあるぶったいのたいせき", "大きな結晶がそろっている": "おおきなけっしょうがそろっている", "斑状組織": "はんじょうそしき", "激しく爆発的になりやすい": "はげしくばくはつてきになりやすい", "震源までの距離の目安": "しんげんまでのきょりのめやす", "地震そのものの規模を表す": "じしんそのもののきぼをあらわす", "短い期間に広く栄えた生物": "みじかいきかんにひろくさかえたせいぶつ", "暖かく浅い海": "あたたかくあさいうみ", "粒の大きさ": "つぶのおおきさ", "硬く、うすい塩酸では反応しない": "かたく、うすいえんさんでははんのうしない", "過去に火山活動があった": "かこにかざんかつどうがあった", "地層や岩石が割れてずれたもの": "ちそうやがんせきがわれてずれたもの", "地層が波打つように曲がること": "ちそうがなみうつようにまがること", "堆積が一時中断した境目": "たいせきがいちじちゅうだんしたさかいめ", "プレートの沈み込み": "ぷれーとのしずみこみ", "高すぎて人には聞こえない音": "たかすぎてひとにはきこえないおと", "光の屈折のため": "ひかりのくっせつのため", "増える": "ふえる", "伝わらない": "つたわらない", "サクラ": "さくら", "イヌ": "いぬ", "イカ": "いか", "ヘビ": "へび", "オタマジャクシ": "おたまじゃくし", "ヨウ素液": "ようそえき", "縄目の文様": "なわめのもんよう", "信濃川": "しなのがわ", "大化の改新": "たいかのかいしん", "南半球": "みなみはんきゅう", "稲作": "いなさく", "東京": "とうきょう", "十七条の憲法": "じゅうしちじょうのけんぽう", "ロシア": "ろしあ", "源頼朝": "みなもとのよりとも", "北海道": "ほっかいどう", "古事記": "こじき", "地球の自転": "ちきゅうのじてん", "法隆寺": "ほうりゅうじ", "円": "えん", "桓武天皇": "かんむてんのう", "関門海峡": "かんもんかいきょう", "イギリス": "いぎりす", "三権分立": "さんけんぶんりつ", "ユーラシア大陸": "ゆーらしあたいりく", "北極海": "ほっきょくかい", "太平洋": "たいへいよう", "ロンドン": "ろんどん", "砂漠": "さばく", "フランス": "ふらんす", "ナイル川": "ないるがわ", "アマゾン川": "あまぞんがわ", "オーストラリア": "おーすとらりあ", "インカ文明": "いんかぶんめい", "中国": "ちゅうごく", "打製石器": "だせいせっき", "磨製石器": "ませいせっき", "竪穴住居": "たてあなじゅうきょ", "縄文時代": "じょうもんじだい", "弥生時代": "やよいじだい", "吉野ヶ里遺跡": "よしのがりいせき", "邪馬台国": "やまたいこく", "魏": "ぎ", "前方後円墳": "ぜんぽうこうえんふん", "大仙古墳（仁徳天皇陵）": "だいせんこふんにんとくてんのうりょう", "鉄器": "てっき", "青銅器": "せいどうき", "富士山": "ふじさん", "中部地方": "ちゅうぶちほう", "日本海": "にほんかい", "関東平野": "かんとうへいや", "琵琶湖": "びわこ", "太平洋ベルト": "たいへいようべると", "名古屋": "なごや", "摂関政治": "せっかんせいじ", "国風文化": "こくふうぶんか", "平安時代": "へいあんじだい", "紫式部": "むらさきしきぶ", "白河天皇": "しらかわてんのう", "太政大臣": "だじょうだいじん", "壇ノ浦の戦い": "だんのうらのたたかい", "執権": "しっけん", "鎌倉時代": "かまくらじだい", "北条時宗": "ほうじょうときむね", "足利尊氏": "あしかがたかうじ", "足利義満": "あしかがよしみつ", "足利義政": "あしかがよしまさ", "書院造": "しょいんづくり", "戦国時代": "せんごくじだい", "戦国大名": "せんごくだいみょう", "桶狭間の戦い": "おけはざまのたたかい", "長篠の戦い": "ながしののたたかい", "明智光秀": "あけちみつひで", "武家諸法度": "ぶけしょはっと", "武士": "ぶし", "長崎": "ながさき", "蘭学": "らんがく", "杉田玄白": "すぎたげんぱく", "伊能忠敬": "いのうただたか", "本居宣長": "もとおりのりなが", "歌川広重": "うたがわひろしげ", "松尾芭蕉": "まつおばしょう", "江戸時代": "えどじだい", "コロンブス": "ころんぶす", "マゼラン": "まぜらん", "ルター": "るたー", "蒸気機関": "じょうききかん", "日本橋（江戸）": "にほんばしえど", "徳川吉宗": "とくがわよしむね", "松平定信": "まつだいらさだのぶ", "水野忠邦": "みずのただくに", "国民主権": "こくみんしゅけん", "香川県": "かがわけん", "愛知県―名古屋市": "あいちけん・なごやし", "東北地方": "とうほくちほう", "狩り・漁・採集": "かり・りょう・さいしゅう", "土地と水の奪い合い": "とちとみずのうばいあい", "動物や人が陸を歩いて移動できた": "どうぶつやひとがりくをあるいていどうできた", "一年中暑く雨が多い": "いちねんじゅうあつくあめがおおい", "一年中寒く樹木が育ちにくい": "いちねんじゅうさむくじゅもくがそだちにくい", "インドと中国": "いんどとちゅうごく", "夏に雨が多く冬に乾燥した晴れが多い": "なつにあめがおおくふゆにかんそうしたはれがおおい", "冬に雪が多い": "ふゆにゆきがおおい", "一年を通して雨が少ない": "いちねんをとおしてあめがすくない", "内陸性で寒暖の差が大きい": "ないりくせいでかんだんのさがおおい", "亜熱帯で温暖": "あねったいでおんだん", "東京・神奈川周辺": "とうきょう・かながわしゅうへん", "大阪・神戸": "おおさか・こうべ", "武士の社会の基準となる法律を作ること": "ぶしのしゃかいのきじゅんとなるほうりつをつくること", "刀狩と太閤検地のうち身分統制は兵農分離": "かたながりとたいこうけんちのうちみぶんとうせいはへいのうぶんり", "土地の面積と収穫量を統一的に測ること": "とちのめんせきとしゅうかくりょうをとういつてきにはかること", "大名の経済力を弱め反乱を防ぐ": "だいみょうのけいざいりょくをよわめはんらんをふせぐ", "島原・天草一揆の後の対外政策の強化とポルトガル船来航禁止": "しまばら・あまくさいっきのごのたいがいせいさくのきょうかとぽるとがるせんらいこうきんし", "上方（京都・大坂）": "かみがたきょうとおおさか", "古代ギリシャ・ローマ文化の復興運動": "こだいぎりしゃ・ろーまぶんかのふっこううんどう", "大老・老中": "たいろう・ろうじゅう", "温帯（温暖湿潤気候）": "おんたいおんだんしつじゅんきこう", "縄文時代・青森県": "じょうもんじだいあおもりけん", "符号を変えて反対側へ移す": "ふごうをかえてはんたいがわへうつす", "原点を通る直線": "げんてんをとおるちょくせん", "双曲線": "そうきょくせん", "比例": "ひれい", "平行四辺形": "へいこうしへんけい", "コンパスと定規": "こんぱすとじょうぎ", "角を正確に半分に分けるとき": "かくをせいかくにはんぶんにわけるとき", "直径": "ちょっけい", "弧": "こ", "長方形": "ちょうほうけい", "円柱": "えんちゅう", "円錐": "えんすい", "立面図": "りつめんず", "投影図": "とうえいず", "平行": "へいこう", "交わらず、平行でもない": "まじわらず、へいこうでもない", "錐体は頂点が1つで先がとがっている": "すいたいはちょうてんがひとつでさきがとがっている", "図形を一定の方向に一定の距離だけずらす": "ずけいをいっていのほうこうにいっていのきょりだけずらす", "軸を折り目として裏返した位置に移る": "じくをおりめとしてうらがえしたいちにうつる", "回転の中心そのものを「回転中心」という": "かいてんのちゅうしんそのものをかいてんちゅうしんという", "データを大きさ順に並べたとき中央の値": "でーたをおおきさじゅんにならべたときちゅうおうのあたい", "最も多く現れる値": "もっともおおくあらわれるあたい", "合計÷データの個数": "ごうけい÷でーたのこすう", "階級": "かいきゅう", "階級の区切りを明確にするため": "かいきゅうのくぎりをめいかくにするため", "その階級の度数÷度数の合計": "そのかいきゅうのどすう÷どすうのごうけい", "最大値−最小値": "さいだいち−さいしょうち", "底面積×高さ÷3": "ていめんせき×たかさ÷3", "底面の円周と高さ": "ていめんのえんしゅうとたかさ", "xの値を決めるとyの値が1つに決まる関係": "xのあたいをきめるとyのあたいがひとつにきまるかんけい", "左辺と右辺が等しくなる": "さへんとうへんがひとしくなる", "右下がりの直線": "みぎさがりのちょくせん", "第2象限": "だい2しょうげん"};
+Object.assign(YOMI, {"図書館": "としょかん", "環境": "かんきょう", "影響": "えいきょう", "曖昧": "あいまい", "相殺": "そうさい", "代替": "だいたい", "例えば": "たとえば", "1つのことで2つの利益を得る": "ひとつのことでふたつのりえきをえる", "今何時か": "いまなんじか", "五・七・五・七・七": "ご・しち・ご・しち・しち", "五・七・五": "ご・しち・ご", "ラ行": "らぎょう", "月曜日": "げつようび", "夏": "なつ", "誰": "だれ", "場所": "ばしょ", "時刻": "じこく", "晴れた": "はれた", "命令文": "めいれいぶん", "午後": "ごご", "頻度": "ひんど", "長さ・期間": "ながさ・きかん", "楽器の前には the をつけることが多い": "がっきのまえには the をつけることがおおい", "散らばっている": "ちらばっている", "ルーペを前後に動かす": "るーぺをぜんごにうごかす", "水中から空気へ角度が大きいとき": "すいちゅうからくうきへかくどがおおきいとき", "2倍になる": "にばいになる", "古い": "ふるい", "食塩の結晶": "しょくえんのけっしょう", "1603年・江戸": "せんろっぴゃくさんねん・えど", "1600年": "せんろっぴゃくねん", "4本": "よんほん", "6本": "ろっぽん", "6面": "ろくめん", "P波": "ぴーは", "〜の前に": "まえに", "〜の間に": "あいだに", "6増える": "6ふえる"});
+Object.assign(YOMI, {"毎朝": "まいあさ", "4句": "よんく"});
+/* 全問再走査で不足が見つかった読みの追加分（国語以外の教科・別解・自動生成の英単語の和訳も対象） */
+Object.assign(YOMI, {"降る": "ふる", "犬が": "いぬが", "始まる―終わる": "はじまる・おわる", "始まる-終わる": "はじまる・おわる", "忙しい": "いそがしい", "五七五": "ごしちご", "辛抱すれば成果が出ること": "しんぼうすればせいかがでること", "がまんすれば成果が出る": "がまんすればせいかがでる", "良い": "よい", "一つのことで二つの利益を得る": "ひとつのことでふたつのりえきをえる", "1つのことで2つの得をする": "ひとつのことでふたつのとくをする", "本が読めた": "ほんがよめた", "先生が（私を）褒めた": "せんせいがわたしをほめた", "2分の1": "にぶんのいち", "正でも負でもない": "せいでもふでもない", "どちらでも無い": "どちらでもない", "child の複数形": "child のふくすうけい", "1月": "いちがつ", "一月": "いちがつ", "何時か": "なんじか", "本": "ほん", "低倍率のもの": "ていばいりつのもの", "蒸発させる": "じょうはつさせる", "水を蒸発させる": "みずをじょうはつさせる", "約340m": "やく340m", "秒速340m": "びょうそく340m", "水上置換": "すいじょうちかん", "助燃性": "じょねんせい", "物を燃やすのを助ける": "ものをもやすのをたすける", "網状": "もうじょう", "物体と同じ大きさ": "ぶったいとおなじおおきさ", "同じ": "おなじ", "約1013hPa": "やく1013hPa", "グラム毎立方センチメートル": "ぐらむまいりっぽうせんちめーとる", "上方置換": "じょうほうちかん", "47都道府県": "47とどうふけん", "縄目の文様がある": "なわめのもんようがある", "南半球にある": "みなみはんきゅうにある", "米作り": "こめづくり", "東京都": "とうきょうと", "十七条憲法": "じゅうしちじょうけんぽう", "緯度0度": "いど0ど", "地球が自転しているから": "ちきゅうがじてんしているから", "自転": "じてん", "80円": "80えん", "8歳": "8さい", "3x円": "3xえん", "1/2倍になる": "1/2ばいになる", "400倍": "400ばい", "約78%": "やく78%", "約21%": "やく21%", "0度": "0ど", "180度": "180ど", "90度": "90ど", "猫": "ねこ", "学校": "がっこう", "先生": "せんせい", "生徒": "せいと", "友達": "ともだち", "音楽": "おんがく", "朝食": "ちょうしょく", "朝": "あさ", "夜": "よる", "小さい": "ちいさい", "暑い・熱い": "あつい・あつい", "寒い・冷たい": "さむい・つめたい", "机": "つくえ", "椅子": "いす", "窓": "まど", "駅": "えき", "病院": "びょういん", "台所": "だいどころ", "鉛筆": "えんぴつ", "自転車": "じてんしゃ", "電車": "でんしゃ", "川": "かわ", "海": "うみ", "空": "そら", "雨": "あめ", "雪": "ゆき", "秋": "あき", "冬": "ふゆ", "宿題": "しゅくだい", "理科": "りか", "歴史": "れきし", "時々": "ときどき", "決して〜ない": "けっして〜ない", "有名な": "ゆうめいな", "難しい": "むずかしい", "簡単な": "かんたんな", "大切な": "たいせつな", "面白い": "おもしろい", "疲れた": "つかれた", "旅行する": "りょこうする", "将来": "しょうらい", "夢": "ゆめ", "楽しむ": "たのしむ", "決める": "きめる", "買う": "かう", "食べる": "たべる", "見る": "みる", "作る": "つくる", "来る": "くる", "取る・乗る": "とる・のる", "訪れる": "おとずれる", "覚えている・思い出す": "おぼえている・おもいだす"});
+/* 長い文の答え向け：よく出る漢字の語句をひらがなに置き換えて、文全体のひらがな形を作る */
+var WORD_YOMI = [["大きさ", "おおきさ"], ["小さな", "ちいさな"], ["中央", "ちゅうおう"], ["等し", "ひとし"], ["並べ", "ならべ"], ["大き", "おおき"], ["合計", "ごうけい"], ["個数", "こすう"], ["現れる", "あらわれる"], ["決まる", "きまる"], ["関係", "かんけい"], ["直線", "ちょくせん"], ["原点", "げんてん"], ["通る", "とおる"], ["左辺", "さへん"], ["右辺", "うへん"], ["符号", "ふごう"], ["変えて", "かえて"], ["反対側", "はんたいがわ"], ["移す", "うつす"], ["図形", "ずけい"], ["一定", "いってい"], ["方向", "ほうこう"], ["距離", "きょり"], ["底面", "ていめん"], ["円周", "えんしゅう"], ["高さ", "たかさ"], ["面積", "めんせき"], ["体積", "たいせき"], ["結晶", "けっしょう"], ["取り出す", "とりだす"], ["利用", "りよう"], ["溶解度", "ようかいど"], ["温度", "おんど"], ["震源", "しんげん"], ["目安", "めやす"], ["規模", "きぼ"], ["表す", "あらわす"], ["生物", "せいぶつ"], ["栄えた", "さかえた"], ["広く", "ひろく"], ["期間", "きかん"], ["短い", "みじかい"], ["岩石", "がんせき"], ["地層", "ちそう"], ["割れて", "われて"], ["曲がる", "まがる"], ["波打つ", "なみうつ"], ["堆積", "たいせき"], ["中断", "ちゅうだん"], ["境目", "さかいめ"], ["物体", "ぶったい"], ["水中", "すいちゅう"], ["妨げる", "さまたげる"], ["運動", "うんどう"], ["向き", "むき"], ["増え", "ふえ"], ["燃やす", "もやす"], ["助ける", "たすける"], ["育てる", "そだてる"], ["母乳", "ぼにゅう"], ["聞き飽きる", "ききあきる"], ["夢中", "むちゅう"], ["大好き", "だいすき"], ["積み重なれば", "つみかさなれば"], ["成果", "せいか"], ["辛抱", "しんぼう"], ["失敗", "しっぱい"], ["繰り返して", "くりかえして"], ["解決", "かいけつ"], ["探る", "さぐる"], ["知識", "ちしき"], ["新しい", "あたらしい"], ["学び", "まなび"], ["昔", "むかし"], ["得る", "える"], ["励まし合い", "はげましあい"], ["向上", "こうじょう"], ["互いに", "たがいに"], ["決めて", "きめて"], ["直さない", "なおさない"], ["事実", "じじつ"], ["確かめられる", "たしかめられる"], ["意見", "いけん"], ["考え", "かんがえ"], ["心が", "こころが"], ["動く", "うごく"], ["言葉", "ことば"], ["意味", "いみ"], ["重ねる", "かさねる"], ["語順", "ごじゅん"], ["逆に", "ぎゃくに"], ["強調", "きょうちょう"], ["表現", "ひょうげん"], ["一部", "いちぶ"], ["省いて", "はぶいて"], ["余韻", "よいん"], ["持たせる", "もたせる"], ["波形", "はけい"], ["振幅", "しんぷく"], ["振動数", "しんどうすう"]];
+function kanjiPhraseToHira(str){
+if(str==null) return "";
+var v = String(str);
+var pairs = WORD_YOMI.slice().sort(function(a,b){ return b[0].length - a[0].length; });
+pairs.forEach(function(p){ v = v.split(p[0]).join(p[1]); });
+return v;
+}
+/* 読みと別解を各問題の acc（別解リスト）へマージし、q.yomi として読みを持たせる */
+QUESTIONS.forEach(function(q){
+if(!q.acc) q.acc = [];
+var adds = [];
+if(YOMI[q.t]) adds.push(YOMI[q.t]);
+var conv = kanjiPhraseToHira(q.t);
+if(conv && conv !== q.t) adds.push(conv);
+(q.acc||[]).slice().forEach(function(a){
+if(YOMI[a]) adds.push(YOMI[a]);
+var c2 = kanjiPhraseToHira(a);
+if(c2 && c2 !== a) adds.push(c2);
+});
+adds.forEach(function(x){ if(q.acc.indexOf(x)<0) q.acc.push(x); });
+q.yomi = YOMI[q.t] || (conv !== q.t ? conv : null);
+});
+
+
+/* ============ 保存（localStorage：この端末のみ） ============ */
+var KEY = "chu1quiz_kaizo_v1";
+function defaultStore(){ return { totalPoints:0, totalCorrect:0, totalAttempts:0, bestEndless:null, history:[], wrong:{}, exchanges:[] };}
+function usedPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="cancelled" ? 0 : ex.points); }, 0); }
+function balancePoints(){ return Math.max(0, store.totalPoints - usedPoints()); }
+function pendingPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ return sum + (ex.status==="pending" ? ex.points : 0); }, 0); }
+function statusLabel(st){ return st==="pending" ? "申請中" : (st==="done" ? "完了" : "キャンセル"); }
+function loadStore(){ try{ var raw = localStorage.getItem(KEY); if(!raw) return defaultStore(); var d = JSON.parse(raw); var base = defaultStore(); for(var k in base){ if(d[k]===undefined) d[k]=base[k];} return d;}catch(e){ return defaultStore();}}
+function saveStore(){ try{ localStorage.setItem(KEY, JSON.stringify(store));}catch(e){}}
+var store = loadStore();
+
+/* ============ 状態 ============ */
+var sel = { mode:"normal", subject:"all", term:"all", atype:"choice", count:10};
+var wrongTermFilter = "all";
+var quiz = null; /* {list, idx, points, correct, answers:[], endless, timerId, remain, reviewMode} */
+var lastResult = null;
+
+function $(id){ return document.getElementById(id);}
+function shuffle(arr){ var a = arr.slice(); for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t;} return a;}
+function normalize(s){
+if(s==null) return "";
+var v = String(s);
+/* 不可視文字（ゼロ幅スペース・ゼロ幅接合子・BOM・ワードジョイナ・ソフトハイフン等）を除去する。
+   手書き認識の候補には見えない文字が混ざることがあり、見た目が同じでも不一致になる原因になる */
+v = v.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD\u034F]/g,"");
+/* NFKC：全角英数字・全角記号→半角などを統一する（大文字X→小文字xは下の toLowerCase で行う） */
+v = v.normalize("NFKC").trim().toLowerCase();
+v = v.replace(/\s+/g,"");
+/* === 数式向け正規化（手書き・キーボード共通：判定は必ずこの関数を通す） ===
+   各種マイナス／ダッシュを半角「-」に統一する：
+   ‐ U+2010 / ‑ U+2011 / ‒ U+2012 / – U+2013 / — U+2014 / ― U+2015 /
+   − U+2212（自動生成の模範解答が使うマイナス）/ ﹘ U+FE58 / ﹣ U+FE63 / 上付きマイナス U+207B・U+208B。
+   以前は U+2212 と半角「-」が別文字のまま比較され、模範解答「−9x」と手書き候補「-9x」が
+   見た目が同じなのに不一致になっていた。また — は従来の句読点除去で消えて「—9x」が「9x」に
+   なっていたため、句読点除去より前にここで「-」へ寄せる。 */
+v = v.replace(/[‐‑‒–—―−﹘﹣⁻₋]/g,"-");
+/* 長音「ー」が数式のマイナスとして紛れ込んだ場合（例：手書き候補「ー9x」）だけ「-」に寄せる。
+   日本語の単語の中の「ー」（コーヒー等）は数字に隣接しないので変換しない。 */
+v = v.replace(/ー(?=[0-9])/g,"-");
+if(/^[-0-9a-z=+\/*().ー]+$/.test(v)) v = v.replace(/ー/g,"-");
+/* 変数 x に似た文字を「x」に統一する：大文字Xは toLowerCase で x になる。
+   ここでは ×（U+00D7）・✕（U+2715）・✖（U+2716）・*（アスタリスク）・
+   ギリシャ文字 χ（U+03C7）・キリル文字 х（U+0445）を x と同一視する。
+   手書き認識は変数 x を「*」や「×」と読み違えることが多く（候補「-9*」など）、
+   そのままでは模範解答「-9x」と一致しないため。
+   模範解答側にも同じ変換がかかるので、「2×3×5」のような掛け算の答えも
+   ×で入力すれば従来どおり一致し、*やxで書いても同じ答えとして扱われる。 */
+v = v.replace(/[×✕✖*χх]/g,"x");
+/* カタカナ→ひらがなに統一して比較する（ひらがな／カタカナの揺れを吸収） */
+v = v.replace(/[ァ-ヶ]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0)-0x60);});
+/* ぢ・づ は じ・ず と同一視する */
+v = v.replace(/ぢ/g,"じ").replace(/づ/g,"ず");
+/* 単位の漢字は読みに寄せて比較する（80円＝80えん、400倍＝400ばい など。両辺に同じ変換をかけるので漢字入力もそのまま一致する） */
+v = v.replace(/円/g,"えん").replace(/倍/g,"ばい").replace(/度/g,"ど").replace(/歳/g,"さい").replace(/句/g,"く").replace(/面/g,"めん").replace(/本/g,"ほん").replace(/行/g,"ぎょう").replace(/約/g,"やく");
+/* 日本語の語と語の区切りに使われたダッシュ（「愛知県―名古屋市」「始まる―終わる」など）は
+   数式のマイナスではないので取り除き、区切りなしの入力とも一致させる（従来の扱いを維持）。
+   数式のマイナスは数字・英字に隣接するため、前後とも日本語の文字という条件には当たらない。 */
+v = v.replace(/([ぁ-んァ-ヶー一-龥々])-(?=[ぁ-んァ-ヶー一-龥々])/g,"$1");
+/* 全角／半角は NFKC で統一済み。空白・読点・句読点・括弧・引用符の有無も吸収する */
+v = v.replace(/[・、。,.，．:：;；!！?？「」『』【】〔〕（）()\[\]｢｣'’”"“”«»―—]/g,"");
+return v;
+}
+function requiresKanji(q){
+/* 問題文が漢字で書くことを明示している場合だけ漢字必須にする */
+if(!q) return false;
+if(q.kanjiOnly) return true;
+var t = q.q || "";
+return /漢字で(書|答|表)|漢字として正しい|の漢字は[？?]|漢字を書/.test(t);
+}
+function acceptableForms(q){
+var base = [q.t].concat(q.acc||[]);
+if(requiresKanji(q)){
+/* 漢字必須の問題では、別解に混ざった読み（ひらがな形）を除外して漢字表記だけを正解にする */
+var rk = base.filter(function(c){
+if(YOMI[q.t] && c === YOMI[q.t]) return false;
+var cv = kanjiPhraseToHira(q.t);
+if(cv && cv !== q.t && c === cv) return false;
+return true;
+});
+return rk.length ? rk : [q.t];
+}
+var out = base.slice();
+base.forEach(function(c){
+if(YOMI[c] && out.indexOf(YOMI[c])<0) out.push(YOMI[c]);
+var conv = kanjiPhraseToHira(c);
+if(conv && conv!==c && out.indexOf(conv)<0) out.push(conv);
+/* t がひらがな（読み）の問題では、対応する漢字表記でも正解にする */
+var nc = normalize(c);
+Object.keys(YOMI).forEach(function(k){ if(normalize(YOMI[k])===nc && out.indexOf(k)<0) out.push(k); });
+});
+if(q.yomi && out.indexOf(q.yomi)<0) out.push(q.yomi);
+return out;
+}
+function isCorrectInput(q, userText){
+var u = normalize(userText);
+if(!u) return false;
+var cand = acceptableForms(q);
+for(var i=0;i<cand.length;i++){ if(normalize(cand[i])===u) return true;}
+return false;
+}
+function poolQuestions(){
+var list = QUESTIONS;
+if(sel.subject!=="all") list = list.filter(function(q){ return q.s===sel.subject;});
+if(sel.term!=="all") list = list.filter(function(q){ return q.term===parseInt(sel.term,10);});
+return list;
+}
+function canGenerate(){
+/* 自動生成が使える教科か（数学・英語、または全教科ミックス時） */
+return sel.subject==="math" || sel.subject==="english" || sel.subject==="all";
+}
+function filteredWrongEntries(){
+return wrongList().filter(function(w){
+if(sel.subject!=="all" && w.subject!==sel.subject) return false;
+if(sel.term!=="all"){ var t = termOfWrong(w); if(t!==parseInt(sel.term,10)) return false; }
+return true;
+});}
+function wrongList(){ return Object.keys(store.wrong).map(function(id){ return store.wrong[id];});}
+
+/* ============ 画面切替 ============ */
+function show(view){
+["home","quiz","result","records","wallet"].forEach(function(v){ $("view-"+v).classList.toggle("hidden", v!==view);});
+window.scrollTo(0,0);
+}
+/* 次の問題へ進んだら一番上（問題カードの先頭）へ戻る。
+   手書きキャンバスは縦に長く、回答後に下の方に残ったまま次が始まると読みにくいため、
+   手書き・キーボード・選択式すべてで統一して先頭へ戻す。即時スクロールで読み始めを待たせない。 */
+function scrollQuizToTop(){
+var doScroll = function(){
+try{ window.scrollTo({ top:0, left:0, behavior:"auto" }); }catch(e){ window.scrollTo(0,0); }
+if(document.documentElement) document.documentElement.scrollTop = 0;
+if(document.body) document.body.scrollTop = 0;
+var v = $("view-quiz");
+if(v && v.scrollIntoView){ try{ v.scrollIntoView({ block:"start", behavior:"auto" }); }catch(e){ v.scrollIntoView(); } }
+};
+doScroll();
+if(window.requestAnimationFrame) requestAnimationFrame(doScroll);
+setTimeout(doScroll, 60);
+}
+
+/* ============ ホーム描画 ============ */
+function renderHome(){
+$("st-balance").textContent = balancePoints();
+$("st-balance-yen").textContent = balancePoints();
+$("st-wallet-detail").textContent = "総獲得 "+store.totalPoints+"ポイント ／ 使用済み "+usedPoints()+"ポイント"+(pendingPoints() ? "（うち申請中 "+pendingPoints()+"ポイント）" : "")+" ― ポイントは終了時に精算（正解数−不正解数、マイナスは0）で残高にたまるよ（1ポイント＝1円）";
+$("st-points").textContent = store.totalPoints;
+$("st-rate").textContent = store.totalAttempts? Math.round(store.totalCorrect/store.totalAttempts*100)+"%": "—";
+$("st-best").textContent = store.bestEndless? store.bestEndless.points+" pt": "—";
+$("st-wrong").textContent = wrongList().length;
+if(store.totalAttempts){
+$("st-detail").textContent = "通算 "+store.totalAttempts+"問に挑戦して "+store.totalCorrect+"問正解。これまでの記録は自動で残っているよ。";
+} else {
+$("st-detail").textContent = "まだ記録がありません。まずは1回あそんでみよう！";
+}
+updatePoolNote();
+renderBreakdown();
+}
+function updatePoolNote(){
+var btn = $("btn-start");
+if(sel.mode==="review"){
+var n = filteredWrongEntries().length;
+var all = wrongList().length;
+$("pool-note").textContent = all===0 ? "まちがいリストは空っぽだよ（通常モードで遊ぶと、まちがえた問題がここにたまるよ）" : (n? "まちがいリスト：選んだ範囲（"+ (sel.subject==="all"?"全教科":SUBJECTS[sel.subject]) +"・"+termLabel(sel.term)+"）に "+n+"問あるよ（全体では"+all+"問）" : "選んだ範囲（"+(sel.subject==="all"?"全教科":SUBJECTS[sel.subject])+"・"+termLabel(sel.term)+"）のまちがいは0件だよ。範囲を広げてね。");
+btn.disabled = n===0;
+} else {
+var pool = poolQuestions(); n = pool.length;
+var genNote = canGenerate()? " ＋自動生成（数学の計算・英語の単語）も混ざるよ": "";
+if(n===0 && !canGenerate()){
+$("pool-note").textContent = "選んだ範囲（"+(sel.subject==="all"?"全教科":SUBJECTS[sel.subject])+"・"+termLabel(sel.term)+"）の問題は0件だよ。教科か学期を変えてね。";
+btn.disabled = true;
+} else {
+btn.disabled = false;
+var eff = sel.mode==="normal" ? Math.min(sel.count, canGenerate()? sel.count : n) : n;
+$("pool-note").textContent = "出題範囲の手作り問題："+n+"問（"+(sel.subject==="all"?"全教科":SUBJECTS[sel.subject])+"・"+termLabel(sel.term)+"）"+genNote+(sel.mode==="normal" ? " ／ 今回は "+eff+"問出題" : "");
+}
+}
+/* 問題数チップ：範囲内の手作り問題数を超えるものは、自動生成で補えない場合に無効化 */
+document.querySelectorAll("#count-chips .chip").forEach(function(b){
+var c = parseInt(b.getAttribute("data-count"),10);
+var poolN = poolQuestions().length;
+var over = sel.mode==="normal" && !canGenerate() && c>poolN && poolN>0;
+b.disabled = over;
+if(over && sel.count===c){ /* 選択中が範囲外になったら選べる最大に寄せる */ }
+});
+$("count-block").style.display = sel.mode==="normal"? "": "none";
+}
+function renderBreakdown(){
+var el = $("bank-breakdown"); if(!el) return;
+var rows = [];
+var total = QUESTIONS.length;
+Object.keys(SUBJECTS).forEach(function(s){
+var c1=0,c2=0,c3=0;
+QUESTIONS.forEach(function(q){ if(q.s===s){ if(q.term===1)c1++; else if(q.term===2)c2++; else if(q.term===3)c3++; }});
+rows.push("<li>【"+SUBJECTS[s]+"】全"+(c1+c2+c3)+"問 ― 1学期 "+c1+"問 ／ 2学期 "+c2+"問 ／ 3学期 "+c3+"問</li>");
+});
+el.innerHTML = "<b>手作り問題 全"+total+"問</b>（教科×学期で単元の量に合わせた不均等配分）<ul class='list' style='margin-top:6px'>"+rows.join("")+"</ul><span>＋ <b>自動生成</b>：数学の計算問題（正負の数・文字式・方程式・比例など）と英語の単語問題は、その場で数値や単語を変えて出題するので<b>実質無制限にバリエーションがあります</b>（自動生成分は手作り問題数には数えていません）。国語・理科・社会の知識問題は手作り分のみで、今後段階的に増やしていく前提です。</span>";
+}
+
+/* チップ群の汎用バインド */
+function bindChips(containerId, attr, cb){
+var c = $(containerId);
+c.addEventListener("click", function(e){
+var b = e.target.closest("button"); if(!b) return;
+c.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed","false");});
+b.setAttribute("aria-pressed","true");
+cb(b.getAttribute(attr));
+});
+}
+document.querySelectorAll(".mode").forEach(function(b){
+b.addEventListener("click", function(){
+document.querySelectorAll(".mode").forEach(function(x){ x.setAttribute("aria-pressed","false");});
+b.setAttribute("aria-pressed","true"); sel.mode = b.getAttribute("data-mode"); updatePoolNote();
+});
+});
+bindChips("subject-chips","data-subject",function(v){ sel.subject=v; updatePoolNote();});
+bindChips("term-chips","data-term",function(v){ sel.term=v; updatePoolNote();});
+bindChips("type-chips","data-atype",function(v){ sel.atype=v;});
+bindChips("count-chips","data-count",function(v){ sel.count=parseInt(v,10);});
+
+/* ============ 自動生成（数学の計算・英語の単語） ============ */
+var genSeq = 0;
+function ri(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function pickOne(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function wrongNums(ans, n){
+var out=[], cand=[ans+1,ans-1,ans+2,ans-2,-ans,ans*2,ans+10,ans-10,ans+3,ans-3];
+for(var i=0;i<cand.length && out.length<n;i++){ if(cand[i]!==ans && out.indexOf(cand[i])<0) out.push(cand[i]); }
+var k=4; while(out.length<n){ if(ans+k!==ans && out.indexOf(ans+k)<0) out.push(ans+k); k++; }
+return out;
+}
+function fmtNum(n){ return (n<0? "−"+Math.abs(n) : ""+n); }
+function termX(coef, letter){
+if(coef===1) return letter; if(coef===-1) return "−"+letter; return fmtNum(coef)+letter;
+}
+/* 一次方程式 p x + q = r x + s の解法ステップを組み立てる（手作り・生成共通） */
+function solveLinearSteps(p,q,r,s){
+var steps=[]; var coef=p-r, cons=s-q;
+var origL = termX(p,"x") + (q? (q>0? " + "+q : " − "+Math.abs(q)) : "");
+var origR = (r? termX(r,"x") : "") + (s? (s>0? (r?" + ":"")+s : " − "+Math.abs(s)) : (r?"":"0"));
+if(!r && s && !origR) origR=""+s;
+var orig = origL + " = " + origR;
+if(r!==0 || q!==0){
+var leftMoved = termX(p,"x") + (r? " [[− "+termX(r,"x").replace("−","")+"]]" : "");
+var rightMoved = ""+s + (q? (q>0? " [[− "+q+"]]" : " [[+ "+Math.abs(q)+"]]") : "");
+steps.push({label:"ステップ1：xの項を左辺に、数の項を右辺に集める（移項）", formula:orig, note:"移項すると符号が変わるよ。色と下線の項が移動した項だよ。"});
+steps.push({label:"ステップ2：移項した式", formula:leftMoved + " = " + rightMoved, note:"移動した項（赤・下線）の符号が変わっていることを確認してね。"});
+}
+steps.push({label:(steps.length? "ステップ"+(steps.length+1) : "ステップ1")+"：両辺を計算する", formula:termX(coef,"x") + " = " + cons, note:"左辺は x の係数どうし、右辺は数どうしを計算したよ。"});
+var ans = cons/coef;
+if(coef!==1){
+var frac = (cons%coef!==0);
+steps.push({label:"ステップ"+(steps.length+1)+"：両辺を "+fmtNum(coef)+" でわる", formula:"x = " + cons + " ÷ " + fmtNum(coef) + (frac? " = {"+cons+"/"+coef+"}" : ""), note:"x の係数を 1 にするために、両辺を同じ数でわるよ。"});
+}
+steps.push({label:"ステップ"+(steps.length+1)+"：答え", formula:"[[x = "+fmtNum(ans)+"]]", note:"これが解だよ。"});
+/* 検算 */
+var lv = p*ans+q, rv = r*ans+s;
+steps.push({label:"検算：答えを元の式に代入する", formula:"左辺 "+fmtNum(p)+"×("+fmtNum(ans)+")"+(q? (q>0?" + "+q:" − "+Math.abs(q)):"")+" = "+fmtNum(lv), note:"左辺を計算すると "+fmtNum(lv)+" になるよ。"});
+steps.push({label:"検算の続き", formula:"右辺 "+(r? fmtNum(r)+"×("+fmtNum(ans)+")":"")+(s? (s>0? (r?" + ":"")+s : " − "+Math.abs(s)) : "")+" = "+fmtNum(rv), note:"左辺と右辺が等しくなったので、x = "+fmtNum(ans)+" で正しいことが確かめられたよ。"});
+return steps;
+}
+function genMath(termWanted){
+var term = termWanted || ri(1,3); genSeq++;
+var id = "gm"+Date.now().toString(36)+genSeq;
+function mk(qtext, ans, steps, e, h){
+var ws = wrongNums(ans,3);
+return {id:id, s:"math", term:term, q:qtext, c:[""+ans, ""+ws[0], ""+ws[1], ""+ws[2]], a:0, t:""+ans, acc:[], e:e, h:h, generated:true, steps:steps};
+}
+if(term===1){
+var kind = ri(1,3);
+if(kind===1){
+var a=ri(-9,9), b=ri(-9,9); if(a===0)a=3; if(b===0)b=-4;
+var op=pickOne(["+","−","×","÷"]); var ans, expr, signNote;
+if(op==="+"){ ans=a+b; signNote="符号が違うときは、絶対値の大きい方から小さい方を引いて、大きい方の符号をつけるよ。"; }
+if(op==="−"){ ans=a-b; signNote="引く数の符号を変えて、足し算に直して考えるよ。"; }
+if(op==="×"){ ans=a*b; signNote="マイナス×マイナスはプラス、マイナス×プラスはマイナスだよ。"; }
+if(op==="÷"){ b=ri(-8,8); if(b===0)b=2; a=b*ri(-9,9); ans=a/b; signNote="割り算もかけ算と同じ符号のルールだよ。"; }
+expr="("+fmtNum(a)+") "+op+" ("+fmtNum(b)+")";
+var steps=[{label:"ステップ1：符号のルールを確認する", note:signNote},
+{label:"ステップ2：式を計算する", formula:expr+" = [["+fmtNum(ans)+"]]", note:"絶対値どうしを計算して、符号のルールで符号を決めたよ。"}];
+return mk("計算しよう："+expr+" =?", ans, steps, expr+" = "+ans+" だよ。", "符号のルールに注意してね");
+}
+if(kind===2){
+var xv=ri(-6,9); if(xv===0)xv=2; var bb=ri(2,6), cc=ri(-8,8); var val=bb*xv+cc;
+var steps=[{label:"ステップ1：x に "+xv+" を代入する", formula:bb+"x "+(cc>=0?"+ ":"− ")+Math.abs(cc)+" → "+bb+"×("+xv+") "+(cc>=0?"+ ":"− ")+Math.abs(cc), note:"文字を数に置き換えるよ。"},
+{label:"ステップ2：かけ算を先に計算する", formula:fmtNum(bb*xv)+" "+(cc>=0?"+ ":"− ")+Math.abs(cc)+" = [["+fmtNum(val)+"]]", note:"かけ算・わり算を先に計算するのが順序だよ。"}];
+return mk("式の値：x = "+xv+" のとき、"+bb+"x "+(cc>=0?"+ ":"− ")+Math.abs(cc)+" の値は？", val, steps, "代入すると "+val+" だよ。", "代入して計算してね");
+}
+var a1=ri(-9,9), a2=ri(-9,9); if(a1===0)a1=4; if(a2===0)a2=-3; var sum=a1+a2; if(sum===0){a2=2;sum=a1+a2;}
+var letter=pickOne(["a","x","y"]);
+var steps2=[{label:"ステップ1：同類項の係数を計算する", formula:termX(a1,letter)+" "+(a2>=0?"+ ":"− ")+termX(Math.abs(a2),letter), note:"文字の部分はそのままで、係数だけを計算するよ。"},
+{label:"ステップ2：係数を計算した結果", formula:"("+fmtNum(a1)+(a2>=0?" + ":" − ")+Math.abs(a2)+")"+letter+" = [["+termX(sum,letter)+"]]", note:"文字はそのまま残るよ。これが答えだよ。"}];
+return mk("文字式を簡単にしよう："+termX(a1,letter)+" "+(a2>=0?"+ ":"− ")+termX(Math.abs(a2),letter)+" =?", sum, steps2, "係数を計算して "+termX(sum,letter)+" だよ。", "係数だけ計算してね").c ? (function(o){ o.t=termX(sum,letter); o.c[0]=termX(sum,letter); for(var i=1;i<4;i++){ o.c[i]=termX(parseInt(o.c[i],10),letter); } return o; })(mk("文字式を簡単にしよう："+termX(a1,letter)+" "+(a2>=0?"+ ":"− ")+termX(Math.abs(a2),letter)+" =?", sum, steps2, "係数を計算して "+termX(sum,letter)+" だよ。", "係数だけ計算してね")) : null;
+}
+if(term===2){
+if(ri(1,2)===1){
+var ans2=ri(-8,9); if(ans2===0)ans2=3; var p=ri(2,9), qq=ri(-9,9); var ss=p*ans2+qq;
+var stepsE=solveLinearSteps(p,qq,0,ss);
+var o2=mk("方程式を解こう："+termX(p,"x")+" "+(qq>=0?"+ ":"− ")+Math.abs(qq)+" = "+ss+" の解は？", ans2, stepsE, "移項して計算すると x = "+ans2+" だよ。", "移項してね");
+o2.t="x="+ans2; o2.c=o2.c.map(function(v){ return "x="+v;}); o2.acc=[""+ans2];
+return o2;
+}
+var pa=ri(2,9), px=ri(2,9), py=pa*px;
+var stepsP=[{label:"ステップ1：比例の式に x = "+px+" を代入する", formula:"y = "+pa+" × "+px, note:"y = "+pa+"x に代入するよ。"},
+{label:"ステップ2：計算する", formula:"y = [["+py+"]]", note:"かけ算をして答えが出るよ。"}];
+return mk("比例 y = "+pa+"x で、x = "+px+" のとき y =?", py, stepsP, "y = "+pa+"×"+px+" = "+py+" だよ。", "代入してね");
+}
+/* term 3: 図形・データの数値生成 */
+var kind3=ri(1,3);
+if(kind3===1){
+var A=ri(2,9),B=ri(2,9),C=ri(2,9),V=A*B*C;
+var steps3=[{label:"ステップ1：直方体の体積の公式", formula:"体積 = 縦 × 横 × 高さ", note:"3つの辺の長さを全部かけるよ。"},
+{label:"ステップ2：数を当てはめる", formula:A+" × "+B+" × "+C+" = [["+V+"]]", note:"順番にかければOKだよ。"}];
+return mk("体積：縦 "+A+"cm、横 "+B+"cm、高さ "+C+"cm の直方体の体積は？（cm³）", V, steps3, A+"×"+B+"×"+C+" = "+V+" cm³ だよ。", "3辺をかけるよ");
+}
+if(kind3===2){
+var nums=[ri(2,20),ri(2,20),ri(2,20),ri(2,20)]; var mean=nums.reduce(function(x,y){return x+y;},0)/4;
+if(mean!==Math.floor(mean)){ nums[3]+= (4-(nums.reduce(function(x,y){return x+y;},0)%4))%4; mean=nums.reduce(function(x,y){return x+y;},0)/4; }
+var tot=nums.reduce(function(x,y){return x+y;},0);
+var steps4=[{label:"ステップ1：全部の数を合計する", formula:nums.join(" + ")+" = "+tot, note:"まず合計を出すよ。"},
+{label:"ステップ2：個数（4つ）でわる", formula:tot+" ÷ 4 = [["+mean+"]]", note:"平均 ＝ 合計 ÷ 個数 だよ。"}];
+return mk(nums.join("、")+" のデータの平均値は？", mean, steps4, "合計 "+tot+" ÷ 4 = "+mean+" だよ。", "合計÷個数だよ");
+}
+var mx=ri(30,60), mn=ri(1,20), rng=mx-mn;
+var steps5=[{label:"ステップ1：範囲の公式", formula:"範囲 = 最大値 − 最小値", note:"散らばりを見る指標だよ。"},
+{label:"ステップ2：当てはめる", formula:mx+" − "+mn+" = [["+rng+"]]", note:"引くだけでOKだよ。"}];
+return mk("最大値 "+mx+"、最小値 "+mn+" のデータの範囲は？", rng, steps5, mx+"−"+mn+" = "+rng+" だよ。", "最大−最小だよ");
+}
+var WORDS=[
+["apple","りんご",1],["book","本",1],["dog","犬",1],["cat","猫",1],["school","学校",1],["teacher","先生",1],["student","生徒",1],["friend","友達",1],["music","音楽",1],["soccer","サッカー",1],["breakfast","朝食",1],["morning","朝",1],["night","夜",1],["happy","うれしい",1],["big","大きい",1],["small","小さい",1],["hot","暑い・熱い",1],["cold","寒い・冷たい",1],["new","新しい",1],["old","古い",1],["pen","ペン",1],["desk","机",1],["chair","椅子",1],["window","窓",1],
+["library","図書館",2],["station","駅",2],["hospital","病院",2],["kitchen","台所",2],["pencil","鉛筆",2],["notebook","ノート",2],["bicycle","自転車",2],["train","電車",2],["bus","バス",2],["river","川",2],["mountain","山",2],["sea","海",2],["sky","空",2],["rain","雨",2],["snow","雪",2],["spring","春",2],["summer","夏",2],["autumn","秋",2],["winter","冬",2],["homework","宿題",2],["science","理科",2],["history","歴史",2],["always","いつも",2],["usually","たいてい",2],["sometimes","時々",2],["never","決して〜ない",2],
+["famous","有名な",3],["delicious","おいしい",3],["difficult","難しい",3],["easy","簡単な",3],["important","大切な",3],["interesting","面白い",3],["beautiful","美しい",3],["wonderful","すばらしい",3],["tired","疲れた",3],["hungry","おなかがすいた",3],["travel","旅行する",3],["future","将来",3],["dream","夢",3],["hope","希望",3],["enjoy","楽しむ",3],["decide","決める",3],["buy","買う",3],["eat","食べる",3],["see","見る",3],["make","作る",3],["come","来る",3],["take","取る・乗る",3],["visit","訪れる",3],["remember","覚えている・思い出す",3]
+];
+function genEnglish(termWanted){
+var poolW = WORDS.filter(function(w){ return !termWanted || w[2]===termWanted; });
+if(!poolW.length) poolW = WORDS;
+var w = pickOne(poolW); genSeq++;
+var others = shuffle(WORDS.filter(function(x){ return x!==w; })).slice(0,3);
+if(ri(1,2)===1){
+return {id:"ge"+Date.now().toString(36)+genSeq, s:"english", term:w[2], q:"\""+w[0]+"\" の意味は？", c:[w[1]].concat(others.map(function(x){return x[1];})), a:0, t:w[1], acc:[], e:w[0]+" は「"+w[1]+"」という意味だよ。", h:"単語の意味だよ", generated:true};
+}
+return {id:"ge"+Date.now().toString(36)+genSeq, s:"english", term:w[2], q:"「"+w[1]+"」を英語で言うと？", c:[w[0]].concat(others.map(function(x){return x[0];})), a:0, t:w[0], acc:[], e:"「"+w[1]+"」は "+w[0]+" だよ。", h:"スペルに注意してね", generated:true};
+}
+function makeGenerated(subjectWanted, termWanted){
+if(subjectWanted==="math") return genMath(termWanted);
+if(subjectWanted==="english") return genEnglish(termWanted);
+if(subjectWanted==="all"){ var s = ri(1,2)===1? "math":"english"; return s==="math"? genMath(termWanted) : genEnglish(termWanted); }
+return null;
+}
+/* ============ 数学の丁寧な解説（ステップ形式） ============ */
+function fmtFx(s){
+var v = String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+v = v.replace(/\[\[(.+?)\]\]/g, "<span class=\"mv\">$1</span>");
+v = v.replace(/\{(\d+)\/(\d+)\}/g, "<span class=\"frac\"><span>$1</span><span>$2</span></span>");
+v = v.replace(/\^(-?\d+)/g, "<sup>$1</sup>");
+return v;
+}
+function renderSteps(container, result){
+container.innerHTML="";
+if(!result) return;
+result.steps.forEach(function(st, i){
+var d=document.createElement("div"); d.className="step"; d.style.setProperty("--i", i);
+var lab=document.createElement("div"); lab.className="step-label"; lab.textContent=st.label||("ステップ"+(i+1)); d.appendChild(lab);
+if(st.formula){ var fx=document.createElement("div"); fx.className="fx"; fx.innerHTML=fmtFx(st.formula); d.appendChild(fx); }
+if(st.note){ var n=document.createElement("p"); n.className="step-note"; n.textContent=st.note; d.appendChild(n); }
+container.appendChild(d);
+});
+if(result.mistake){
+var m=document.createElement("div"); m.className="mistake-box"; m.style.animation="stepIn .45s ease both"; m.style.animationDelay=(result.steps.length*0.35)+"s";
+m.textContent="💡 あなたの答えについて："+result.mistake; container.appendChild(m);
+}
+}
+function parseSideLinear(str){
+str = String(str).replace(/\s+/g,"");
+var m = str.match(/^(-?\d*\.?\d*)\((.+)\)$/);
+if(m){ var mult = m[1]===""?1:(m[1]==="-"?-1:parseFloat(m[1])); var inner=parseSideLinear(m[2]); return {coef:inner.coef*mult, cons:inner.cons*mult}; }
+var coef=0, cons=0;
+var terms = str.match(/[+-]?[^+-]+/g) || [];
+terms.forEach(function(tm){
+var sign=1; if(tm[0]==="+") tm=tm.slice(1); else if(tm[0]==="-"){ sign=-1; tm=tm.slice(1); }
+if(tm.indexOf("x")>=0){
+var xm2 = tm.match(/^x\/(\d+(?:\.\d+)?)$/);
+if(xm2){ coef += sign*(1/parseFloat(xm2[1])); }
+else {
+var part=tm.replace("x","");
+if(part==="") coef+=sign*1;
+else coef+=sign*parseFloat(part);
+}
+} else if(tm){ cons+=sign*parseFloat(tm); }
+});
+return {coef:coef, cons:cons};
+}
+/* 安全な四則演算エバリュエータ（文字列からコードを作らず、字句解析で計算する） */
+function evalArithmetic(src){
+var s = String(src).replace(/\s+/g,""); var pos = 0;
+function peek(){ return s.charAt(pos); }
+function parseExpr(){
+var v = parseTerm();
+while(peek()==="+" || peek()==="-"){ var op=s.charAt(pos++); var rhs=parseTerm(); v = (op==="+")? v+rhs : v-rhs; }
+return v;
+}
+function parseTerm(){
+var v = parseFactor();
+while(peek()==="*" || peek()==="/" || peek()==="×" || peek()==="÷"){ var op=s.charAt(pos++); var rhs=parseFactor(); v = (op==="*"||op==="×")? v*rhs : v/rhs; }
+return v;
+}
+function parseFactor(){
+var ch = peek();
+if(ch==="-"){ pos++; return -parseFactor(); }
+if(ch==="+"){ pos++; return parseFactor(); }
+if(ch==="("){ pos++; var v=parseExpr(); if(peek()===")") pos++; return v; }
+var m = s.slice(pos).match(/^\d+(\.\d+)?/);
+if(m){ pos+=m[0].length; var base=parseFloat(m[0]); if(peek()==="^"){ pos++; var ex=parseFactor(); return Math.pow(base,ex); } return base; }
+throw new Error("parse error");
+}
+var result = parseExpr();
+if(pos!==s.length) throw new Error("trailing characters");
+return result;
+}
+function correctNum(q){
+var m = String(q.t).replace("x=","").match(/-?\d+(\.\d+)?/);
+return m? parseFloat(m[0]) : null;
+}
+function buildMathSteps(q, userLabel){
+if(q.steps && q.steps.length){ 
+var res={steps:q.steps, mistake:null};
+/* 生成問題の方程式では誤答パターンも見る */
+res.mistake = mathMistakeHint(q, userLabel);
+return res;
+}
+var text = q.q||"";
+var eqm = text.match(/([0-9xX+\-−×÷\/().\s]+=[0-9xX+\-−×÷\/().\s]+)/);
+if(eqm){
+var eq = eqm[1].replace(/−/g,"-").replace(/\s+/g," ").trim();
+var sides = eq.split("=");
+if(sides.length===2){
+try{
+var L=parseSideLinear(sides[0]), R=parseSideLinear(sides[1]);
+var p=L.coef, qq=L.cons, r=R.coef, s=R.cons;
+if(p!==r){
+var ans=(s-qq)/(p-r); var cn=correctNum(q);
+if(cn!==null && Math.abs(ans-cn)<0.001){
+var steps=solveLinearSteps(p,qq,r,s);
+return {steps:steps, mistake:equationMistake(p,qq,r,s,ans,userLabel)};
+}
+}
+}catch(e){}
+}
+}
+/* 式の値 */
+var vm = text.match(/([a-z])\s*=\s*(-?\d+)\s*のとき、?\s*(.+?)\s*(?:の値|＝|=)/);
+if(vm){
+var vv=parseInt(vm[2],10), exprS=vm[3];
+try{
+var evalStr = exprS.replace(new RegExp(vm[1],"g"), "("+vv+")").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
+var val = evalArithmetic(evalStr);
+var cn2=correctNum(q);
+if(cn2!==null && Math.abs(val-cn2)<0.001){
+return {steps:[
+{label:"ステップ1："+vm[1]+" = "+vv+" を式に代入する", formula:exprS+" → "+exprS.replace(new RegExp(vm[1],"g"), "("+vv+")"), note:"文字を数に置き換えるよ。"},
+{label:"ステップ2：計算の順序を守って計算する", formula:exprS.replace(new RegExp(vm[1],"g"), "("+vv+")")+" = [["+fmtNum(val)+"]]", note:"かけ算・わり算を先に、足し算・引き算は後だよ。"}
+], mistake:simpleMistake(val, userLabel)};
+}
+}catch(e){}
+}
+/* 比例・反比例 */
+var pm = text.match(/y\s*=\s*(-?\d+)x/); var xm = text.match(/x\s*=\s*(-?\d+)/);
+if(pm && xm && text.indexOf("比例")>=0 && text.indexOf("反比例")<0){
+var A=parseInt(pm[1],10), X=parseInt(xm[1],10), Y=A*X;
+return {steps:[
+{label:"ステップ1：比例の式に x = "+X+" を代入する", formula:"y = "+A+" × "+X, note:"y = "+A+"x の x に数を入れるよ。"},
+{label:"ステップ2：計算する", formula:"y = [["+Y+"]]", note:"かけ算で答えが出るよ。"}
+], mistake:simpleMistake(Y, userLabel)};
+}
+var rm = text.match(/y\s*=\s*(\d+)\/x/);
+if(rm && xm){
+var A2=parseInt(rm[1],10), X2=parseInt(xm[1],10), Y2=A2/X2;
+return {steps:[
+{label:"ステップ1：反比例の式に x = "+X2+" を代入する", formula:"y = {"+A2+"/"+X2+"}", note:"反比例は y = a ÷ x の形だよ。"},
+{label:"ステップ2：計算する", formula:"y = [["+Y2+"]]", note:"わり算で答えが出るよ。"}
+], mistake:simpleMistake(Y2, userLabel)};
+}
+/* フォールバック：考え方＋答え確認（全数学問題で最低限の丁寧さ） */
+return {steps:[
+{label:"ステップ1：考え方", note:q.e},
+{label:"ステップ2：答えの確認", formula:"答えは [["+q.t+"]] ", note:"まちがい復習でもう一度解くときは、この考え方の順番で計算してみてね。"}
+], mistake:simpleMistake(correctNum(q), userLabel)};
+}
+function simpleMistake(correct, userLabel){
+if(correct===null || correct===undefined || userLabel===null || userLabel===undefined) return null;
+var m = String(userLabel).replace("x=","").match(/-?\d+(\.\d+)?/); if(!m) return null;
+var U=parseFloat(m[0]); if(U===correct) return null;
+if(U===-correct) return "符号（プラス・マイナス）が反対になってしまったかも。移項やかけ算のときの符号の変わり方を確認してね。";
+if(Math.abs(U)===Math.abs(correct)*2) return "2倍してしまったかも。最後の計算で、割るべきところをかけていないか確認してね。";
+return null;
+}
+function equationMistake(p,q,r,s,ans,userLabel){
+if(userLabel===null || userLabel===undefined) return null;
+var m = String(userLabel).replace("x=","").match(/-?\d+(\.\d+)?/); if(!m) return null;
+var U=parseFloat(m[0]); if(U===ans) return null;
+var cons=s-q, coef=p-r;
+if(U===cons && coef!==1) return "最後の割り算を忘れて、x = "+cons+" のままにしてしまったかも。係数 "+coef+" で両辺を割るところまでやろう。";
+if(r!==0 && U===r*s) return "移項せずに、右辺の "+s+" を "+r+" 倍してしまったかも。"+termX(r,"x")+" はかけ算ではなく、移項して左辺で引く（符号を変えて移す）のがポイントだよ。";
+if(r!==0 && Math.abs((s-q)/p - U)<0.001) return "右辺の "+termX(r,"x")+" を移項せずに割ってしまったかも。先に移項して x の項を左辺に集めてから割ろう。";
+if(q!==0 && Math.abs(s/coef - U)<0.001) return "数の項 "+q+" の移項を忘れたかも。数の項は符号を変えて右辺へ移してから計算しよう。";
+if(U===-ans) return "移項のときの符号の変え忘れかも。辺を移るとプラスとマイナスが入れ替わるよ。";
+if(Math.abs(U)===Math.abs(ans)*2) return "2倍してしまったかも。最後に係数で「割る」計算を確認してね。";
+return null;
+}
+function mathMistakeHint(q, userLabel){
+/* 生成方程式など steps 持ち問題用：式が分かれば equationMistake を使う */
+var text=q.q||""; var eqm=text.match(/([0-9xX+\-−×÷\/().\s]+=[0-9xX+\-−×÷\/().\s]+)/);
+if(eqm){ try{ var sides=eqm[1].replace(/−/g,"-").split("="); var L=parseSideLinear(sides[0]), R=parseSideLinear(sides[1]); if(L.coef!==R.coef){ var ans=(R.cons-L.cons)/(L.coef-R.coef); return equationMistake(L.coef,L.cons,R.coef,R.cons,ans,userLabel); } }catch(e){} }
+return simpleMistake(correctNum(q), userLabel);
+}
+
+/* ============ クイズ開始 ============ */
+$("btn-start").addEventListener("click", startQuiz);
+function startQuiz(){
+/* スタート連打でタイマーが二重に走らないよう、前回のタイマーがあれば止める */
+if(quiz && quiz.timerId) clearInterval(quiz.timerId);
+var list, endless=false, review=false;
+if(sel.mode==="review"){
+var entries = filteredWrongEntries();
+if(!entries.length){ alertInPage("選んだ範囲のまちがいリストが空っぽだよ。範囲を広げるか、まず通常モードで遊んでみてね！"); return;}
+list = shuffle(entries.map(function(w){
+if(w.gen){ return {id:w.id, s:w.subject, term:termOfWrong(w), q:w.q, c:w.gen.c, a:w.gen.a, t:w.gen.t, acc:w.gen.acc||[], e:w.gen.e, h:w.gen.h, generated:true, steps:w.gen.steps||null}; }
+var found = questionById(w.id);
+return found;
+}).filter(function(q){ return !!q; }));
+if(!list.length){ alertInPage("復習できる問題が見つからなかったよ。"); return; }
+review = true;
+} else if(sel.mode==="endless"){
+list = shuffle(poolQuestions()); endless = true;
+if(canGenerate()){ var gb=[]; for(var gi=0; gi<8; gi++){ var gq=makeGenerated(sel.subject==="all"?"all":sel.subject, sel.term==="all"?null:parseInt(sel.term,10)); if(gq) gb.push(gq); } list = shuffle(list.concat(gb)); }
+if(!list.length) return;
+} else {
+var pool = shuffle(poolQuestions());
+var genCount = 0;
+if(canGenerate()) genCount = Math.round(sel.count*0.35);
+var hand = pool.slice(0, Math.max(0, sel.count - genCount));
+var gens = [];
+var guard = 0;
+while(gens.length < genCount && guard < genCount*6){ guard++; var g2 = makeGenerated(sel.subject==="all"?"all":sel.subject, sel.term==="all"?null:parseInt(sel.term,10)); if(g2) gens.push(g2); }
+list = shuffle(hand.concat(gens));
+if(!list.length){ alertInPage("選んだ範囲の問題が0件だよ。教科か学期を変えてね。"); return; }
+}
+quiz = { list:list, idx:0, points:0, correct:0, wrongCount:0, answers:[], endless:endless, review:review, remain:300, timerId:null, streak:0, answered:false, shownAt:0, settled:false};
+show("quiz");
+if(endless){ startTimer();} else { $("timer-wrap").classList.add("hidden");}
+renderQuestion();
+}
+function startTimer(){
+$("timer-wrap").classList.remove("hidden");
+updateTimerUI();
+quiz.timerId = setInterval(function(){
+quiz.remain--;
+updateTimerUI();
+if(quiz.remain<=0){ clearInterval(quiz.timerId); finishQuiz(true);}
+},1000);
+}
+function updateTimerUI(){
+var remain = Math.max(0, quiz.remain);
+var m = Math.floor(remain/60), s = remain%60;
+$("timer-text").textContent = m+":"+String(s).padStart(2,"0");
+$("timer-fill").style.width = (remain/300*100)+"%";
+$("timerbar").classList.toggle("danger", remain<=30);
+}
+
+function provisionalPoints(){ if(!quiz) return 0; return Math.max(0, quiz.correct - quiz.wrongCount); }
+function updateQuizHeader(){
+if(!quiz) return;
+quiz.points = provisionalPoints();
+$("q-points").textContent = quiz.points;
+var qc = $("q-counts"); if(qc) qc.textContent = "（正解"+quiz.correct+"・不正解"+quiz.wrongCount+"／精算は正解−不正解）";
+}
+function isTooFast(){ return quiz && quiz.shownAt && (Date.now() - quiz.shownAt < 800); }
+function showTooFast(){
+var fb = $("q-feedback");
+fb.classList.remove("hidden"); fb.className = "feedback ng";
+fb.innerHTML = "<b>⚡ 速すぎるよ！</b><br><span>問題表示から0.8秒未満の回答は無効です。記録には残りません。よく読んでから、もう一度答えてね。</span>";
+}
+function currentType(q){
+if(sel.atype==="choice") return "choice";
+if(sel.atype==="input") return "input";
+return Math.random()<0.5? "choice": "input";
+}
+function renderQuestion(){
+var q = quiz.list[quiz.idx];
+quiz.answered = false;
+quiz.locked = false;   /* 連打ガード：回答処理中フラグ */
+quiz.navLock = false;  /* 連打ガード：「次へ」多重遷移防止 */
+quiz.shownAt = Date.now();
+$("btn-next").disabled = false;
+quiz.curType = currentType(q);
+updateQuizHeader();
+$("q-progress").textContent = quiz.endless? (quiz.idx+1)+"問目": (quiz.idx+1)+" / "+quiz.list.length+" 問";
+$("q-subject").textContent = SUBJECTS[q.s];
+$("q-subject").className = "badge b-"+q.s;
+var qt = $("q-term"); if(qt){ if(q.term){ qt.textContent = TERMS[q.term] + (q.generated? "・自動生成" : ""); qt.style.display=""; } else { qt.style.display="none"; } }
+$("q-type").textContent = quiz.curType==="choice"? "選択式": "記述式";
+$("q-streak").textContent = quiz.streak>=2? "🔥 "+quiz.streak+"連続正解！": "";
+$("q-text").textContent = q.q;
+$("q-feedback").classList.add("hidden"); $("q-feedback").innerHTML="";
+$("btn-next").classList.add("hidden");
+var box = $("q-choices"); box.innerHTML="";
+if(quiz.curType==="choice"){
+box.classList.remove("hidden"); $("q-input-wrap").classList.add("hidden");
+/* 選択肢をシャッフルしつつ正解位置を追跡 */
+var order = shuffle(q.c.map(function(_,i){ return i;}));
+order.forEach(function(ci){
+var btn = document.createElement("button");
+btn.className = "choice"; btn.textContent = q.c[ci]; btn.setAttribute("data-ci", ci);
+btn.addEventListener("click", function(){ answerChoice(ci, btn);});
+box.appendChild(btn);
+});
+} else {
+box.classList.add("hidden"); $("q-input-wrap").classList.remove("hidden");
+var hintText = q.h? "ヒント："+q.h: "";
+if(requiresKanji(q)) hintText += (hintText? " ／ ": "") + "⚠️ この問題は漢字で答えてね（ひらがなだと不正解になるよ）";
+else if(/[一-龯]/.test(String(q.t))) hintText += (hintText? " ／ ": "") + "用語は漢字でもひらがなでもOKだよ";
+$("q-hint").textContent = hintText;
+var inp = $("q-input"); inp.value=""; inp.disabled=false; $("btn-answer").disabled=false;
+resetHandwriting();
+setInputMode(inputModePref);
+if(inputModePref==="keyboard") setTimeout(function(){ inp.focus();}, 50);
+}
+/* 新しい問題を表示したら先頭へ戻る（「次の問題へ」経由でも開始時でも同じ） */
+scrollQuizToTop();
+}
+function markAnswered(q, ok, userLabel){
+quiz.answered = true;
+quiz.answers.push({ q:q, ok:ok, user:userLabel});
+store.totalAttempts++;
+var penaltyNote = "";
+if(ok){
+quiz.correct++; quiz.streak++;
+store.totalCorrect++;
+/* 正解したらまちがいリストから外す。ポイントはここでは残高に加算せず、終了時の精算で加算する */
+if(store.wrong[q.id]) delete store.wrong[q.id];
+} else {
+quiz.wrongCount++; quiz.streak = 0;
+store.wrong[q.id] = { id:q.id, subject:q.s, term:termOfQuestion(q), q:q.q, correct:q.t, user:userLabel, date:new Date().toISOString(), count:(store.wrong[q.id]?store.wrong[q.id].count:0)+1, gen: q.generated? {c:q.c, a:q.a, t:q.t, acc:q.acc||[], e:q.e, h:q.h, steps:q.steps||null} : null};
+if(quiz.endless){
+quiz.remain = Math.max(0, quiz.remain - 5);
+penaltyNote = " ⏱️ 不正解ペナルティ：残り時間 −5秒";
+updateTimerUI();
+}
+}
+saveStore();
+updateQuizHeader();
+$("q-streak").textContent = quiz.streak>=2? "🔥 "+quiz.streak+"連続正解！": "";
+var fb = $("q-feedback");
+fb.classList.remove("hidden");
+fb.className = "feedback " + (ok? "ok": "ng");
+fb.innerHTML = (ok? "<b>⭕ 正解！</b> 仮ポイントは精算で計算するよ（現在：正解"+quiz.correct+"・不正解"+quiz.wrongCount+" → 仮 "+provisionalPoints()+"ポイント）": "<b>❌ ざんねん…</b> 正解は <b></b> だったよ。"+penaltyNote+"<br>現在：正解"+quiz.correct+"・不正解"+quiz.wrongCount+" → 仮 "+provisionalPoints()+"ポイント") + "<br><span class=\"fb-exp\"></span><div class=\"fb-steps\"></div>";
+if(!ok){ var bs = fb.querySelectorAll("b"); if(bs[1]) bs[1].textContent = q.t;}
+fb.querySelector(".fb-exp").textContent = q.e;
+if(q.s==="math"){
+/* 数学は正解でも式（ステップ解説）を出す：移項→計算→答え→検算を式ブロックで確認できるようにする。
+   自動生成問題は生成時に持つ steps、手作り問題は buildMathSteps が組み立てる steps を使う。他教科は従来どおり簡潔表示。 */
+fb.querySelector(".fb-exp").textContent = ok? "⭕ 解き方の確認（ステップで式を見てみよう）：" : "📘 丁寧な解説（ステップで確認しよう）：";
+var wrap = document.createElement("div"); wrap.className = "steps";
+fb.querySelector(".fb-steps").appendChild(wrap);
+renderSteps(wrap, buildMathSteps(q, userLabel));
+}
+var next = $("btn-next");
+next.classList.remove("hidden");
+next.textContent = (!quiz.endless && quiz.idx>=quiz.list.length-1)? "結果を見る →": "次の問題へ →";
+if(quiz.endless && quiz.remain<=0){
+next.textContent = "結果を見る →";
+/* ペナルティで0になった場合は少しフィードバックを見せてから終了する */
+setTimeout(function(){ if(quiz && quiz.endless && quiz.remain<=0) finishQuiz(true); }, 1400);
+}
+}
+function answerChoice(ci, btn){
+/* 一発確定＋連打ガード：最初の1タップだけ有効。同フレームの多重タップ／ダブルタップも locked で遮断し、タップした瞬間に全選択肢をロックする */
+if(!quiz || quiz.answered || quiz.locked) return;
+if(isTooFast()){ showTooFast(); return; }
+quiz.locked = true;
+var q = quiz.list[quiz.idx];
+var ok = (ci === q.a);
+document.querySelectorAll("#q-choices .choice").forEach(function(b){
+b.disabled = true;
+if(parseInt(b.getAttribute("data-ci"),10)===q.a) b.classList.add("correct");
+});
+if(!ok) btn.classList.add("wrong");
+markAnswered(q, ok, q.c[ci]);
+}
+$("btn-answer").addEventListener("click", submitInput);
+$("q-input").addEventListener("keydown", function(e){ if(e.key==="Enter") submitInput();});
+function submitInput(){
+/* 記述式も送信1回で確定：連打／Enter連打は locked で遮断し、間違えたら再入力できない */
+if(!quiz || quiz.answered || quiz.locked) return;
+var q = quiz.list[quiz.idx];
+var val = $("q-input").value;
+if(!normalize(val)) return;
+if(isTooFast()){ showTooFast(); return; }
+quiz.locked = true;
+var ok = isCorrectInput(q, val);
+$("q-input").disabled = true; $("btn-answer").disabled = true;
+markAnswered(q, ok, val);
+}
+
+/* ============ 手書き入力（キャンバス＋文字認識／見比べ練習） ============ */
+var inputModePref = "keyboard";
+var hwCtx = null, hwDrawing = false, hwHasInk = false, hwUndoStack = [], hwInitDone = false;
+var hwStrokes = [], hwCurrentStroke = null, hwStrokeStart = 0, hwUndoStrokes = [];
+function hwCopyStrokes(src){ return src.map(function(s){ return { x:s.x.slice(), y:s.y.slice(), t:s.t.slice() }; }); }
+function hwNow(){ return hwStrokeStart ? (Date.now() - hwStrokeStart) : 0; }
+function setHwStatus(msg){ var el = $("hw-status"); if(el) el.textContent = msg || ""; }
+function setInputMode(m){
+inputModePref = m;
+var kb = (m === "keyboard");
+var b1 = $("mode-kb"), b2 = $("mode-hw");
+if(b1) b1.setAttribute("aria-pressed", kb ? "true" : "false");
+if(b2) b2.setAttribute("aria-pressed", kb ? "false" : "true");
+var kp = $("kb-pane"), hp = $("hw-pane");
+if(kp) kp.classList.toggle("hidden", !kb);
+if(hp) hp.classList.toggle("hidden", kb);
+if(!kb) initHandwriting();
+}
+$("mode-kb").addEventListener("click", function(){ setInputMode("keyboard"); });
+$("mode-hw").addEventListener("click", function(){ setInputMode("handwriting"); });
+function initHandwriting(){
+if(hwInitDone) return; hwInitDone = true;
+var cv = $("hw-canvas"); if(!cv) return;
+hwCtx = cv.getContext("2d");
+hwCtx.lineWidth = 7; hwCtx.lineCap = "round"; hwCtx.lineJoin = "round"; hwCtx.strokeStyle = "#16213f";
+function pos(e){ var r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * (cv.width / r.width), y:(e.clientY - r.top) * (cv.height / r.height) }; }
+cv.addEventListener("pointerdown", function(e){
+if(!quiz || quiz.answered) return;
+hwDrawing = true;
+hwUndoStack.push(cv.toDataURL()); if(hwUndoStack.length > 20) hwUndoStack.shift();
+hwUndoStrokes.push(hwCopyStrokes(hwStrokes)); if(hwUndoStrokes.length > 20) hwUndoStrokes.shift();
+try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+var p = pos(e);
+if(!hwStrokeStart) hwStrokeStart = Date.now();
+hwCurrentStroke = { x:[Math.round(p.x)], y:[Math.round(p.y)], t:[hwNow()] };
+hwStrokes.push(hwCurrentStroke);
+hwCtx.beginPath(); hwCtx.moveTo(p.x, p.y); hwCtx.lineTo(p.x + 0.1, p.y + 0.1); hwCtx.stroke();
+hwHasInk = true;
+e.preventDefault();
+});
+cv.addEventListener("pointermove", function(e){
+if(!hwDrawing) return;
+var p = pos(e);
+if(hwCurrentStroke){ hwCurrentStroke.x.push(Math.round(p.x)); hwCurrentStroke.y.push(Math.round(p.y)); hwCurrentStroke.t.push(hwNow()); }
+hwCtx.lineTo(p.x, p.y); hwCtx.stroke();
+e.preventDefault();
+});
+function endDraw(){ hwDrawing = false; hwCurrentStroke = null; }
+cv.addEventListener("pointerup", endDraw);
+cv.addEventListener("pointercancel", endDraw);
+/* 描画中は画面スクロールと競合させない（CSS の touch-action:none と併用） */
+cv.addEventListener("touchmove", function(e){ if(hwDrawing) e.preventDefault(); }, { passive:false });
+}
+function resetHandwriting(){
+hwUndoStack = []; hwUndoStrokes = []; hwStrokes = []; hwCurrentStroke = null; hwStrokeStart = 0; hwHasInk = false; hwDrawing = false;
+if(hwCtx){ var cv = $("hw-canvas"); hwCtx.clearRect(0, 0, cv.width, cv.height); }
+setHwStatus("");
+var res = $("hw-result"); if(res) res.classList.add("hidden");
+var sc = $("hw-selfcheck"); if(sc) sc.classList.add("hidden");
+var ht = $("hw-text"); if(ht){ ht.value = ""; ht.disabled = false; }
+var cc = $("hw-cands"); if(cc) cc.innerHTML = "";
+["btn-hw-clear","btn-hw-undo","btn-hw-recog","btn-hw-submit","btn-hw-self","btn-self-ok","btn-self-ng"].forEach(function(id){ var b = $(id); if(b) b.disabled = false; });
+}
+function clearHandwriting(){
+if(!quiz || quiz.answered) return;
+var cv = $("hw-canvas"); if(!hwCtx || !cv) return;
+hwUndoStack.push(cv.toDataURL()); if(hwUndoStack.length > 20) hwUndoStack.shift();
+hwUndoStrokes.push(hwCopyStrokes(hwStrokes)); if(hwUndoStrokes.length > 20) hwUndoStrokes.shift();
+hwCtx.clearRect(0, 0, cv.width, cv.height);
+hwStrokes = []; hwCurrentStroke = null; hwStrokeStart = 0;
+hwHasInk = false;
+setHwStatus("消したよ。もう一度書いてね。");
+}
+function undoHandwriting(){
+if(!quiz || quiz.answered) return;
+var cv = $("hw-canvas"); if(!hwCtx || !cv || !hwUndoStack.length) return;
+var url = hwUndoStack.pop();
+if(hwUndoStrokes.length){ hwStrokes = hwUndoStrokes.pop(); if(!hwStrokes.length) hwStrokeStart = 0; }
+var img = new Image();
+img.onload = function(){ hwCtx.clearRect(0, 0, cv.width, cv.height); hwCtx.drawImage(img, 0, 0); hwHasInk = hwStrokes.length > 0; };
+img.src = url;
+}
+$("btn-hw-clear").addEventListener("click", clearHandwriting);
+$("btn-hw-undo").addEventListener("click", undoHandwriting);
+/* ストローク（筆跡）ベース手書き認識：画像OCRではなく、描いた線の座標列そのものを認識側へ渡す。
+   文字の切り分けも認識側が筆跡単位で行うため、複数文字の単語でも画像のセグメンテーションに依存しない。 */
+/* 認識言語は教科では決めない。教科と答えの言語は一致しないため
+   （例：英語「must の意味は？」の答えは日本語、英語「『猫』を英語で言うと？」の答えは英語）。
+   その問題の模範解答・別解の文字種で決める。 */
+function hwScriptOfText(s){
+if(s == null) return "neutral";
+var v = String(s);
+if(/[\u3040-\u30FF\u3400-\u9FFF]/.test(v)) return "ja";
+if(!/[A-Za-z]/.test(v)) return "neutral";
+/* 数字や演算記号を含むものは数式・数値中心として言語に依存しない扱いにする
+   （例：4、x=5、3x+12、1/2、g/cm³）。アルファベットだけの単語・文は英語。 */
+if(/[0-9=\+\-\*\/\^\(\)]/.test(v)) return "neutral";
+return "en";
+}
+function hwAnswerScript(q){
+if(!q) return "neutral";
+var primary = hwScriptOfText(q.t);
+if(primary !== "neutral") return primary;
+/* 模範解答が数字・数式中心（数字や演算記号を含む）のときは言語に依存しない neutral のままにする。
+   別解に「約340m」のような日本語混じりがあっても、数字だけの手書き候補を弾かないため。 */
+if(/[0-9A-Za-z=\+\-\*\/\^\(\)]/.test(String(q.t))) return "neutral";
+/* 模範解答が記号だけ等で判定できない場合のみ、別解の文字種に寄せる */
+var forms = [];
+try{ forms = (typeof acceptableForms === "function") ? acceptableForms(q) : []; }catch(e){ forms = []; }
+forms = forms.concat([q.t]).concat(q.acc || []);
+var hasJa = false, hasEn = false;
+forms.forEach(function(f){
+var sc = hwScriptOfText(f);
+if(sc === "ja") hasJa = true;
+if(sc === "en") hasEn = true;
+});
+if(hasJa) return "ja";
+if(hasEn) return "en";
+return "neutral";
+}
+function hwLangForQuestion(){
+/* 後方互換用：代表言語を返す（ja/en）。neutral のときは ja を代表にするが、
+   実際の認識は recognizeHandwriting が両言語で行い、フィルタは解答基準で行う。 */
+var q = quiz && quiz.list ? quiz.list[quiz.idx] : null;
+return hwAnswerScript(q) === "en" ? "en" : "ja";
+}
+function hwCandidateScript(s){
+return hwScriptOfText(s);
+}
+function hwExtractCandidates(data){
+/* Google Input Tools の応答から候補の文字列配列を探す（応答形式の揺れに強くする） */
+var best = null;
+function isStrArr(a){ return Array.isArray(a) && a.length > 0 && a.every(function(x){ return typeof x === "string"; }); }
+function walk(node, depth){
+if(depth > 8 || node == null) return;
+if(Array.isArray(node)){
+if(isStrArr(node)){ if(!best || node.length > best.length) best = node; return; }
+node.forEach(function(n){ walk(n, depth + 1); });
+} else if(typeof node === "object"){ Object.keys(node).forEach(function(k){ walk(node[k], depth + 1); }); }
+}
+walk(data, 0);
+return best ? best.slice() : [];
+}
+function hwPlausibleCandidates(raw, expected){
+/* フィルタは「教科」ではなく「解答の文字種（expected: ja/en/neutral）」基準。
+   解答の文字種に合わない候補（日本語が答えの問題でアルファベットだけの候補など）は除外する。
+   言語に合わない候補・明らかに崩れた候補は「認識できた」と言わずに弾く。 */
+var out = []; var seenNorm = {};
+raw.forEach(function(c){
+var s = String(c || "").replace(/\s+/g, " ").trim();
+if(!s) return;
+if(/[\uFFFD]/.test(s)) return;
+var flat = s.replace(/\s+/g, "");
+var sc = hwCandidateScript(s);
+if(expected === "ja"){
+/* 答えが日本語：日本語を含む候補だけ残す。アルファベットだけの候補（YZE等）は除外 */
+if(sc !== "ja") return;
+if(!/[\u3040-\u30FF\u3400-\u9FFF]/.test(flat)) return;
+} else if(expected === "en"){
+/* 答えが英語：英語として読める候補だけ残す。日本語を含む候補は除外 */
+if(sc !== "en") return;
+if(!/^[A-Za-z0-9][A-Za-z0-9 .'\-]*$/.test(s)) return;
+if(!/[A-Za-z]/.test(s)) return;
+} else {
+/* neutral（数字・数式中心）：言語に依存しない。日本語だけ／英語だけに寄せない */
+if(!/[A-Za-z0-9\u3040-\u30FF\u3400-\u9FFF]/.test(flat)) return;
+}
+/* 重複除去は正規化後の文字列をキーにする：「-9x」「-9X」「ー9x」「-9*」のように
+   見た目が同じ（＝正規化すると同じ）候補が何個も並ばないようにする */
+var nk = normalize(s);
+if(nk && !seenNorm[nk]){ seenNorm[nk] = true; out.push(s); }
+});
+if(expected === "neutral"){
+/* 数式・数字らしい候補（neutral判定）を上位に並べ替える */
+var nFirst = out.filter(function(s){ return hwCandidateScript(s) === "neutral"; });
+var nRest = out.filter(function(s){ return hwCandidateScript(s) !== "neutral"; });
+out = nFirst.concat(nRest);
+}
+out = out.slice(0, 6);
+/* ストローク数に対して候補が短すぎる場合は失敗扱いにする（例：何文字も書いたのに1文字だけ返る） */
+if(out.length && hwStrokes.length >= 5){
+var maxLen = 0; out.forEach(function(s){ maxLen = Math.max(maxLen, s.replace(/\s+/g, "").length); });
+if(expected === "ja" && maxLen <= 1) return [];
+if(expected === "en" && maxLen <= 1 && hwStrokes.length >= 4) return [];
+}
+return out;
+}
+function hwMergeCandidates(primaryRaw, secondaryRaw, expected){
+/* 解答の文字種に合う候補を上位に：代表言語の候補を先に、もう一方の言語の候補を後にマージし、
+   最後に解答基準フィルタで文字種が合わないものを除外・重複を除く */
+var combined = hwPlausibleCandidates(primaryRaw || [], expected);
+var keys = {}; combined.forEach(function(c){ keys[normalize(c)] = true; });
+(hwPlausibleCandidates(secondaryRaw || [], expected)).forEach(function(c){
+var nk2 = normalize(c);
+if(nk2 && !keys[nk2] && combined.length < 6){ keys[nk2] = true; combined.push(c); }
+});
+return combined;
+}
+function hwRecognizeStrokes(lang){
+var cv = $("hw-canvas");
+var ink = hwStrokes.filter(function(s){ return s.x.length > 0; }).map(function(s){ return [s.x, s.y, s.t]; });
+if(!ink.length) return Promise.reject(new Error("no ink"));
+var body = { input_type:0, requests:[{ language:lang, writing_guide:{ writing_area_width:cv.width, writing_area_height:cv.height }, pre_context:"", max_num_results:6, max_completions:0, ink:ink }] };
+var url = "https://inputtools.google.com/request?itc=" + lang + "-t-i0-handwrit&app=translate";
+var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : null;
+return fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined }).then(function(r){
+if(timer) clearTimeout(timer);
+if(!r.ok) throw new Error("http " + r.status);
+return r.json();
+});
+}
+function showHwCandidates(cands){
+/* 表示直前にも正規化キーで重複除去する（保険）：見た目が同じ候補が何個も並ばないようにする */
+var seenDedup = {}; var uniqCands = [];
+(cands || []).forEach(function(c){ var dk = normalize(c); if(dk && !seenDedup[dk]){ seenDedup[dk] = true; uniqCands.push(c); } });
+cands = uniqCands;
+var wrap = $("hw-result"); wrap.classList.remove("hidden");
+var box = $("hw-cands"); box.innerHTML = "";
+$("hw-text").value = cands[0] || "";
+cands.forEach(function(c, idx){
+var b = document.createElement("button");
+b.className = "chip"; b.textContent = c; b.setAttribute("aria-pressed", idx === 0 ? "true" : "false");
+b.addEventListener("click", function(){
+$("hw-text").value = c;
+box.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
+b.setAttribute("aria-pressed", "true");
+});
+box.appendChild(b);
+});
+}
+function recognizeHandwriting(){
+if(!quiz || quiz.answered || quiz.locked) return;
+if(!hwHasInk || !hwStrokes.length){ setHwStatus("まず上の白い場所に、指やタッチペンで答えを書いてね。"); return; }
+var q = quiz.list[quiz.idx];
+var expected = hwAnswerScript(q);
+var primaryLang = expected === "en" ? "en" : "ja";
+var secondaryLang = primaryLang === "en" ? "ja" : "en";
+var label = expected === "en" ? "英語" : (expected === "ja" ? "日本語" : "数字・式");
+setHwStatus("🔍 認識中…（答えに合わせて" + label + "として読み取っているよ）");
+$("btn-hw-recog").disabled = true;
+/* 確実を期すため ja と en の両方で認識し、解答の文字種に合う候補だけを残してマージする。
+   片方が失敗・未成功でも、もう片方が成功すれば候補を出せるようにする。 */
+function attempt(lang){
+return hwRecognizeStrokes(lang).then(function(data){
+if(!data || data[0] !== "SUCCESS") return null;
+return hwExtractCandidates(data);
+}).catch(function(){ return null; });
+}
+Promise.all([attempt(primaryLang), attempt(secondaryLang)]).then(function(results){
+$("btn-hw-recog").disabled = false;
+var primaryRaw = results[0], secondaryRaw = results[1];
+if(primaryRaw == null && secondaryRaw == null){ enterSelfCheck("この環境では文字認識を利用できなかったよ"); return; }
+var cands = hwMergeCandidates(primaryRaw || [], secondaryRaw || [], expected);
+if(!cands.length){ enterSelfCheck("文字をうまく読み取れなかったよ"); return; }
+showHwCandidates(cands);
+setHwStatus("候補を表示したよ。当てはまるものを選ぶか、合っているか確認して、まちがっていたら直してから「この内容で回答する」を押してね。候補がどれも違うときは、下の見比べ確認を使ってね。判定はキーボードと同じ（漢字でもひらがなでもOK）だよ。");
+}).catch(function(){
+$("btn-hw-recog").disabled = false;
+enterSelfCheck("この環境では文字認識を利用できなかったよ");
+});
+}
+$("btn-hw-recog").addEventListener("click", recognizeHandwriting);
+function submitHandwritingText(){
+if(!quiz || quiz.answered || quiz.locked) return;
+var q = quiz.list[quiz.idx];
+var val = $("hw-text").value;
+if(!normalize(val)){ setHwStatus("認識した文字を確認してから回答してね。"); return; }
+if(isTooFast()){ showTooFast(); return; }
+quiz.locked = true;
+var ok = isCorrectInput(q, val);
+$("hw-text").disabled = true;
+["btn-hw-clear","btn-hw-undo","btn-hw-recog","btn-hw-submit","btn-hw-self"].forEach(function(id){ var b = $(id); if(b) b.disabled = true; });
+markAnswered(q, ok, val);
+}
+$("btn-hw-submit").addEventListener("click", submitHandwritingText);
+$("hw-text").addEventListener("keydown", function(e){ if(e.key === "Enter") submitHandwritingText(); });
+function enterSelfCheck(reason){
+if(!quiz) return;
+var q = quiz.list[quiz.idx];
+$("hw-answer-text").textContent = q.t;
+$("hw-selfcheck").classList.remove("hidden");
+if(reason) setHwStatus(reason + "。下の模範解答と見比べて、正直に選んでね（この方法はポイント対象外の練習だよ）。");
+var sc = $("hw-selfcheck");
+if(sc.scrollIntoView) sc.scrollIntoView({ block:"nearest", behavior:"smooth" });
+}
+$("btn-hw-self").addEventListener("click", function(){ enterSelfCheck(""); });
+function submitPractice(selfOk){
+if(!quiz || quiz.answered || quiz.locked) return;
+if(!hwHasInk){ setHwStatus("まず答えを書いてから、見比べて確認してね。"); return; }
+quiz.locked = true;
+["btn-hw-clear","btn-hw-undo","btn-hw-recog","btn-hw-submit","btn-hw-self","btn-self-ok","btn-self-ng"].forEach(function(id){ var b = $(id); if(b) b.disabled = true; });
+markPractice(quiz.list[quiz.idx], selfOk);
+}
+$("btn-self-ok").addEventListener("click", function(){ submitPractice(true); });
+$("btn-self-ng").addEventListener("click", function(){ submitPractice(false); });
+/* 見比べ確認（自己申告）はポイント精算の対象にしない：正解数・不正解数のどちらにも数えず、残高にも入れない */
+function markPractice(q, selfOk){
+quiz.answered = true;
+var label = selfOk ? "手書き・見比べ確認：合っていた（練習）" : "手書き・見比べ確認：違っていた（練習）";
+quiz.answers.push({ q:q, ok:null, excluded:true, user:label });
+if(!selfOk){
+store.wrong[q.id] = { id:q.id, subject:q.s, term:termOfQuestion(q), q:q.q, correct:q.t, user:"（手書き練習）", date:new Date().toISOString(), count:(store.wrong[q.id] ? store.wrong[q.id].count : 0) + 1, gen: q.generated ? { c:q.c, a:q.a, t:q.t, acc:q.acc || [], e:q.e, h:q.h, steps:q.steps || null } : null };
+saveStore();
+}
+updateQuizHeader();
+var fb = $("q-feedback");
+fb.classList.remove("hidden");
+fb.className = "feedback " + (selfOk ? "ok" : "ng");
+fb.innerHTML = "<b>✍️ 練習として記録したよ（ポイント精算の対象外）</b><br>正解は <b></b> だったよ。見比べ確認で答えた問題は、正解数にも不正解数にも数えません。<br><span class=\"fb-exp\"></span><div class=\"fb-steps\"></div>";
+var bs = fb.querySelectorAll("b"); if(bs[1]) bs[1].textContent = q.t;
+fb.querySelector(".fb-exp").textContent = q.e;
+if(q.s === "math"){
+fb.querySelector(".fb-exp").textContent = selfOk ? "⭕ 解き方の確認（ステップで式を見てみよう）：" : "📘 丁寧な解説（ステップで確認しよう）：";
+var wrap = document.createElement("div"); wrap.className = "steps";
+fb.querySelector(".fb-steps").appendChild(wrap);
+renderSteps(wrap, buildMathSteps(q, label));
+}
+var next = $("btn-next");
+next.classList.remove("hidden");
+next.disabled = false;
+next.textContent = (!quiz.endless && quiz.idx >= quiz.list.length - 1) ? "結果を見る →" : "次の問題へ →";
+if(quiz.endless && quiz.remain <= 0){ next.textContent = "結果を見る →"; }
+}
+
+$("btn-next").addEventListener("click", function(){
+/* 「次へ」連打ガード：1回の遷移だけを許可し、問題のスキップや記録の破損を防ぐ */
+if(!quiz || quiz.navLock) return;
+quiz.navLock = true;
+this.disabled = true;
+quiz.idx++;
+if(quiz.endless){
+if(quiz.idx>=quiz.list.length){
+var refill = poolQuestions().length? poolQuestions() : QUESTIONS;
+if(canGenerate()){ var rb=[]; for(var rj=0; rj<8; rj++){ var rg=makeGenerated(sel.subject==="all"?"all":sel.subject, sel.term==="all"?null:parseInt(sel.term,10)); if(rg) rb.push(rg); } refill = refill.concat(rb); }
+quiz.list = shuffle(refill); quiz.idx = 0;}
+renderQuestion(); scrollQuizToTop();
+} else {
+if(quiz.idx>=quiz.list.length){ finishQuiz(false);} else { renderQuestion(); scrollQuizToTop(); }
+}
+});
+$("btn-quit").addEventListener("click", function(){
+if(quiz && quiz.timerId) clearInterval(quiz.timerId);
+if(quiz && quiz.answers.length){ finishQuiz(false);} else { quiz=null; show("home"); renderHome();}
+});
+
+/* ============ 結果 ============ */
+function modeLabel(){ return quiz.review? "まちがい復習": (quiz.endless? "5分エンドレス": "通常モード");}
+function finishQuiz(timeUp){
+if(!quiz || quiz.settled) return; /* タイマー終了と「やめる」の競合など、二重終了・二重精算を防ぐ */
+quiz.settled = true;
+if(quiz.timerId) clearInterval(quiz.timerId);
+var excludedCount = quiz.answers.filter(function(a){ return a.excluded; }).length;
+var wrongCount = quiz.wrongCount;
+var total = quiz.correct + wrongCount; /* 精算対象の問題数（手書き見比べ練習は含めない） */
+var settledPoints = Math.max(0, quiz.correct - wrongCount);
+var isNewBest = false;
+if(total>0){
+/* 精算：仮ポイントではなく、正解数−不正解数（0未満は0）だけを残高へ加算する */
+store.totalPoints += settledPoints;
+}
+if(quiz.endless && total>0){
+if(!store.bestEndless || settledPoints > store.bestEndless.points){
+store.bestEndless = { points:settledPoints, correct:quiz.correct, attempts:total, date:new Date().toISOString()};
+isNewBest = true;
+}
+}
+var rec = { date:new Date().toISOString(), mode:modeLabel(), subject: sel.subject==="all"?"全教科":SUBJECTS[sel.subject], term: sel.term, termLabel: termLabel(sel.term), atype: sel.atype==="choice"?"選択式":(sel.atype==="input"?"記述式":"ミックス"), points:settledPoints, correct:quiz.correct, wrong:wrongCount, total:total, excluded:excludedCount};
+if(total>0){ store.history.unshift(rec); store.history = store.history.slice(0,30); saveStore();}
+else if(settledPoints>0){ saveStore(); }
+lastResult = { rec:rec, isNewBest:isNewBest, timeUp:timeUp, answers:quiz.answers.slice()};
+quiz = null;
+$("r-title").textContent = timeUp? "⏰ 時間切れ！ 結果発表": "🎉 結果発表！";
+$("r-points").textContent = rec.points;
+$("r-summary").textContent = (total? total+"問中 "+rec.correct+"問正解（正解率 "+Math.round(rec.correct/total*100)+"%）": "問題に答えなかったよ") + (excludedCount? " ／ 手書き見比べ練習 "+excludedCount+"問（ポイント精算の対象外）": "");
+var bd = $("r-breakdown"); if(bd) bd.textContent = total? ("正解 "+rec.correct+" ・ 不正解 "+wrongCount+" ・ 精算で ＋"+settledPoints+"ポイント（正解 − 不正解、0未満は0）"): "";
+$("r-sub").textContent = rec.mode+" ／ "+rec.subject+" ／ "+rec.termLabel+" ／ "+rec.atype;
+$("r-best").textContent = isNewBest? "🏆 エンドレスのベストスコア更新！": (store.bestEndless? "エンドレスのベスト："+store.bestEndless.points+"ポイント（精算後）": "");
+$("r-balance").textContent = "👛 今回 精算で +"+settledPoints+"ポイント加算！ 残高は "+balancePoints()+"ポイント（＝"+balancePoints()+"円分）だよ";
+var ul = $("r-list"); ul.innerHTML = "";
+lastResult.answers.forEach(function(a, i){
+var li = document.createElement("li");
+li.textContent = a.excluded ? ("✍️ [練習・対象外] ["+SUBJECTS[a.q.s]+"] " + a.q.q + " → 正解：" + a.q.t + "（" + a.user + "）") : ((a.ok?"⭕ ":"❌ ") + "["+SUBJECTS[a.q.s]+"] " + a.q.q + " → 正解：" + a.q.t + (a.ok?"":"（あなたの答え："+a.user+"）"));
+ul.appendChild(li);
+});
+if(!lastResult.answers.length){ ul.innerHTML = "<li>記録なし</li>";}
+show("result");
+}
+$("btn-again").addEventListener("click", function(){ show("home"); renderHome();});
+$("btn-home2").addEventListener("click", function(){ show("home"); renderHome();});
+$("btn-home3").addEventListener("click", function(){ show("home"); renderHome();});
+
+/* ============ 記録コード（親用記録アプリ連携） ============ */
+/* 形式: "CHK1:" + Base64URL( UTF-8 JSON ) 。共有のたびに新しいスナップショットIDを発行する */
+function buildSnapshot(){
+return {
+v:1,
+id:"snap-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8),
+type:"snapshot",
+date:new Date().toISOString(),
+totalEarned:store.totalPoints,
+totalSpent:usedPoints(),
+balance:balancePoints(),
+totalCorrect:store.totalCorrect,
+totalAnswered:store.totalAttempts,
+bestEndless:store.bestEndless? store.bestEndless.points: null,
+wrong:wrongList().map(function(w){ var wt = termOfWrong(w); return { q:w.q, subject:(SUBJECTS[w.subject]||w.subject), term:(wt? TERMS[wt] : null), termNum:(wt||null), correct:w.correct, chosen:w.user }; }),
+exchanges:(store.exchanges||[]).map(function(ex){ return { id:ex.id, date:ex.date, points:ex.points, status:ex.status }; })
+};
+}
+function buildRecordCode(){
+var json = JSON.stringify(buildSnapshot());
+var utf8 = unescape(encodeURIComponent(json));
+var b64 = btoa(utf8).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+return "CHK1:" + b64;
+}
+function recordCodeBlock(){
+return "\n\n【記録コード】（親用アプリに貼って取り込んでね）\n" + buildRecordCode();
+}
+
+/* ============ LINE共有 ============ */
+function openLine(text){
+var url = "https://line.me/R/msg/text/?" + encodeURIComponent(text);
+window.open(url, "_blank");
+}
+function resultShareText(){
+var r = lastResult.rec;
+return "🎓 中1 5教科クイズ 改造版の結果！\n" +
+"🏆 精算で " + r.points + "ポイント獲得！（正解 − 不正解、マイナスは0）\n" +
+"モード：" + r.mode + "（" + r.subject + "／" + (r.termLabel || "全部の学期") + "／" + r.atype + "）\n" +
+"結果：" + r.total + "問中 " + r.correct + "問正解・不正解 " + (r.wrong!=null?r.wrong:(r.total-r.correct)) + "問・正解率 " + (r.total?Math.round(r.correct/r.total*100):0) + "%\n" +
+"精算内訳：正解 " + r.correct + " − 不正解 " + (r.wrong!=null?r.wrong:(r.total-r.correct)) + " ＝ ＋" + r.points + "ポイント\n" +
+(lastResult.isNewBest? "✨ エンドレスのベストスコア更新！\n": "") +
+"総獲得ポイント：" + store.totalPoints + "ポイント\n" +
+"ポイント残高：" + balancePoints() + "ポイント（＝" + balancePoints() + "円分）" +
+recordCodeBlock();
+}
+$("btn-line-share").addEventListener("click", function(){ if(lastResult) openLine(resultShareText());});
+
+function parentReportText(){
+var lines = [];
+lines.push("📊【学習記録】中1 5教科クイズ 改造版");
+lines.push("ポイント残高：" + balancePoints() + "ポイント（＝" + balancePoints() + "円分）");
+lines.push("総獲得ポイント：" + store.totalPoints + "ポイント ／ 使用済み：" + usedPoints() + "ポイント");
+if(pendingPoints()) lines.push("お小遣い交換の申請中：" + pendingPoints() + "ポイント（＝" + pendingPoints() + "円）");
+lines.push("通算：" + store.totalAttempts + "問に挑戦・" + store.totalCorrect + "問正解" + (store.totalAttempts? "（正解率 " + Math.round(store.totalCorrect/store.totalAttempts*100) + "%）": ""));
+lines.push("5分エンドレス ベスト：" + (store.bestEndless? store.bestEndless.points + "ポイント（" + store.bestEndless.correct + "問正解）": "まだ記録なし"));
+lines.push("まちがいリスト：" + wrongList().length + "件");
+if(store.history.length){
+var h = store.history[0];
+var d = new Date(h.date);
+lines.push("直近の結果：" + d.toLocaleDateString("ja-JP") + " " + h.mode + "／" + h.subject + " で " + h.points + "ポイント（" + h.total + "問中" + h.correct + "問正解）");
+}
+var wl = wrongList().slice(0,5);
+if(wl.length){
+lines.push("— まちがい中の問題（最大5件）—");
+wl.forEach(function(w){ lines.push("・[" + SUBJECTS[w.subject] + "] " + w.q + "（正解：" + w.correct + "）");});
+}
+return lines.join("\n") + recordCodeBlock();
+}
+$("btn-parent-line").addEventListener("click", function(){ openLine(parentReportText());});
+$("btn-parent-line2").addEventListener("click", function(){ openLine(parentReportText());});
+
+/* 記録コードだけをコピー（押すたびに新しいスナップショットを発行） */
+$("btn-copy-code").addEventListener("click", function(){
+var code = buildRecordCode();
+var msg = $("copy-code-msg");
+function done(){ msg.textContent = "✅ 記録コードをコピーしました！親用アプリに貼ってね。"; setTimeout(function(){ msg.textContent=""; }, 5000); }
+function fallback(){
+var ta = document.createElement("textarea");
+ta.value = code; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand("copy"); done(); }
+catch(e){ msg.textContent = "コピーできませんでした。長押しで選択してコピーしてね： " + code; }
+document.body.removeChild(ta);
+}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(code).then(done, fallback);
+} else { fallback(); }
+});
+
+/* ============ 記録画面 ============ */
+function renderRecords(){
+$("rc-balance").textContent = balancePoints() + " pt";
+$("rc-points").textContent = store.totalPoints;
+$("rc-wallet-detail").textContent = "ポイント残高 "+balancePoints()+"ポイント（＝"+balancePoints()+"円分）／ 総獲得 "+store.totalPoints+"ポイント ／ 使用済み "+usedPoints()+"ポイント（申請中 "+pendingPoints()+"ポイントを含む）／ まちがい "+wrongList().length+"件";
+$("rc-count").textContent = store.totalCorrect + "/" + store.totalAttempts;
+$("rc-best").textContent = store.bestEndless? store.bestEndless.points + " pt": "—";
+var ul = $("rc-history"); ul.innerHTML = "";
+if(!store.history.length){ ul.innerHTML = "<li>まだ結果の記録がありません。</li>";}
+store.history.slice(0,15).forEach(function(h){
+var li = document.createElement("li");
+var d = new Date(h.date);
+li.textContent = d.toLocaleDateString("ja-JP") + " " + d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}) + "｜" + h.mode + "（" + h.subject + (h.termLabel? "・"+h.termLabel : "") + "） " + h.points + "pt ― " + h.total + "問中" + h.correct + "問正解";
+ul.appendChild(li);
+});
+var wl = $("rc-wronglist"); wl.innerHTML = "";
+var allWrong = wrongList();
+var list = allWrong.filter(function(w){ if(wrongTermFilter==="all") return true; return termOfWrong(w)===parseInt(wrongTermFilter,10); });
+if(!allWrong.length){ wl.innerHTML = "<li>まちがえた問題はありません。すごい！🎉</li>";}
+else if(!list.length){ wl.innerHTML = "<li>選んだ学期のまちがいはありません。</li>";}
+list.forEach(function(w){
+var li = document.createElement("li");
+var wt = termOfWrong(w);
+li.textContent = "[" + SUBJECTS[w.subject] + (wt? "・"+TERMS[wt] : "") + "] " + w.q + " → 正解：" + w.correct + "（あなたの答え：" + w.user + "／" + w.count + "回まちがい）";
+if(w.subject==="math"){
+var det = document.createElement("details"); det.className="exp-box";
+var sum = document.createElement("summary"); sum.textContent = "📘 丁寧な解説を見る（ステップ形式）"; det.appendChild(sum);
+var wrap2 = document.createElement("div"); wrap2.className="steps"; det.appendChild(wrap2);
+var srcQ = w.gen? {id:w.id, s:"math", term:wt, q:w.q, c:w.gen.c, a:w.gen.a, t:w.gen.t, acc:w.gen.acc||[], e:w.gen.e, h:w.gen.h, generated:true, steps:w.gen.steps||null} : questionById(w.id);
+det.addEventListener("toggle", function(){ if(det.open && !det.dataset.done){ det.dataset.done="1"; renderSteps(wrap2, srcQ? buildMathSteps(srcQ, w.user) : {steps:[{label:"考え方", note:w.correct}], mistake:null}); } });
+li.appendChild(det);
+}
+wl.appendChild(li);
+});
+$("btn-review-start").style.display = list.length? "": "none";
+}
+$("btn-to-records").addEventListener("click", function(){ renderRecords(); show("records");});
+bindChips("wrong-term-chips","data-wterm",function(v){ wrongTermFilter=v; renderRecords();});
+$("btn-review-start").addEventListener("click", function(){
+sel.mode="review"; sel.subject="all"; sel.term=wrongTermFilter;
+document.querySelectorAll(".mode").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-mode")==="review"?"true":"false");});
+document.querySelectorAll("#subject-chips .chip").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-subject")==="all"?"true":"false");});
+document.querySelectorAll("#term-chips .chip").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-term")===String(wrongTermFilter)?"true":"false");});
+updatePoolNote(); startQuiz();});
+
+/* ============ お小遣い交換 ============ */
+var lastExchangeId = null;
+function renderWallet(){
+$("w-balance").textContent = balancePoints();
+$("w-balance-yen").textContent = balancePoints();
+$("w-detail").textContent = "総獲得 "+store.totalPoints+"ポイント ／ 使用済み "+usedPoints()+"ポイント（申請中 "+pendingPoints()+"ポイントを含む）";
+var ul = $("ex-history"); ul.innerHTML = "";
+var list = (store.exchanges||[]).slice();
+if(!list.length){ ul.innerHTML = "<li>まだ交換の履歴はありません。</li>"; return; }
+list.forEach(function(ex){
+var li = document.createElement("li");
+var d = new Date(ex.date);
+var head = document.createElement("div");
+head.textContent = d.toLocaleDateString("ja-JP")+" "+d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+"｜"+ex.points+"ポイント（＝"+ex.points+"円） ― "+statusLabel(ex.status);
+li.appendChild(head);
+var row = document.createElement("div"); row.style.display="flex"; row.style.gap="8px"; row.style.flexWrap="wrap"; row.style.marginTop="6px";
+var bLine = document.createElement("button"); bLine.className="btn btn-line btn-sm"; bLine.textContent="💬 LINEで親に知らせる";
+bLine.addEventListener("click", function(){ openLine(exchangeLineText(ex)); });
+row.appendChild(bLine);
+if(ex.status==="pending"){
+var bDone = document.createElement("button"); bDone.className="btn btn-primary btn-sm"; bDone.textContent="もらった！完了にする";
+bDone.addEventListener("click", function(){ ex.status="done"; ex.doneDate=new Date().toISOString(); saveStore(); renderWallet(); renderHome(); });
+var bCancel = document.createElement("button"); bCancel.className="btn btn-ghost btn-sm"; bCancel.textContent="キャンセル（残高に戻す）";
+bCancel.addEventListener("click", function(){ ex.status="cancelled"; saveStore(); renderWallet(); renderHome(); });
+row.appendChild(bDone); row.appendChild(bCancel);
+}
+li.appendChild(row);
+ul.appendChild(li);
+});
+}
+function exchangeLineText(ex){
+return "💴【お小遣い交換のお願い】中1 5教科クイズ 改造版\n" +
+ex.points + "ポイント（＝" + ex.points + "円）をお小遣いに交換してください。\n" +
+"ステータス：" + statusLabel(ex.status) + "\n" +
+"申請日時：" + new Date(ex.date).toLocaleString("ja-JP") + "\n" +
+"現在のポイント残高：" + balancePoints() + "ポイント ／ 総獲得：" + store.totalPoints + "ポイント" +
+recordCodeBlock();
+}
+document.querySelectorAll("#ex-chips .chip").forEach(function(b){
+b.addEventListener("click", function(){
+document.querySelectorAll("#ex-chips .chip").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+b.setAttribute("aria-pressed","true");
+var v = b.getAttribute("data-amount");
+$("ex-input").value = v==="all" ? balancePoints() : v;
+$("ex-error").textContent = "";
+});
+});
+$("ex-input").addEventListener("input", function(){ $("ex-error").textContent=""; });
+$("btn-exchange").addEventListener("click", function(){
+var amt = Math.floor(Number($("ex-input").value));
+var bal = balancePoints();
+if(!amt || isNaN(amt) || amt<1){ $("ex-error").textContent = "1ポイント以上で入力してね。"; return; }
+if(amt>bal){ $("ex-error").textContent = "残高が足りないよ。いまの残高は "+bal+"ポイント（＝"+bal+"円分）だよ。"; return; }
+var ex = { id:"ex"+Date.now(), date:new Date().toISOString(), points:amt, status:"pending" };
+if(!store.exchanges) store.exchanges = [];
+store.exchanges.unshift(ex); saveStore(); lastExchangeId = ex.id;
+$("ex-done").classList.remove("hidden");
+$("ex-done-text").textContent = amt+"ポイント（＝"+amt+"円）の交換を申請したよ。残高は "+balancePoints()+"ポイントになったよ。LINEで親に知らせよう！";
+renderWallet(); renderHome();
+});
+$("btn-exchange-line").addEventListener("click", function(){
+var ex = (store.exchanges||[]).filter(function(x){ return x.id===lastExchangeId; })[0] || (store.exchanges||[])[0];
+if(ex) openLine(exchangeLineText(ex));
+});
+function goWallet(){ $("ex-done").classList.add("hidden"); renderWallet(); show("wallet"); }
+$("btn-to-wallet").addEventListener("click", goWallet);
+$("btn-to-wallet2").addEventListener("click", goWallet);
+$("btn-result-wallet").addEventListener("click", goWallet);
+$("btn-home4").addEventListener("click", function(){ show("home"); renderHome(); });
+
+/* ============ リセット（確認ダイアログ付き・自動では消えない） ============ */
+var dlg = $("dlg-reset");
+$("btn-reset").addEventListener("click", function(){ if(dlg.showModal) dlg.showModal();});
+$("dlg-cancel").addEventListener("click", function(){ dlg.close();});
+$("dlg-ok").addEventListener("click", function(){
+store = defaultStore(); saveStore(); dlg.close(); renderRecords(); renderWallet(); renderHome();
+});
+
+/* 簡易アラート（sandboxで alert が使えない場合の代替としてダイアログ流用はせず、ホーム上部に一時表示） */
+function alertInPage(msg){
+var el = $("pool-note"); var old = el.textContent; el.textContent = "⚠️ " + msg;
+setTimeout(function(){ updatePoolNote();}, 4000);
+}
+
+renderHome();
+</script>
+</body>
+</html>

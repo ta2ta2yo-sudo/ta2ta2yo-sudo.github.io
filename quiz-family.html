@@ -130,7 +130,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div class="topbar"><span style="font-weight:900">👛 ポイント残高（お小遣い）</span><span class="note" style="color:#6b5a1e">1ポイント ＝ 1円</span></div>
 <div style="font-size:36px;font-weight:900;line-height:1.2"><span id="st-balance">0</span><span style="font-size:18px"> ポイント ＝ </span><span id="st-balance-yen">0</span><span style="font-size:18px">円分</span></div>
 <p class="note" style="color:#6b5a1e;margin:2px 0" id="st-wallet-detail">総獲得 0 ／ 使用済み 0</p>
-<p class="note" style="color:#6b5a1e;margin:2px 0">💴 お得レート（1ポイント＝1円）は各教科 月600円分まで。それ以外は1円＝5ポイントだよ（ポイント自体は上限なく貯まるよ）。</p>
+<p class="note" style="color:#6b5a1e;margin:2px 0">💴 お得レート（1ポイント＝1円）の枠は各教科 月600円分まで貯められて、余った分は翌月に繰り越せるよ（残高の上限は1,200円分）。それ以外は1円＝5ポイントだよ（ポイント自体は上限なく貯まるよ）。</p>
 <button class="btn" id="btn-to-wallet" style="background:#1a2340;color:#fff;margin-top:8px">💴 ポイントをお小遣いに交換する</button>
 </div>
 
@@ -222,7 +222,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div id="pd-main" class="hidden">
 <p class="note" id="pd-updated"></p>
 <div class="card"><h3 style="margin-top:0">👛 ポイント台帳</h3><div id="pd-ledger"></div></div>
-<div class="card"><h3 style="margin-top:0">💴 今月の交換と教科別お得枠</h3><div id="pd-month"></div></div>
+<div class="card"><h3 style="margin-top:0">💴 今月の交換と教科別お得枠（残高は繰り越し・上限1,200円分）</h3><div id="pd-month"></div></div>
 <div class="card"><h3 style="margin-top:0">💰 交換申請リスト</h3><ul id="pd-exchanges"></ul></div>
 <div class="card"><h3 style="margin-top:0">❌ まちがい問題（教科別）</h3><div id="pd-wrong"></div></div>
 </div>
@@ -375,7 +375,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div style="font-weight:900">👛 いまの残高</div>
 <div style="font-size:34px;font-weight:900;line-height:1.25"><span id="w-balance">0</span><span style="font-size:17px"> ポイント ＝ </span><span id="w-balance-yen">0</span><span style="font-size:17px">円分</span></div>
 <p class="note" style="color:#6b5a1e" id="w-detail">総獲得 0 ／ 使用済み 0（申請中＋完了分）</p>
-<p class="note" style="color:#6b5a1e">交換を申請すると、その場で残高からポイントが差し引かれます。キャンセルすると全額戻ります。お得レート（1ポイント＝1円）で交換できるのは、教科ごとに月600円分まで、その教科の勉強で貯めた分だけ。それ以外は5ポイント＝1円です。</p>
+<p class="note" style="color:#6b5a1e">交換を申請すると、その場で残高からポイントが差し引かれます。キャンセルすると全額戻ります。お得レート（1ポイント＝1円）で交換できるのは、その教科の勉強で貯めたお得枠の分だけ。お得枠は教科ごとに月600円分まで貯められて、残りは翌月に繰り越せます（残高の上限は1,200円分）。それ以外は5ポイント＝1円です。</p>
 </div>
 
 <div class="card">
@@ -1102,11 +1102,20 @@ function pendingPoints(){ return (store.exchanges||[]).reduce(function(sum,ex){ 
 function statusLabel(st){ return st==="pending" ? "申請中" : (st==="done" ? "完了" : "キャンセル"); }
 function exYenOf(ex){ return (ex.yen===undefined || ex.yen===null) ? ex.points : ex.yen; }
 function monthlyExchangedYen(ref){ var base = ref ? new Date(ref) : new Date(); var y = base.getFullYear(), m = base.getMonth(); return (store.exchanges||[]).reduce(function(sum,ex){ if(ex.status==="cancelled") return sum; var d = new Date(ex.date); return (d.getFullYear()===y && d.getMonth()===m) ? sum + exYenOf(ex) : sum; }, 0); }
-/* お得枠：教科ごとに月600円分まで、お得レート（1P＝1円）で交換できる。枠は教科別の精算creditで貯まる */
-var FAV_PER_SUBJECT = 600;
+/* お得枠：教科別に月600円分まで新しく貯められ、残高は翌月へ繰り越せる（残高の上限は教科あたり1,200円分）。
+   月替わりでリセットされるのは「その月に新しく貯めた量（earned）」だけで、残高（bal）は消えない */
+var FAV_PER_SUBJECT = 600; /* 1か月に新しく貯められる量の上限（教科あたり） */
+var FAV_BALANCE_CAP = 1200; /* お得枠の残高上限（教科あたり） */
 var FAV_SUBJECTS = ["kokugo","math","english","science","social"];
 function favMonthKey(ref){ var d = ref ? new Date(ref) : new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2); }
-function favState(){ var mk = favMonthKey(); if(!store.fav || store.fav.month !== mk || !store.fav.bal){ store.fav = { month:mk, bal:{} }; FAV_SUBJECTS.forEach(function(s){ store.fav.bal[s] = 0; }); } FAV_SUBJECTS.forEach(function(s){ if(typeof store.fav.bal[s] !== "number") store.fav.bal[s] = 0; }); return store.fav; }
+function favState(){ var mk = favMonthKey();
+if(!store.fav || !store.fav.bal){ store.fav = { month:mk, bal:{}, earned:{} }; FAV_SUBJECTS.forEach(function(s){ store.fav.bal[s] = 0; store.fav.earned[s] = 0; }); }
+if(!store.fav.earned){ /* 旧形式（月次リセット方式）からの移行：今の残量をそのまま残高として引き継ぐ。今月すでに貯めた量は、残量（上限600）とみなす */
+store.fav.earned = {}; FAV_SUBJECTS.forEach(function(s){ store.fav.earned[s] = (store.fav.month === mk) ? Math.min(store.fav.bal[s] || 0, FAV_PER_SUBJECT) : 0; }); }
+if(store.fav.month !== mk){ /* 月替わり：獲得カウンタ（earned）だけリセットし、残高（bal）は繰り越す */
+store.fav.month = mk; FAV_SUBJECTS.forEach(function(s){ store.fav.earned[s] = 0; }); }
+FAV_SUBJECTS.forEach(function(s){ if(typeof store.fav.bal[s] !== "number") store.fav.bal[s] = 0; if(typeof store.fav.earned[s] !== "number") store.fav.earned[s] = 0; });
+return store.fav; }
 function favRemaining(s){ return favState().bal[s]; }
 function favTotalRemaining(){ var b = favState().bal; return FAV_SUBJECTS.reduce(function(sum,s){ return sum + b[s]; }, 0); }
 function computeCredits(answers){
@@ -1126,10 +1135,10 @@ credit = scaled;
 }
 return credit;
 }
-function addFavCredits(answers){ var credit = computeCredits(answers); var st = favState(); FAV_SUBJECTS.forEach(function(s){ st.bal[s] = Math.min(FAV_PER_SUBJECT, st.bal[s] + (credit[s]||0)); }); return credit; }
+function addFavCredits(answers){ var credit = computeCredits(answers); var st = favState(); var added = {}; FAV_SUBJECTS.forEach(function(s){ var room = Math.min(FAV_PER_SUBJECT - st.earned[s], FAV_BALANCE_CAP - st.bal[s]); var add = Math.max(0, Math.min(credit[s] || 0, room)); st.bal[s] += add; st.earned[s] += add; added[s] = add; }); return added; }
 function calcExchange(p){ var q = favTotalRemaining(); var normal = Math.min(p, q); var over = p - normal; var overYen = Math.floor(over / 5); return { normalYen:normal, overPoints:over, overYen:overYen, yen:normal + overYen }; }
 function consumeFav(amount){ var st = favState(); var used = {}; var rest = amount; FAV_SUBJECTS.forEach(function(s){ if(rest <= 0) return; var take = Math.min(st.bal[s], rest); if(take > 0){ st.bal[s] -= take; used[s] = take; rest -= take; } }); return used; }
-function restoreFav(ex){ if(!ex || !ex.quotaUsed) return; if(ex.tierMonth && ex.tierMonth !== favMonthKey()) return; var st = favState(); Object.keys(ex.quotaUsed).forEach(function(s){ if(st.bal[s] !== undefined) st.bal[s] = Math.min(FAV_PER_SUBJECT, st.bal[s] + ex.quotaUsed[s]); }); }
+function restoreFav(ex){ if(!ex || !ex.quotaUsed) return; var st = favState(); Object.keys(ex.quotaUsed).forEach(function(s){ if(st.bal[s] !== undefined) st.bal[s] = Math.min(FAV_BALANCE_CAP, st.bal[s] + ex.quotaUsed[s]); }); }
 function loadStore(){ try{ var raw = localStorage.getItem(KEY); if(!raw) return defaultStore(); var d = JSON.parse(raw); var base = defaultStore(); for(var k in base){ if(d[k]===undefined) d[k]=base[k];} return d;}catch(e){ return defaultStore();}}
 function saveStore(){ try{ localStorage.setItem(KEY, JSON.stringify(store));}catch(e){}}
 var store = loadStore();
@@ -2323,7 +2332,7 @@ var isNewBest = false;
 if(total>0){
 /* 精算：仮ポイントではなく、正解数−不正解数（0未満は0）だけを残高へ加算する */
 store.totalPoints += settledPoints;
-/* 教科別の精算creditをお得枠へ加算する（教科ごとに月600円分が上限） */
+/* 教科別の精算creditをお得枠へ加算する（教科ごとに月600円分まで・残高は翌月へ繰り越し、上限1,200円分） */
 addFavCredits(quiz.answers);
 }
 if(quiz.endless && total>0){
@@ -2500,8 +2509,8 @@ function renderWallet(){
 $("w-balance").textContent = balancePoints();
 $("w-balance-yen").textContent = balancePoints();
 $("w-detail").textContent = "総獲得 "+store.totalPoints+"ポイント ／ 使用済み "+usedPoints()+"ポイント（申請中 "+pendingPoints()+"ポイントを含む）";
-var favHtml = FAV_SUBJECTS.map(function(s){ var r = favRemaining(s); return "<div style=\"display:flex;align-items:center;gap:8px;margin:3px 0\"><span style=\"width:3em;font-weight:700\">"+SUBJECTS[s]+"</span><div style=\"flex:1;background:#eee;border-radius:6px;height:12px;overflow:hidden\"><div style=\"width:"+Math.round(r / FAV_PER_SUBJECT * 100)+"%;background:#f5c542;height:12px\"></div></div><span style=\"font-weight:700;white-space:nowrap\">あと"+r+"円分</span></div>"; }).join("");
-favHtml += "<div style=\"font-weight:700;margin-top:4px\">⭐ お得枠 合計：あと"+favTotalRemaining()+"円分（お得レート 1ポイント＝1円）／ 今月の交換済み："+monthlyExchangedYen()+"円 ／ 枠を超えた分は1円＝5ポイント</div>";
+var favHtml = FAV_SUBJECTS.map(function(s){ var r = favRemaining(s); return "<div style=\"display:flex;align-items:center;gap:8px;margin:3px 0\"><span style=\"width:3em;font-weight:700\">"+SUBJECTS[s]+"</span><div style=\"flex:1;background:#eee;border-radius:6px;height:12px;overflow:hidden\"><div style=\"width:"+Math.round(r / FAV_BALANCE_CAP * 100)+"%;background:#f5c542;height:12px\"></div></div><span style=\"font-weight:700;white-space:nowrap\">残高"+r+"円分</span></div>"; }).join("");
+favHtml += "<div style=\"font-weight:700;margin-top:4px\">⭐ お得枠 合計：残高"+favTotalRemaining()+"円分（お得レート 1ポイント＝1円）／ 今月の交換済み："+monthlyExchangedYen()+"円 ／ お得枠は翌月に繰り越せるよ（残高の上限は教科ごとに1,200円分）／ 枠を超えた分は1円＝5ポイント</div>";
 $("w-fav").innerHTML = favHtml;
 updateExPreview();
 var ul = $("ex-history"); ul.innerHTML = "";
@@ -2693,9 +2702,9 @@ famSnapRef.on("value", function(snap){ famSnapCache = snap.val(); famRenderParen
 }
 famRenderParent();
 }
-/* 親ダッシュボードの月次表示：スナップショットの月（favMonth）が現在の月と違う場合、
-   子供側のお得枠は新しい月でリセット済みとして扱う（枠は全教科600円分に戻し、
-   今月の交換済みは交換履歴の日付から現在の月分だけを数え直す） */
+/* 親ダッシュボードの月次表示：お得枠の残高は繰り越されるので月の前後を問わずそのまま表示する。
+   ただしスナップショットの月（favMonth）が現在の月と違う場合、「今月の交換済み」だけは
+   交換履歴の日付から現在の月分だけを数え直す */
 function famMonthView(snap){
 var nowD = new Date();
 var curKey = nowD.getFullYear() + "-" + ("0" + (nowD.getMonth() + 1)).slice(-2);
@@ -2715,7 +2724,7 @@ var quota = null;
 if(snap.favQuota){
 quota = {};
 Object.keys(snap.favQuota).forEach(function(name){
-quota[name] = stale ? 600 : Number(snap.favQuota[name] || 0);
+quota[name] = Number(snap.favQuota[name] || 0);
 });
 }
 return { stale:stale, exchangedYen:yen, quota:quota };
@@ -2745,12 +2754,12 @@ led.innerHTML =
 var mv = famMonthView(snap);
 var mh = "<p class=\"note\" style=\"font-size:14px;color:var(--ink)\">今月の交換済み：" + famEsc(mv.exchangedYen) + "円</p>";
 if(mv.stale){
-mh += "<p class=\"note\">※ 月が変わったため、お得枠はリセットされた状態で表示しています。子供の端末の記録は、次に子供がアプリを開いたときに新しい月で更新されます。</p>";
+mh += "<p class=\"note\">※ 月が変わったため、「今月の交換済み」は交換履歴から今月分だけを数え直して表示しています。お得枠の残高は繰り越し分を含む金額です。</p>";
 }
 if(mv.quota){
 mh += Object.keys(mv.quota).map(function(name){
 var r = mv.quota[name];
-return "<div style=\"display:flex;align-items:center;gap:8px;margin:3px 0\"><span style=\"width:3em;font-weight:700\">" + famEsc(name) + "</span><div style=\"flex:1;background:#eee;border-radius:6px;height:12px;overflow:hidden\"><div style=\"width:" + Math.round(r / 600 * 100) + "%;background:#f5c542;height:12px\"></div></div><span style=\"font-weight:700;white-space:nowrap\">あと" + r + "円分</span></div>";
+return "<div style=\"display:flex;align-items:center;gap:8px;margin:3px 0\"><span style=\"width:3em;font-weight:700\">" + famEsc(name) + "</span><div style=\"flex:1;background:#eee;border-radius:6px;height:12px;overflow:hidden\"><div style=\"width:" + Math.round(r / 1200 * 100) + "%;background:#f5c542;height:12px\"></div></div><span style=\"font-weight:700;white-space:nowrap\">残高" + r + "円分</span></div>";
 }).join("");
 }
 mon.innerHTML = mh;

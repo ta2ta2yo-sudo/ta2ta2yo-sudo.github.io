@@ -185,6 +185,9 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <button class="mode" data-mode="endless" aria-pressed="false"><span class="tag" style="background:var(--amber)">5分間</span><b>⏱️ 5分エンドレス</b><span>5分間、解けるだけ解きまくる！ 何問正解できる？</span></button>
 <button class="mode" data-mode="review" aria-pressed="false"><span class="tag" style="background:var(--red)">復習</span><b>🔁 まちがい復習</b><span>まちがえた問題だけ再挑戦。正解したらリストから消えるよ。</span></button>
 </div>
+<div style="height:10px"></div>
+<button class="btn btn-ghost" id="btn-read-exp">📖 解説だけ読む（まちがえた問題の答えと解説）</button>
+<p class="note">解かずに読むだけのモードだよ。ポイントや記録には影響しないし、まちがいリストからも消えないよ。下で選んだ教科・学期の範囲のまちがいが対象だよ。</p>
 
 <h2>2. 教科をえらぶ（複数OK）</h2>
 <div class="chips" id="subject-chips" role="group" aria-label="教科選択（複数選択できます）">
@@ -437,6 +440,8 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 
 <div class="card">
 <div class="topbar"><h3 style="margin:0">❌ まちがいリスト</h3><button class="btn btn-primary btn-sm" id="btn-review-start">このリストで復習する</button></div>
+<div style="height:8px"></div>
+<button class="btn btn-ghost" id="btn-read-exp2">📖 解説だけ読む（答えと解説をまとめて読む）</button>
 <p class="note" style="margin-top:8px">学期で絞り込み：</p>
 <div class="chips" id="wrong-term-chips" role="group" aria-label="まちがいリストの学期絞り込み">
 <button class="chip" data-wterm="all" aria-pressed="true">全部</button>
@@ -459,6 +464,18 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <p class="note">ポイント残高・総獲得・交換履歴・学習履歴・まちがいリストをすべて消します。自動では消えません。このボタンを押して確認した場合だけ消去されます。</p>
 <button class="btn btn-danger" id="btn-reset">🗑️ すべての記録をリセットする</button>
 <button class="help-q" data-help="caution" aria-label="使うときの注意点（ヘルプ）">？</button>
+</div>
+</section>
+
+<!-- ===== READ EXP（解説だけ読む） ===== -->
+<section id="view-readexp" class="hidden">
+<div class="topbar"><h1 style="font-size:24px">📖 解説だけ読む</h1><button class="btn btn-ghost btn-sm" id="btn-readexp-back">← もどる</button></div>
+<p class="sub">まちがえた問題の答えと解説を読むだけのモードだよ。ポイントや記録には影響しないし、まちがいリストからも消えないよ。</p>
+<p class="note center" id="readexp-progress" style="font-weight:800;color:var(--ink)"></p>
+<div id="readexp-body"></div>
+<div class="row">
+<button class="btn btn-ghost" id="btn-readexp-prev">← 前へ</button>
+<button class="btn btn-primary" id="btn-readexp-next">次へ →</button>
 </div>
 </section>
 
@@ -1419,7 +1436,7 @@ function getProfile(){ return (store && store.profile && store.profile.id) ? sto
 function newProfileId(){ return "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10); }
 function hasExistingRecords(){ return (store.totalAttempts||0) > 0 || (store.totalPoints||0) > 0 || (store.exchanges||[]).length > 0 || (store.sessions||[]).length > 0 || (store.history||[]).length > 0; }
 function showProfileGate(){
-["home","quiz","result","records","wallet","parent","units"].forEach(function(v){ var el = $("view-"+v); if(el) el.classList.add("hidden"); });
+["home","quiz","result","records","wallet","parent","units","readexp"].forEach(function(v){ var el = $("view-"+v); if(el) el.classList.add("hidden"); });
 $("view-profile").classList.remove("hidden");
 if(hasExistingRecords()){
 $("profile-note").innerHTML = "この端末には <b>いままでの記録</b> があります。なまえを登録すると、その記録は <b>そのまま あなたの記録</b> として引き継がれます（記録は消えません）。";
@@ -1666,7 +1683,7 @@ function wrongList(){ return Object.keys(store.wrong).map(function(id){ return s
 
 /* ============ 画面切替 ============ */
 function show(view){
-["home","quiz","result","records","wallet","units"].forEach(function(v){ $("view-"+v).classList.toggle("hidden", v!==view);});
+["home","quiz","result","records","wallet","units","readexp"].forEach(function(v){ $("view-"+v).classList.toggle("hidden", v!==view);});
 window.scrollTo(0,0);
 }
 /* 次の問題へ進んだら一番上（問題カードの先頭）へ戻る。
@@ -1708,6 +1725,7 @@ renderStreakCard();
 }
 function updatePoolNote(){
 var btn = $("btn-start");
+var rb = $("btn-read-exp"); if(rb) rb.disabled = filteredWrongEntries().length===0;
 if(sel.mode==="review"){
 var n = filteredWrongEntries().length;
 var all = wrongList().length;
@@ -3123,6 +3141,7 @@ li.appendChild(det2);
 wl.appendChild(li);
 });
 $("btn-review-start").style.display = list.length? "": "none";
+$("btn-read-exp2").style.display = list.length? "": "none";
 }
 $("btn-to-records").addEventListener("click", function(){ renderRecords(); show("records");});
 bindChips("wrong-term-chips","data-wterm",function(v){ wrongTermFilter=v; renderRecords();});
@@ -3132,6 +3151,90 @@ document.querySelectorAll(".mode").forEach(function(x){ x.setAttribute("aria-pre
 syncSubjectChips();
 document.querySelectorAll("#term-chips .chip").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-term")===String(wrongTermFilter)?"true":"false");});
 updatePoolNote(); startQuiz();});
+
+/* ============ 解説だけ読む（まちがいリストの答えと解説を順に読む） ============ */
+/* 読むだけなのでポイント・正解数・間違いリスト・セッション履歴には一切触らない。
+   対象範囲はまちがい復習と同じ（教科複数選択・学期フィルタ。単元チェックの影響なし）。
+   並び順は記録画面のまちがいリストと同じ（wrongList の順）。 */
+var readExp = { entries:[], idx:0, from:"home" };
+function wrongSourceQuestion(w){
+var wt = termOfWrong(w);
+if(w.gen) return {id:w.id, s:w.subject, term:wt, q:w.q, c:w.gen.c, a:w.gen.a, t:w.gen.t, acc:w.gen.acc||[], e:w.gen.e, h:w.gen.h, generated:true, steps:w.gen.steps||null, w:w.gen.w||0, exp2:w.gen.exp2||null, unit:w.gen.unit||null};
+return questionById(w.id);
+}
+function startReadExp(from){
+var entries = filteredWrongEntries();
+if(!entries.length){ alertInPage("選んだ範囲のまちがいリストが空っぽだよ。範囲を広げるか、まず通常モードで遊んでみてね！"); return; }
+readExp = { entries:entries, idx:0, from:from||"home" };
+show("readexp");
+renderReadExp();
+}
+function renderReadExp(){
+var total = readExp.entries.length;
+if(!total){ $("readexp-progress").textContent = ""; $("readexp-body").innerHTML = ""; return; }
+if(readExp.idx<0) readExp.idx = 0;
+if(readExp.idx>total-1) readExp.idx = total-1;
+var w = readExp.entries[readExp.idx];
+var q = wrongSourceQuestion(w);
+$("readexp-progress").textContent = (readExp.idx+1) + " ／ " + total + "問（" + subjectLabel() + "・" + termLabel(sel.term) + "のまちがい）";
+var body = $("readexp-body"); body.innerHTML = "";
+var card = document.createElement("div"); card.className = "card";
+var meta = document.createElement("p"); meta.className = "note"; meta.style.color = "var(--ink)"; meta.style.fontWeight = "800";
+var wt = termOfWrong(w);
+var metaParts = [SUBJECTS[w.subject] || w.subject];
+if(wt) metaParts.push(TERMS[wt]);
+if(q && q.unit) metaParts.push(unitName(q.unit));
+if(q && q.hard) metaParts.push("🔥激ムズ");
+if(q && q.generated) metaParts.push("自動生成");
+meta.textContent = metaParts.join("・") + "（" + (w.count||1) + "回まちがい）";
+card.appendChild(meta);
+var qt = document.createElement("div"); qt.className = "qtext"; qt.textContent = w.q; card.appendChild(qt);
+if(q && q.c && q.c.length){
+var ch = document.createElement("div"); ch.className = "choices";
+q.c.forEach(function(choice, i){
+var d = document.createElement("div"); d.className = "choice";
+var isCorrect = (i===q.a);
+var isUser = (!isCorrect && w.user!=null && String(w.user)===String(choice));
+if(isCorrect) d.classList.add("correct");
+if(isUser) d.classList.add("wrong");
+d.textContent = choice + (isCorrect ? "　✅ 正解" : (isUser ? "　❌ あなたの答え" : ""));
+ch.appendChild(d);
+});
+card.appendChild(ch);
+}
+var ans = document.createElement("p"); ans.style.fontWeight = "900"; ans.style.marginTop = "14px";
+ans.textContent = "✅ 正解：" + w.correct;
+card.appendChild(ans);
+if(w.user!=null && String(w.user)!==""){
+var ua = document.createElement("p"); ua.style.fontWeight = "700"; ua.style.color = "var(--red)";
+ua.textContent = "❌ あなたの答え：" + w.user;
+card.appendChild(ua);
+}
+var expText = q ? exp2ForDisplay(q, null) : "";
+if(!expText && q && q.e) expText = q.e;
+if(expText){
+var ex = document.createElement("div"); ex.className = "fb-exp2";
+ex.textContent = "📖 詳しい解説\n" + expText;
+card.appendChild(ex);
+}
+body.appendChild(card);
+$("btn-readexp-prev").disabled = readExp.idx<=0;
+$("btn-readexp-next").textContent = readExp.idx>=total-1 ? "最初に戻る ↺" : "次へ →";
+window.scrollTo(0,0);
+}
+$("btn-read-exp").addEventListener("click", function(){ startReadExp("home"); });
+$("btn-read-exp2").addEventListener("click", function(){
+sel.subjects=ALL_SUBJECTS.slice(); sel.term=wrongTermFilter;
+syncSubjectChips();
+document.querySelectorAll("#term-chips .chip").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-term")===String(wrongTermFilter)?"true":"false");});
+updatePoolNote(); startReadExp("records");});
+$("btn-readexp-prev").addEventListener("click", function(){ if(readExp.idx>0){ readExp.idx--; renderReadExp(); } });
+$("btn-readexp-next").addEventListener("click", function(){
+if(readExp.idx>=readExp.entries.length-1){ readExp.idx = 0; } else { readExp.idx++; }
+renderReadExp(); });
+$("btn-readexp-back").addEventListener("click", function(){
+if(readExp.from==="records"){ renderRecords(); show("records"); }
+else { show("home"); renderHome(); } });
 
 /* ============ お小遣い交換 ============ */
 var lastExchangeId = null;
@@ -3698,6 +3801,8 @@ caution: { title: "⚠️ 使うときの注意点", html:
 "<p>教科は複数えらべます（例：国語と社会）。通常モードでは、選んだ教科に問題数ができるだけ均等に配分されます。「全教科ミックス」を押すと5教科すべてONに戻ります。最後の1教科はOFFにできません。</p>" +
 "<h4>難易度のえらび方</h4>" +
 "<p>難易度は「通常」と「🔥 激ムズ（入試レベル）」から選べます。激ムズは正解ポイントが2倍ですが、問題数が少ないため、教科・学期で絞ると指定した問題数より少なくなることがあります。まちがい復習は難易度の設定にかかわらず、通常・激ムズの両方のまちがいが対象です。</p>" +
+"<h4>まちがい復習と「解説だけ読む」</h4>" +
+"<p>まちがえた問題はまちがいリストにたまります。「🔁 まちがい復習」はもう一度解くモードで、正解するとリストから消えます。解かずに答えと解説だけ読みたいときは、ホームのモード選択の下（または記録画面のまちがいリスト）にある「📖 解説だけ読む」を押してください。1問ずつ、正解・自分の答え・詳しい解説を「前へ」「次へ」で順に読めます。読むだけなのでポイントや記録には影響せず、まちがいリストからも消えません。対象範囲はまちがい復習と同じで、教科・学期の選択で絞り込めます（単元チェックの影響は受けません）。</p>" +
 "<h4>学期の分け方について</h4>" +
 "<h4>単元チェックで範囲を絞る</h4>" +
 "<p>学期の分け方は目安のため、学校の進度や定期テスト範囲に合わせたいときは、ホームの「📚 単元チェック」で習った単元だけにチェックを入れてください。チェックした単元からだけ出題されます。</p>" +

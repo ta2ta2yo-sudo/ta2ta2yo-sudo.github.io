@@ -383,6 +383,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <p class="note" id="q-hint"></p>
 </div>
 <div id="q-feedback" class="hidden"></div>
+<button class="btn btn-ghost hidden" id="btn-skip" style="width:100%;margin-top:12px">🙋 習ってない（この問題をスキップ）</button>
 <div style="height:10px"></div>
 <button class="btn btn-primary hidden" id="btn-next">次の問題へ →</button>
 <button class="help-q" data-help="writing" aria-label="書いて覚える問題と手書きについて（ヘルプ）">？</button>
@@ -573,6 +574,15 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div class="row">
 <button class="btn btn-ghost" id="pd-delete-cancel">キャンセル</button>
 <button class="btn" id="pd-delete-ok" style="background:var(--red);color:#fff">削除する</button>
+</div>
+</dialog>
+
+<dialog id="dlg-skip">
+<h3 style="margin-top:0">習ってないので、この問題をスキップする？</h3>
+<p>不正解には数えず、まちがいリストにも入りません。ポイントにも影響しません。</p>
+<div class="row">
+<button class="btn btn-ghost" id="dlg-skip-cancel">キャンセル</button>
+<button class="btn btn-primary" id="dlg-skip-ok">スキップする</button>
 </div>
 </dialog>
 
@@ -2301,7 +2311,7 @@ if(!list.length){ alertInPage("選んだ範囲の問題が0件だよ。単元チ
 list = buildNormalList();
 if(!list.length){ alertInPage("選んだ範囲の問題が0件だよ。単元チェックで絞られすぎているかもしれないから、単元のチェックを増やすか、教科・学期・難易度を変えてね。"); return; }
 }
-quiz = { list:list, idx:0, points:0, correct:0, wrongCount:0, answers:[], endless:endless, review:review, difficulty:sel.difficulty, remain:300, timerId:null, streak:0, answered:false, shownAt:0, settled:false};
+quiz = { list:list, idx:0, points:0, correct:0, wrongCount:0, skipped:0, answers:[], endless:endless, review:review, difficulty:sel.difficulty, remain:300, timerId:null, streak:0, answered:false, shownAt:0, settled:false};
 show("quiz");
 if(endless){ startTimer();} else { $("timer-wrap").classList.add("hidden");}
 renderQuestion();
@@ -2370,6 +2380,8 @@ $("q-streak").textContent = quiz.streak>=2? "🔥 "+quiz.streak+"連続正解！
 $("q-text").textContent = q.q;
 $("q-feedback").classList.add("hidden"); $("q-feedback").innerHTML="";
 $("btn-next").classList.add("hidden");
+/* 「習ってない」ボタン：通常・エンドレスだけ表示（まちがい復習は一度間違えた問題なので出さない） */
+var skb = $("btn-skip"); if(skb){ skb.classList.toggle("hidden", !!quiz.review); skb.disabled = false; }
 var box = $("q-choices"); box.innerHTML="";
 if(quiz.curType==="choice"){
 hwForce = false;
@@ -2432,6 +2444,7 @@ return txt.split("\n").filter(function(p){ return p.indexOf(marker) !== 0; }).jo
 }
 function markAnswered(q, ok, userLabel){
 quiz.answered = true;
+var skb = $("btn-skip"); if(skb){ skb.classList.add("hidden"); skb.disabled = true; }
 quiz.answers.push({ q:q, ok:ok, user:userLabel, type:quiz.curType});
 store.totalAttempts++;
 var penaltyNote = "";
@@ -2959,6 +2972,7 @@ $("btn-self-ng").addEventListener("click", function(){ submitPractice(false); })
 /* 見比べ確認（自己申告）はポイント精算の対象にしない：正解数・不正解数のどちらにも数えず、残高にも入れない */
 function markPractice(q, selfOk){
 quiz.answered = true;
+var skb = $("btn-skip"); if(skb){ skb.classList.add("hidden"); skb.disabled = true; }
 var label = selfOk ? "手書き・見比べ確認：合っていた（練習）" : "手書き・見比べ確認：違っていた（練習）";
 quiz.answers.push({ q:q, ok:null, excluded:true, user:label });
 if(!selfOk){
@@ -2986,11 +3000,7 @@ next.textContent = (!quiz.endless && quiz.idx >= quiz.list.length - 1) ? "結果
 if(quiz.endless && quiz.remain <= 0){ next.textContent = "結果を見る →"; }
 }
 
-$("btn-next").addEventListener("click", function(){
-/* 「次へ」連打ガード：1回の遷移だけを許可し、問題のスキップや記録の破損を防ぐ */
-if(!quiz || quiz.navLock) return;
-quiz.navLock = true;
-this.disabled = true;
+function advanceQuestion(){
 quiz.idx++;
 if(quiz.endless){
 if(quiz.idx>=quiz.list.length){
@@ -3010,7 +3020,33 @@ renderQuestion(); scrollQuizToTop();
 } else {
 if(quiz.idx>=quiz.list.length){ finishQuiz(false);} else { renderQuestion(); scrollQuizToTop(); }
 }
+}
+$("btn-next").addEventListener("click", function(){
+/* 「次へ」連打ガード：1回の遷移だけを許可し、問題のスキップや記録の破損を防ぐ */
+if(!quiz || quiz.navLock) return;
+quiz.navLock = true;
+this.disabled = true;
+advanceQuestion();
 });
+/* 「習ってない」スキップ：その問題だけをペナルティなしで飛ばす。
+   不正解・回答数・まちがいリスト・精算・エンドレスの−5秒のどれにも数えない。
+   answers には excluded＋skipped として残し、結果一覧とセッション記録のスキップ数にだけ反映する。
+   まちがい復習（quiz.review）ではボタン自体を出さないし、ここでも弾く。 */
+function doSkipQuestion(){
+if(!quiz || quiz.review || quiz.answered || quiz.locked || quiz.navLock) return;
+quiz.locked = true; quiz.navLock = true; quiz.answered = true;
+var q = quiz.list[quiz.idx];
+quiz.skipped = (quiz.skipped || 0) + 1;
+quiz.answers.push({ q:q, ok:null, excluded:true, skipped:true, user:"習ってないスキップ" });
+advanceQuestion();
+}
+$("btn-skip").addEventListener("click", function(){
+if(!quiz || quiz.review || quiz.answered || quiz.locked || quiz.navLock) return;
+var dlg = $("dlg-skip");
+if(dlg && dlg.showModal) dlg.showModal(); else doSkipQuestion();
+});
+$("dlg-skip-cancel").addEventListener("click", function(){ var dlg = $("dlg-skip"); if(dlg && dlg.close) dlg.close(); });
+$("dlg-skip-ok").addEventListener("click", function(){ var dlg = $("dlg-skip"); if(dlg && !dlg.open) return; if(dlg && dlg.close) dlg.close(); doSkipQuestion(); });
 $("btn-quit").addEventListener("click", function(){
 if(quiz && quiz.timerId) clearInterval(quiz.timerId);
 if(quiz && quiz.answers.length){ finishQuiz(false);} else { quiz=null; show("home"); renderHome();}
@@ -3022,7 +3058,8 @@ function finishQuiz(timeUp){
 if(!quiz || quiz.settled) return; /* タイマー終了と「やめる」の競合など、二重終了・二重精算を防ぐ */
 quiz.settled = true;
 if(quiz.timerId) clearInterval(quiz.timerId);
-var excludedCount = quiz.answers.filter(function(a){ return a.excluded; }).length;
+var excludedCount = quiz.answers.filter(function(a){ return a.excluded && !a.skipped; }).length;
+var skippedCount = quiz.skipped || 0;
 var wrongCount = quiz.wrongCount;
 var total = quiz.correct + wrongCount; /* 精算対象の問題数（手書き見比べ練習は含めない） */
 var hardStats = hardAnswerStats(quiz.answers);
@@ -3040,11 +3077,12 @@ store.bestEndless = { points:settledPoints, correct:quiz.correct, attempts:total
 isNewBest = true;
 }
 }
-var rec = { date:new Date().toISOString(), mode:modeLabel(), subject: subjectLabel(), term: sel.term, termLabel: termLabel(sel.term), difficulty:quiz.difficulty || sel.difficulty, hard:hardStats.hard>0, hardCount:hardStats.hard, hardCorrect:hardStats.hardCorrect, normalCorrect:hardStats.normalCorrect, atype: sel.atype==="choice"?"選択式":(sel.atype==="input"?"記述式":"ミックス"), points:settledPoints, correct:quiz.correct, wrong:wrongCount, total:total, excluded:excludedCount};
-if(total>0){
-/* セッション履歴を保存する（カレンダー・履歴表示専用。見比べ練習のみの回は total=0 なので対象外） */
+var rec = { date:new Date().toISOString(), mode:modeLabel(), subject: subjectLabel(), term: sel.term, termLabel: termLabel(sel.term), difficulty:quiz.difficulty || sel.difficulty, hard:hardStats.hard>0, hardCount:hardStats.hard, hardCorrect:hardStats.hardCorrect, normalCorrect:hardStats.normalCorrect, atype: sel.atype==="choice"?"選択式":(sel.atype==="input"?"記述式":"ミックス"), points:settledPoints, correct:quiz.correct, wrong:wrongCount, total:total, excluded:excludedCount, skipped:skippedCount};
+if(total>0 || skippedCount>0){
+/* セッション履歴を保存する（カレンダー・履歴表示専用。見比べ練習のみの回は total=0 かつスキップ0なので対象外。
+   習ってないスキップだけの回も、スキップ数を残すために保存する） */
 if(!store.sessions) store.sessions = [];
-var sessRec = { date:new Date().toISOString(), mode:rec.mode, subject:rec.subject, difficulty:rec.difficulty, hard:rec.hard, hardCount:rec.hardCount, hardCorrect:rec.hardCorrect, total:total, correct:quiz.correct, wrong:wrongCount, points:settledPoints, credit:computeCredits(quiz.answers), bySub:countBySubjectAnswered(quiz.answers), bySubCorrect:countBySubjectCorrect(quiz.answers) };
+var sessRec = { date:new Date().toISOString(), mode:rec.mode, subject:rec.subject, difficulty:rec.difficulty, hard:rec.hard, hardCount:rec.hardCount, hardCorrect:rec.hardCorrect, total:total, correct:quiz.correct, wrong:wrongCount, skipped:skippedCount, points:settledPoints, credit:computeCredits(quiz.answers), bySub:countBySubjectAnswered(quiz.answers), bySubCorrect:countBySubjectCorrect(quiz.answers) };
 /* Bルートの放置対策：エンドレスは「タイマーが最後まで進んで自然終了」かつ「15問以上回答」のときだけ endlessOk=true。
    条件を満たさない回もポイント精算は通常通り（Bルートの回数に数えないだけ）。
    自然終了かどうか（endlessTimeUp）と回答数（total）は別々に残し、集計時に現在の下限で再計算できるようにする */
@@ -3059,7 +3097,7 @@ lastResult = { rec:rec, isNewBest:isNewBest, timeUp:timeUp, answers:quiz.answers
 quiz = null;
 $("r-title").textContent = timeUp? "⏰ 時間切れ！ 結果発表": "🎉 結果発表！";
 $("r-points").textContent = rec.points;
-$("r-summary").textContent = (total? total+"問中 "+rec.correct+"問正解（正解率 "+Math.round(rec.correct/total*100)+"%）": "問題に答えなかったよ") + (excludedCount? " ／ 手書き見比べ練習 "+excludedCount+"問（ポイント精算の対象外）": "");
+$("r-summary").textContent = (total? total+"問中 "+rec.correct+"問正解（正解率 "+Math.round(rec.correct/total*100)+"%）": "問題に答えなかったよ") + (excludedCount? " ／ 手書き見比べ練習 "+excludedCount+"問（ポイント精算の対象外）": "") + (skippedCount? " ／ 習ってないスキップ "+skippedCount+"問": "");
 var bd = $("r-breakdown"); if(bd) bd.textContent = total? ("正解 "+rec.correct+" ・ 不正解 "+wrongCount+" ・ 精算で ＋"+settledPoints+"ポイント（"+(rec.hard ? "激ムズ正解 "+rec.hardCorrect+"問×2＋通常正解 "+rec.normalCorrect+"問 − 不正解 "+wrongCount+"問" : "正解 − 不正解")+"、0未満は0）"): "";
 $("r-sub").textContent = rec.mode+" ／ "+rec.subject+" ／ "+rec.termLabel+" ／ "+(rec.hard ? "🔥激ムズ ／ " : "")+rec.atype;
 $("r-best").textContent = isNewBest? "🏆 エンドレスのベストスコア更新！": (store.bestEndless? "エンドレスのベスト："+store.bestEndless.points+"ポイント（精算後）": "");
@@ -3067,7 +3105,7 @@ $("r-balance").textContent = "👛 今回 精算で +"+settledPoints+"ポイン�
 var ul = $("r-list"); ul.innerHTML = "";
 lastResult.answers.forEach(function(a, i){
 var li = document.createElement("li");
-li.textContent = a.excluded ? ("✍️ [練習・対象外] "+(a.q.hard?"🔥激ムズ ":"")+"["+SUBJECTS[a.q.s]+"] " + a.q.q + " → 正解：" + a.q.t + "（" + a.user + "）") : ((a.ok?"⭕ ":"❌ ") + (a.q.hard?"🔥激ムズ ":"")+"["+SUBJECTS[a.q.s]+"] " + a.q.q + " → 正解：" + a.q.t + (a.ok?"":"（あなたの答え："+a.user+"）"));
+li.textContent = a.skipped ? ("🙋 [習ってないスキップ] "+(a.q.hard?"🔥激ムズ ":"")+"["+SUBJECTS[a.q.s]+"] " + a.q.q + " → 正解：" + a.q.t) : (a.excluded ? ("✍️ [練習・対象外] "+(a.q.hard?"🔥激ムズ ":"")+"["+SUBJECTS[a.q.s]+"] " + a.q.q + " → 正解：" + a.q.t + "（" + a.user + "）") : ((a.ok?"⭕ ":"❌ ") + (a.q.hard?"🔥激ムズ ":"")+"["+SUBJECTS[a.q.s]+"] " + a.q.q + " → 正解：" + a.q.t + (a.ok?"":"（あなたの答え："+a.user+"）")));
 /* 間違えた問題には、記録画面と同じ「📖 詳しい解説を見る」を付ける（exp2がある問題のみ） */
 if(!a.excluded && !a.ok && a.q && a.q.exp2){
 var rdet = document.createElement("details"); rdet.className = "exp-box";
@@ -3104,7 +3142,7 @@ exchanges:(store.exchanges||[]).map(function(ex){ return { id:ex.id, date:ex.dat
 favQuota:(function(){ var b = favState().bal; var o = {}; FAV_SUBJECTS.forEach(function(s){ o[SUBJECTS[s]] = b[s]; }); return o; })(),
 favMonth:favMonthKey(),
 monthExchangedYen:monthlyExchangedYen(),
-sessions:(function(){ var cutoff = Date.now() - 90*24*60*60*1000; return (store.sessions||[]).filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).map(function(s){ var cr = {}; if(s.credit){ Object.keys(s.credit).forEach(function(k){ if(s.credit[k]) cr[k] = s.credit[k]; }); } var bs = {}; if(s.bySub){ Object.keys(s.bySub).forEach(function(k){ if(s.bySub[k]) bs[k] = s.bySub[k]; }); } var bc = {}; if(s.bySubCorrect){ Object.keys(s.bySubCorrect).forEach(function(k){ if(s.bySubCorrect[k]) bc[k] = s.bySubCorrect[k]; }); } var out = { date:s.date, mode:s.mode, subject:s.subject, difficulty:s.difficulty || (s.hard ? "hard" : "normal"), hard:!!s.hard, hardCount:s.hardCount || 0, hardCorrect:s.hardCorrect || 0, total:s.total, correct:s.correct, wrong:s.wrong, points:s.points, credit:cr, bySub:bs, bySubCorrect:bc }; if(s.endlessOk !== undefined) out.endlessOk = !!s.endlessOk; if(s.endlessTimeUp !== undefined) out.endlessTimeUp = !!s.endlessTimeUp; return out; }); })(),
+sessions:(function(){ var cutoff = Date.now() - 90*24*60*60*1000; return (store.sessions||[]).filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).map(function(s){ var cr = {}; if(s.credit){ Object.keys(s.credit).forEach(function(k){ if(s.credit[k]) cr[k] = s.credit[k]; }); } var bs = {}; if(s.bySub){ Object.keys(s.bySub).forEach(function(k){ if(s.bySub[k]) bs[k] = s.bySub[k]; }); } var bc = {}; if(s.bySubCorrect){ Object.keys(s.bySubCorrect).forEach(function(k){ if(s.bySubCorrect[k]) bc[k] = s.bySubCorrect[k]; }); } var out = { date:s.date, mode:s.mode, subject:s.subject, difficulty:s.difficulty || (s.hard ? "hard" : "normal"), hard:!!s.hard, hardCount:s.hardCount || 0, hardCorrect:s.hardCorrect || 0, total:s.total, correct:s.correct, wrong:s.wrong, skipped:s.skipped || 0, points:s.points, credit:cr, bySub:bs, bySubCorrect:bc }; if(s.endlessOk !== undefined) out.endlessOk = !!s.endlessOk; if(s.endlessTimeUp !== undefined) out.endlessTimeUp = !!s.endlessTimeUp; return out; }); })(),
 streak:(function(){ var st = streakState(); return { cycleStartKey:st.cycleStartKey, rescuedDays:st.rescuedDays.slice(), coupons:st.coupons.map(function(c){ return { id:c.id, date:c.date, earnedKey:c.earnedKey, status:c.status, appliedDate:c.appliedDate||null, usedDate:c.usedDate||null }; }) }; })()
 };
 }
@@ -3193,7 +3231,7 @@ if(!store.history.length){ ul.innerHTML = "<li>まだ結果の記録がありま
 store.history.slice(0,15).forEach(function(h){
 var li = document.createElement("li");
 var d = new Date(h.date);
-li.textContent = d.toLocaleDateString("ja-JP") + " " + d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}) + "｜" + h.mode + "（" + h.subject + (h.termLabel? "・"+h.termLabel : "") + (h.hard? "・🔥激ムズ" : "") + "） " + h.points + "pt ― " + h.total + "問中" + h.correct + "問正解";
+li.textContent = d.toLocaleDateString("ja-JP") + " " + d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}) + "｜" + h.mode + "（" + h.subject + (h.termLabel? "・"+h.termLabel : "") + (h.hard? "・🔥激ムズ" : "") + "） " + h.points + "pt ― " + h.total + "問中" + h.correct + "問正解" + (h.skipped? "・習ってないスキップ" + h.skipped + "問" : "");
 ul.appendChild(li);
 });
 var wl = $("rc-wronglist"); wl.innerHTML = "";
@@ -3422,7 +3460,7 @@ sumHtml = "<p class=\"note\" style=\"color:var(--ink)\">教科別の正解数（
 }
 if(!items.length) return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p>"+sumHtml+"<p class=\"note\">この日の記録はありません。</p>";
 var lis = items.map(function(it){
-if(it.kind==="play"){ var s = it.s; return "<li>🎮 "+hmOf(it.t)+"｜"+s.mode+"・"+s.subject+(s.hard?"・🔥激ムズ":"")+"｜"+s.total+"問中 "+s.correct+"問正解・不正解 "+s.wrong+"問 → ＋"+s.points+"P</li>"; }
+if(it.kind==="play"){ var s = it.s; return "<li>🎮 "+hmOf(it.t)+"｜"+s.mode+"・"+s.subject+(s.hard?"・🔥激ムズ":"")+"｜"+s.total+"問中 "+s.correct+"問正解・不正解 "+s.wrong+"問"+(s.skipped?"・習ってないスキップ "+s.skipped+"問":"")+" → ＋"+s.points+"P</li>"; }
 var ex = it.ex; return "<li>💸 "+hmOf(it.t)+"｜お小遣い交換："+ex.points+"ポイント → "+exYenOf(ex)+"円（"+statusLabel(ex.status)+"）</li>";
 }).join("");
 return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p>"+sumHtml+"<ul class=\"list\">"+lis+"</ul>";
@@ -3449,7 +3487,7 @@ function renderRecentSessions(){
 var ul = $("sess-recent"); if(!ul) return;
 var list = store.sessions || [];
 if(!list.length){ ul.innerHTML = "<li>まだプレイ履歴がありません。</li>"; $("sess-more").classList.add("hidden"); return; }
-ul.innerHTML = list.slice(0, sessShown).map(function(s){ var d = new Date(s.date); return "<li>🎮 "+(d.getMonth()+1)+"/"+d.getDate()+" "+hmOf(d)+"｜"+s.mode+"・"+s.subject+(s.hard?"・🔥激ムズ":"")+"｜"+s.total+"問中 "+s.correct+"問正解 → ＋"+s.points+"P</li>"; }).join("");
+ul.innerHTML = list.slice(0, sessShown).map(function(s){ var d = new Date(s.date); return "<li>🎮 "+(d.getMonth()+1)+"/"+d.getDate()+" "+hmOf(d)+"｜"+s.mode+"・"+s.subject+(s.hard?"・🔥激ムズ":"")+"｜"+s.total+"問中 "+s.correct+"問正解"+(s.skipped?"・習ってないスキップ "+s.skipped+"問":"")+" → ＋"+s.points+"P</li>"; }).join("");
 $("sess-more").classList.toggle("hidden", list.length <= sessShown);
 }
 $("cal-prev").addEventListener("click", function(){ if(!calView) calView = { y:new Date().getFullYear(), m:new Date().getMonth() }; calView.m--; if(calView.m<0){ calView.m = 11; calView.y--; } renderCalendar(); });
@@ -3885,6 +3923,8 @@ caution: { title: "⚠️ 使うときの注意点", html:
 "<p>難易度は「通常」と「🔥 激ムズ（入試レベル）」から選べます。激ムズは正解ポイントが2倍ですが、問題数が少ないため、教科・学期で絞ると指定した問題数より少なくなることがあります。まちがい復習は難易度の設定にかかわらず、通常・激ムズの両方のまちがいが対象です。</p>" +
 "<h4>まちがい復習と「解説だけ読む」</h4>" +
 "<p>まちがえた問題はまちがいリストにたまります。「🔁 まちがい復習」はもう一度解くモードで、正解するとリストから消えます。解かずに答えと解説だけ読みたいときは、ホームのモード選択の下（または記録画面のまちがいリスト）にある「📖 解説だけ読む」を押してください。1問ずつ、正解・自分の答え・詳しい解説を「前へ」「次へ」で順に読めます。読むだけなのでポイントや記録には影響せず、まちがいリストからも消えません。対象範囲はまちがい復習と同じで、教科・学期の選択で絞り込めます（単元チェックの影響は受けません）。</p>" +
+"<h4>「習ってない」ボタン</h4>" +
+"<p>まだ習っていない内容の問題が出たら、問題画面の「🙋 習ってない」ボタンを押してください。確認のあとその問題だけスキップでき、不正解・まちがいリスト・ポイント精算には影響しません（5分エンドレスの−5秒もありません）。まちがい復習では使えません。習った単元だけに絞りたいときは単元チェックも使ってください。</p>" +
 "<h4>学期の分け方について</h4>" +
 "<h4>単元チェックで範囲を絞る</h4>" +
 "<p>学期の分け方は目安のため、学校の進度や定期テスト範囲に合わせたいときは、ホームの「📚 単元チェック」で習った単元だけにチェックを入れてください。チェックした単元からだけ出題されます。</p>" +

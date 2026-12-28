@@ -309,6 +309,7 @@ details.exp-box summary{cursor:pointer;font-weight:800;color:var(--blue);min-hei
 <div class="card"><h3 style="margin-top:0">👦 子供をえらぶ</h3><div id="pd-children"></div><div id="pd-child-actions"></div></div>
 <p class="note" id="pd-updated"></p>
 <div class="card has-help"><h3 style="margin-top:0">👛 ポイント台帳</h3><div id="pd-ledger"></div><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
+<div class="card has-help"><h3 style="margin-top:0">⏱ プレイ時間</h3><div id="pd-playtime"></div><button class="help-q" data-help="history" aria-label="カレンダーと履歴について（ヘルプ）">？</button></div>
 <div class="card has-help"><h3 style="margin-top:0">💴 今月の交換と教科別お得枠（残高は繰り越し・上限1,200円分）</h3><div id="pd-month"></div><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
 <div class="card has-help"><h3 style="margin-top:0">💰 交換申請リスト</h3><ul id="pd-exchanges"></ul><button class="help-q" data-help="points" aria-label="ポイントとお小遣いの仕組み（ヘルプ）">？</button></div>
 <div class="card has-help"><h3 style="margin-top:0">🔥 連続プレイと500円券</h3><div id="pd-streak"></div><ul id="pd-coupons"></ul><button class="help-q" data-help="streak" aria-label="連続プレイ特典のルール（ヘルプ）">？</button></div>
@@ -2311,7 +2312,7 @@ if(!list.length){ alertInPage("選んだ範囲の問題が0件だよ。単元チ
 list = buildNormalList();
 if(!list.length){ alertInPage("選んだ範囲の問題が0件だよ。単元チェックで絞られすぎているかもしれないから、単元のチェックを増やすか、教科・学期・難易度を変えてね。"); return; }
 }
-quiz = { list:list, idx:0, points:0, correct:0, wrongCount:0, skipped:0, answers:[], endless:endless, review:review, difficulty:sel.difficulty, remain:300, timerId:null, streak:0, answered:false, shownAt:0, settled:false};
+quiz = { list:list, idx:0, points:0, correct:0, wrongCount:0, skipped:0, answers:[], endless:endless, review:review, difficulty:sel.difficulty, remain:300, timerId:null, streak:0, answered:false, shownAt:0, settled:false, startedAt:Date.now()};
 show("quiz");
 if(endless){ startTimer();} else { $("timer-wrap").classList.add("hidden");}
 renderQuestion();
@@ -3064,6 +3065,8 @@ var wrongCount = quiz.wrongCount;
 var total = quiz.correct + wrongCount; /* 精算対象の問題数（手書き見比べ練習は含めない） */
 var hardStats = hardAnswerStats(quiz.answers);
 var settledPoints = settledPointsFromAnswers(quiz.answers);
+/* プレイ時間：開始（startQuiz）から結果発表までの壁時計の経過秒。開始時刻がない場合は null（記録なし） */
+var durationSec = quiz.startedAt ? Math.max(0, Math.round((Date.now() - quiz.startedAt)/1000)) : null;
 var isNewBest = false;
 if(total>0){
 /* 精算：仮ポイントではなく、通常正解×1＋激ムズ正解×2−不正解（0未満は0）だけを残高へ加算する */
@@ -3077,12 +3080,12 @@ store.bestEndless = { points:settledPoints, correct:quiz.correct, attempts:total
 isNewBest = true;
 }
 }
-var rec = { date:new Date().toISOString(), mode:modeLabel(), subject: subjectLabel(), term: sel.term, termLabel: termLabel(sel.term), difficulty:quiz.difficulty || sel.difficulty, hard:hardStats.hard>0, hardCount:hardStats.hard, hardCorrect:hardStats.hardCorrect, normalCorrect:hardStats.normalCorrect, atype: sel.atype==="choice"?"選択式":(sel.atype==="input"?"記述式":"ミックス"), points:settledPoints, correct:quiz.correct, wrong:wrongCount, total:total, excluded:excludedCount, skipped:skippedCount};
+var rec = { date:new Date().toISOString(), mode:modeLabel(), subject: subjectLabel(), term: sel.term, termLabel: termLabel(sel.term), difficulty:quiz.difficulty || sel.difficulty, hard:hardStats.hard>0, hardCount:hardStats.hard, hardCorrect:hardStats.hardCorrect, normalCorrect:hardStats.normalCorrect, atype: sel.atype==="choice"?"選択式":(sel.atype==="input"?"記述式":"ミックス"), points:settledPoints, correct:quiz.correct, wrong:wrongCount, total:total, excluded:excludedCount, skipped:skippedCount, durationSec:durationSec};
 if(total>0 || skippedCount>0){
 /* セッション履歴を保存する（カレンダー・履歴表示専用。見比べ練習のみの回は total=0 かつスキップ0なので対象外。
    習ってないスキップだけの回も、スキップ数を残すために保存する） */
 if(!store.sessions) store.sessions = [];
-var sessRec = { date:new Date().toISOString(), mode:rec.mode, subject:rec.subject, difficulty:rec.difficulty, hard:rec.hard, hardCount:rec.hardCount, hardCorrect:rec.hardCorrect, total:total, correct:quiz.correct, wrong:wrongCount, skipped:skippedCount, points:settledPoints, credit:computeCredits(quiz.answers), bySub:countBySubjectAnswered(quiz.answers), bySubCorrect:countBySubjectCorrect(quiz.answers) };
+var sessRec = { date:new Date().toISOString(), mode:rec.mode, subject:rec.subject, difficulty:rec.difficulty, hard:rec.hard, hardCount:rec.hardCount, hardCorrect:rec.hardCorrect, total:total, correct:quiz.correct, wrong:wrongCount, skipped:skippedCount, durationSec:durationSec, points:settledPoints, credit:computeCredits(quiz.answers), bySub:countBySubjectAnswered(quiz.answers), bySubCorrect:countBySubjectCorrect(quiz.answers) };
 /* Bルートの放置対策：エンドレスは「タイマーが最後まで進んで自然終了」かつ「15問以上回答」のときだけ endlessOk=true。
    条件を満たさない回もポイント精算は通常通り（Bルートの回数に数えないだけ）。
    自然終了かどうか（endlessTimeUp）と回答数（total）は別々に残し、集計時に現在の下限で再計算できるようにする */
@@ -3097,7 +3100,7 @@ lastResult = { rec:rec, isNewBest:isNewBest, timeUp:timeUp, answers:quiz.answers
 quiz = null;
 $("r-title").textContent = timeUp? "⏰ 時間切れ！ 結果発表": "🎉 結果発表！";
 $("r-points").textContent = rec.points;
-$("r-summary").textContent = (total? total+"問中 "+rec.correct+"問正解（正解率 "+Math.round(rec.correct/total*100)+"%）": "問題に答えなかったよ") + (excludedCount? " ／ 手書き見比べ練習 "+excludedCount+"問（ポイント精算の対象外）": "") + (skippedCount? " ／ 習ってないスキップ "+skippedCount+"問": "");
+$("r-summary").textContent = (total? total+"問中 "+rec.correct+"問正解（正解率 "+Math.round(rec.correct/total*100)+"%）": "問題に答えなかったよ") + (excludedCount? " ／ 手書き見比べ練習 "+excludedCount+"問（ポイント精算の対象外）": "") + (skippedCount? " ／ 習ってないスキップ "+skippedCount+"問": "") + (durationSec!=null ? " ／ ⏱ プレイ時間 "+fmtDuration(durationSec) : "");
 var bd = $("r-breakdown"); if(bd) bd.textContent = total? ("正解 "+rec.correct+" ・ 不正解 "+wrongCount+" ・ 精算で ＋"+settledPoints+"ポイント（"+(rec.hard ? "激ムズ正解 "+rec.hardCorrect+"問×2＋通常正解 "+rec.normalCorrect+"問 − 不正解 "+wrongCount+"問" : "正解 − 不正解")+"、0未満は0）"): "";
 $("r-sub").textContent = rec.mode+" ／ "+rec.subject+" ／ "+rec.termLabel+" ／ "+(rec.hard ? "🔥激ムズ ／ " : "")+rec.atype;
 $("r-best").textContent = isNewBest? "🏆 エンドレスのベストスコア更新！": (store.bestEndless? "エンドレスのベスト："+store.bestEndless.points+"ポイント（精算後）": "");
@@ -3142,7 +3145,7 @@ exchanges:(store.exchanges||[]).map(function(ex){ return { id:ex.id, date:ex.dat
 favQuota:(function(){ var b = favState().bal; var o = {}; FAV_SUBJECTS.forEach(function(s){ o[SUBJECTS[s]] = b[s]; }); return o; })(),
 favMonth:favMonthKey(),
 monthExchangedYen:monthlyExchangedYen(),
-sessions:(function(){ var cutoff = Date.now() - 90*24*60*60*1000; return (store.sessions||[]).filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).map(function(s){ var cr = {}; if(s.credit){ Object.keys(s.credit).forEach(function(k){ if(s.credit[k]) cr[k] = s.credit[k]; }); } var bs = {}; if(s.bySub){ Object.keys(s.bySub).forEach(function(k){ if(s.bySub[k]) bs[k] = s.bySub[k]; }); } var bc = {}; if(s.bySubCorrect){ Object.keys(s.bySubCorrect).forEach(function(k){ if(s.bySubCorrect[k]) bc[k] = s.bySubCorrect[k]; }); } var out = { date:s.date, mode:s.mode, subject:s.subject, difficulty:s.difficulty || (s.hard ? "hard" : "normal"), hard:!!s.hard, hardCount:s.hardCount || 0, hardCorrect:s.hardCorrect || 0, total:s.total, correct:s.correct, wrong:s.wrong, skipped:s.skipped || 0, points:s.points, credit:cr, bySub:bs, bySubCorrect:bc }; if(s.endlessOk !== undefined) out.endlessOk = !!s.endlessOk; if(s.endlessTimeUp !== undefined) out.endlessTimeUp = !!s.endlessTimeUp; return out; }); })(),
+sessions:(function(){ var cutoff = Date.now() - 90*24*60*60*1000; return (store.sessions||[]).filter(function(s){ return s && s.date && new Date(s.date).getTime() >= cutoff; }).map(function(s){ var cr = {}; if(s.credit){ Object.keys(s.credit).forEach(function(k){ if(s.credit[k]) cr[k] = s.credit[k]; }); } var bs = {}; if(s.bySub){ Object.keys(s.bySub).forEach(function(k){ if(s.bySub[k]) bs[k] = s.bySub[k]; }); } var bc = {}; if(s.bySubCorrect){ Object.keys(s.bySubCorrect).forEach(function(k){ if(s.bySubCorrect[k]) bc[k] = s.bySubCorrect[k]; }); } var out = { date:s.date, mode:s.mode, subject:s.subject, difficulty:s.difficulty || (s.hard ? "hard" : "normal"), hard:!!s.hard, hardCount:s.hardCount || 0, hardCorrect:s.hardCorrect || 0, total:s.total, correct:s.correct, wrong:s.wrong, skipped:s.skipped || 0, durationSec:(s.durationSec!=null ? s.durationSec : null), points:s.points, credit:cr, bySub:bs, bySubCorrect:bc }; if(s.endlessOk !== undefined) out.endlessOk = !!s.endlessOk; if(s.endlessTimeUp !== undefined) out.endlessTimeUp = !!s.endlessTimeUp; return out; }); })(),
 streak:(function(){ var st = streakState(); return { cycleStartKey:st.cycleStartKey, rescuedDays:st.rescuedDays.slice(), coupons:st.coupons.map(function(c){ return { id:c.id, date:c.date, earnedKey:c.earnedKey, status:c.status, appliedDate:c.appliedDate||null, usedDate:c.usedDate||null }; }) }; })()
 };
 }
@@ -3400,6 +3403,16 @@ var calSel = null; /* 選択中の日キー YYYY-MM-DD */
 var sessShown = 10;
 function dayKeyOf(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
 function hmOf(d){ return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
+/* プレイ時間の表示：秒を「45秒」「3分24秒」「1時間5分」の形にする。記録がない（null/undefined）場合は空文字 */
+function fmtDuration(sec){ if(sec==null || isNaN(sec)) return ""; sec = Math.max(0, Math.round(Number(sec))); if(sec < 60) return sec + "秒"; var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60; if(h > 0) return h + "時間" + m + "分" + (s ? s + "秒" : ""); return m + "分" + (s ? s + "秒" : ""); }
+/* プレイ時間の集計：durationSec があるセッションだけを数える（旧セッションは対象外で壊れない） */
+function playTimeStats(sessions){
+var todayK = dayKeyOf(new Date());
+var weekFrom = dayKeyAdd(todayK, -6);
+var st = { today:0, todayCnt:0, last7:0, last7Cnt:0, total:0, totalCnt:0 };
+(sessions||[]).forEach(function(s){ if(!s || s.durationSec==null || !s.date) return; var sec = Number(s.durationSec); if(isNaN(sec) || sec < 0) return; var k = dayKeyOf(new Date(s.date)); st.total += sec; st.totalCnt++; if(k === todayK){ st.today += sec; st.todayCnt++; } if(k >= weekFrom && k <= todayK){ st.last7 += sec; st.last7Cnt++; } });
+return st;
+}
 function aggregateDays(sessions, exchanges, rescuedDays){
 var map = {};
 function blankDay(){ return { points:0, plays:0, exchange:false, bySub:{}, bySubCorrect:{}, endless:0, hasBySub:false, hasBySubCorrect:false, clear:false, rescued:false }; }
@@ -3458,12 +3471,15 @@ var corLine = FAV_SUBJECTS.map(function(s){ var n = dayAgg.bySubCorrect[s]||0; r
 var subLine = FAV_SUBJECTS.map(function(s){ var n = dayAgg.bySub[s]||0; return SUBJECTS[s]+" "+n+"問"; }).join("／");
 sumHtml = "<p class=\"note\" style=\"color:var(--ink)\">教科別の正解数（Aルート：" + STREAK_SUBJECT_CORRECT_GOAL + "問で ✓）："+corLine+"<br>教科別の回答数："+subLine+"<br>5分エンドレス："+dayAgg.endless+"回"+(dayAgg.clear ? ("<br><b>" + (dayAgg.rescued ? "🩹 この日は救済でクリアになったよ！" : "🔥 この日は「5教科チャレンジ」クリア！") + "</b>") : "")+"</p>";
 }
-if(!items.length) return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p>"+sumHtml+"<p class=\"note\">この日の記録はありません。</p>";
+var durTotal = 0, durCnt = 0;
+items.forEach(function(it){ if(it.kind==="play" && it.s && it.s.durationSec!=null){ var ds = Number(it.s.durationSec); if(!isNaN(ds) && ds >= 0){ durTotal += ds; durCnt++; } } });
+var durHtml = durCnt ? "<p class=\"note\" style=\"color:var(--ink)\">⏱ この日のプレイ時間合計：" + fmtDuration(durTotal) + "（" + durCnt + "回分）</p>" : "";
+if(!items.length) return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p>"+sumHtml+durHtml+"<p class=\"note\">この日の記録はありません。</p>";
 var lis = items.map(function(it){
-if(it.kind==="play"){ var s = it.s; return "<li>🎮 "+hmOf(it.t)+"｜"+s.mode+"・"+s.subject+(s.hard?"・🔥激ムズ":"")+"｜"+s.total+"問中 "+s.correct+"問正解・不正解 "+s.wrong+"問"+(s.skipped?"・習ってないスキップ "+s.skipped+"問":"")+" → ＋"+s.points+"P</li>"; }
+if(it.kind==="play"){ var s = it.s; return "<li>🎮 "+hmOf(it.t)+"｜"+s.mode+"・"+s.subject+(s.hard?"・🔥激ムズ":"")+"｜"+s.total+"問中 "+s.correct+"問正解・不正解 "+s.wrong+"問"+(s.skipped?"・習ってないスキップ "+s.skipped+"問":"")+(s.durationSec!=null?"・⏱ "+fmtDuration(s.durationSec):"")+" → ＋"+s.points+"P</li>"; }
 var ex = it.ex; return "<li>💸 "+hmOf(it.t)+"｜お小遣い交換："+ex.points+"ポイント → "+exYenOf(ex)+"円（"+statusLabel(ex.status)+"）</li>";
 }).join("");
-return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p>"+sumHtml+"<ul class=\"list\">"+lis+"</ul>";
+return "<p class=\"note\" style=\"font-weight:700;color:var(--ink)\">"+head+"</p>"+sumHtml+durHtml+"<ul class=\"list\">"+lis+"</ul>";
 }
 function renderCalendar(){
 var tEl = $("cal-today"); if(!tEl) return;
@@ -3487,7 +3503,7 @@ function renderRecentSessions(){
 var ul = $("sess-recent"); if(!ul) return;
 var list = store.sessions || [];
 if(!list.length){ ul.innerHTML = "<li>まだプレイ履歴がありません。</li>"; $("sess-more").classList.add("hidden"); return; }
-ul.innerHTML = list.slice(0, sessShown).map(function(s){ var d = new Date(s.date); return "<li>🎮 "+(d.getMonth()+1)+"/"+d.getDate()+" "+hmOf(d)+"｜"+s.mode+"・"+s.subject+(s.hard?"・🔥激ムズ":"")+"｜"+s.total+"問中 "+s.correct+"問正解"+(s.skipped?"・習ってないスキップ "+s.skipped+"問":"")+" → ＋"+s.points+"P</li>"; }).join("");
+ul.innerHTML = list.slice(0, sessShown).map(function(s){ var d = new Date(s.date); return "<li>🎮 "+(d.getMonth()+1)+"/"+d.getDate()+" "+hmOf(d)+"｜"+s.mode+"・"+s.subject+(s.hard?"・🔥激ムズ":"")+"｜"+s.total+"問中 "+s.correct+"問正解"+(s.skipped?"・習ってないスキップ "+s.skipped+"問":"")+(s.durationSec!=null?"・⏱ "+fmtDuration(s.durationSec):"")+" → ＋"+s.points+"P</li>"; }).join("");
 $("sess-more").classList.toggle("hidden", list.length <= sessShown);
 }
 $("cal-prev").addEventListener("click", function(){ if(!calView) calView = { y:new Date().getFullYear(), m:new Date().getMonth() }; calView.m--; if(calView.m<0){ calView.m = 11; calView.y--; } renderCalendar(); });
@@ -3882,6 +3898,8 @@ sync: { title: "🌐 記録と同期", html:
 history: { title: "📅 カレンダーと履歴", html:
 "<h4>カレンダーの見方</h4>" +
 "<p>カレンダーには、プレイした日に精算で貯めたポイント（+○P）と、交換した日（💸）が表示されます。日をタップすると、その日のプレイ履歴（時刻・モード・教科・正解/不正解・獲得ポイント）と交換履歴が見られます。</p>" +
+"<h4>プレイ時間</h4>" +
+"<p>プレイ時間は1回のプレイ開始から結果発表までの時間で、親用画面で日ごとの合計が見られるよ。実装前のプレイは記録されないよ。</p>" +
 "<h4>履歴が残る期間</h4>" +
 "<p>日別の履歴は、この機能が入ってから記録が始まりました。<b>記録開始日より前のプレイは日別の履歴がありません</b>（カレンダーの下に記録開始日が表示されます）。過去の分も、累計ポイントにはちゃんと含まれています。</p>" +
 "<p>履歴は端末内に直近180日分（最大500件）保存され、親用ダッシュボードには直近90日分が届きます。</p>" },
@@ -4255,6 +4273,7 @@ if(!famAuthValid()){ famLockParent(); return; }
 famUpdateAuthInfo();
 var upd = document.getElementById("pd-updated");
 var led = document.getElementById("pd-ledger");
+var ptm = document.getElementById("pd-playtime");
 var mon = document.getElementById("pd-month");
 var exUl = document.getElementById("pd-exchanges");
 var wr = document.getElementById("pd-wrong");
@@ -4265,6 +4284,7 @@ var paidMap = en ? (en.paid || {}) : {};
 if(!snap){
 upd.textContent = "";
 led.innerHTML = "<p class=\"note\">まだ記録が届いていません。子供の端末でクイズを遊ぶと、ここに自動で表示されます。</p>";
+if(ptm) ptm.innerHTML = "";
 mon.innerHTML = ""; exUl.innerHTML = ""; wr.innerHTML = "";
 var pc0 = document.getElementById("pd-cal"); if(pc0) pc0.innerHTML = "";
 var pcd0 = document.getElementById("pd-cal-detail"); if(pcd0) pcd0.innerHTML = "";
@@ -4279,6 +4299,14 @@ led.innerHTML =
 "<p class=\"note\" style=\"font-size:14px;color:var(--ink)\">総獲得 " + famEsc(snap.totalEarned) + "ポイント ／ 使用済み " + famEsc(snap.totalSpent) + "ポイント<br>" +
 "通算：" + famEsc(snap.totalAnswered) + "問に挑戦・" + famEsc(snap.totalCorrect) + "問正解" + (snap.totalAnswered ? "（正解率 " + Math.round(snap.totalCorrect / snap.totalAnswered * 100) + "%）" : "") + "<br>" +
 "5分エンドレス ベスト：" + (snap.bestEndless!=null ? famEsc(snap.bestEndless) + "ポイント" : "まだ記録なし") + "</p>";
+if(ptm){
+var pts = playTimeStats(snap.sessions || []);
+if(!pts.totalCnt){
+ptm.innerHTML = "<p class=\"note\" style=\"font-size:14px;color:var(--ink)\">プレイ時間の記録はまだありません（実装後のプレイから記録されます）</p>";
+} else {
+ptm.innerHTML = "<p class=\"note\" style=\"font-size:14px;color:var(--ink)\">今日のプレイ時間：" + famEsc(fmtDuration(pts.today)) + "（" + pts.todayCnt + "回）<br>直近7日の合計：" + famEsc(fmtDuration(pts.last7)) + "（" + pts.last7Cnt + "回）<br>記録がある分の累計：" + famEsc(fmtDuration(pts.total)) + "（" + pts.totalCnt + "回）</p><p class=\"note\">日ごとの内訳は下のカレンダーで日をタップすると見られます。</p>";
+}
+}
 var mv = famMonthView(snap);
 var mh = "<p class=\"note\" style=\"font-size:14px;color:var(--ink)\">今月の交換済み：" + famEsc(mv.exchangedYen) + "円</p>";
 if(mv.stale){
